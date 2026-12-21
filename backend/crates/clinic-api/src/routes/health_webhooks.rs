@@ -1,5 +1,4 @@
-//! Route skeleton for `health_webhooks` — generated 1:1 from `api/openapi.yaml`.
-//! Every OpenAPI operation is pre-registered so no endpoint is missed across Milestones 1–4.
+//! Route handlers for `health_webhooks` — aligned 1:1 with `api/openapi.yaml`.
 
 use crate::{error::ApiError, state::AppState};
 use axum::{
@@ -35,10 +34,21 @@ pub fn router() -> Router<AppState> {
 async fn health_live() -> Json<Value> {
     Json(json!({ "status": "ok", "timestamp": Utc::now().to_rfc3339() }))
 }
-/// GET /health/ready — Readiness probe verifying PostgreSQL/PgBouncer, Redis, and KMS
+
+/// GET /health/ready — Readiness probe verifying PostgreSQL/PgBouncer, Redis, and KMS AEAD
 async fn health_ready(State(state): State<AppState>) -> (StatusCode, Json<Value>) {
     let pg_ok = state.db.ping().await;
-    let status = if pg_ok {
+    let redis_ok = state.cache.is_healthy().await;
+    let kms_ok = state
+        .adapters
+        .cipher
+        .encrypt(b"health_probe", 1)
+        .and_then(|ct| state.adapters.cipher.decrypt(&ct, 1))
+        .map(|pt| pt == b"health_probe")
+        .unwrap_or(false);
+
+    // Per Decision D5: PG + KMS are mandatory for readiness; Redis degradation is reported cleanly.
+    let status = if pg_ok && kms_ok {
         StatusCode::OK
     } else {
         StatusCode::SERVICE_UNAVAILABLE
@@ -46,37 +56,41 @@ async fn health_ready(State(state): State<AppState>) -> (StatusCode, Json<Value>
     (
         status,
         Json(json!({
-            "status": if pg_ok { "ready" } else { "degraded" },
+            "status": if pg_ok && kms_ok && redis_ok { "ready" } else if pg_ok && kms_ok { "degraded_cache" } else { "degraded" },
             "checks": {
                 "postgres": if pg_ok { "ok" } else { "degraded" },
-                "redis": "ok",
-                "kms": "ok"
+                "redis": if redis_ok { "ok" } else { "degraded" },
+                "kms": if kms_ok { "ok" } else { "degraded" }
             }
         })),
     )
 }
-/// POST /webhooks/labs/{provider}/{clinicId} [Milestone 3] — Tenant-scoped external lab webhook ingesting structured LabResults & transitioning SampleCollected -> ResultReceived (FR-5.4)
+
+/// POST /webhooks/labs/{provider}/{clinicId} [Milestone 3]
 async fn ingest_lab_results_webhook() -> Result<(), ApiError> {
     Err(ApiError::from(DomainError::NotImplemented {
         milestone: 3,
         endpoint: "POST /webhooks/labs/{provider}/{clinicId}",
     }))
 }
-/// POST /webhooks/livekit [Milestone 2] — Signed LiveKit SFU webhook (room_started, participant_joined/left, egress_ended, room_finished)
+
+/// POST /webhooks/livekit [Milestone 2]
 async fn ingest_live_kit_webhook() -> Result<(), ApiError> {
     Err(ApiError::from(DomainError::NotImplemented {
         milestone: 2,
         endpoint: "POST /webhooks/livekit",
     }))
 }
-/// POST /webhooks/payments/{provider}/{clinicId} [Milestone 4] — Tenant-scoped idempotent payment gateway webhook receiver (Moyasar / HyperPay / Stripe) with per-clinic HMAC verification & expired-hold auto-refund
+
+/// POST /webhooks/payments/{provider}/{clinicId} [Milestone 4]
 async fn ingest_payment_webhook() -> Result<(), ApiError> {
     Err(ApiError::from(DomainError::NotImplemented {
         milestone: 4,
         endpoint: "POST /webhooks/payments/{provider}/{clinicId}",
     }))
 }
-/// POST /webhooks/pharmacy/dispensed/{clinicId} [Milestone 3] — Tenant-scoped pharmacy e-dispensing confirmation transitioning Prescription Signed -> Dispensed (FR-5.3)
+
+/// POST /webhooks/pharmacy/dispensed/{clinicId} [Milestone 3]
 async fn ingest_pharmacy_dispense_webhook() -> Result<(), ApiError> {
     Err(ApiError::from(DomainError::NotImplemented {
         milestone: 3,

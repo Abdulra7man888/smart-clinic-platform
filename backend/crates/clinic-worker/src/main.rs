@@ -1,6 +1,6 @@
 mod jobs;
 
-use clinic_infra::{config::AppConfig, db::create_pg_pool};
+use clinic_infra::{adapters::AdapterRegistry, config::AppConfig, db::create_pg_pool};
 use sqlx::postgres::PgListener;
 use std::time::Duration;
 use tracing::{info, warn};
@@ -18,6 +18,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .init();
 
     let cfg = AppConfig::from_env()?;
+    let adapters = AdapterRegistry::from_config(&cfg)?;
     let pool = create_pg_pool(&cfg.worker_database_url, 10).await?;
 
     // Dedicated direct PostgreSQL connection for instant LISTEN/NOTIFY wake-up (AD-10)
@@ -38,7 +39,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 match notif {
                     Ok(n) => {
                         info!(topic = n.payload(), "outbox notification received");
-                        jobs::drain_outbox_batch(&pool).await;
+                        jobs::drain_outbox_batch(&pool, &adapters, &cfg).await;
                     }
                     Err(err) => {
                         warn!(error = %err, "PgListener receive error; fallback poll remains active");
@@ -46,7 +47,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 }
             }
             _ = fallback_tick.tick() => {
-                jobs::drain_outbox_batch(&pool).await;
+                jobs::drain_outbox_batch(&pool, &adapters, &cfg).await;
             }
             _ = reaper_tick.tick() => {
                 jobs::reap_stale_locks(&pool).await;

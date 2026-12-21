@@ -158,8 +158,8 @@ pub async fn emit_audit_log(
             $4::audit_action,
             $5::audit_severity,
             $6, $7, $8,
-            NULL, NULL, $9, NULL, NULL,
-            $10, $11
+            NULLIF($9, '')::inet, $10, $11, NULL, NULL,
+            $12, $13
         )
         "#,
     )
@@ -171,6 +171,8 @@ pub async fn emit_audit_log(
     .bind(target_entity_type)
     .bind(target_entity_id)
     .bind(patient_id)
+    .bind(ctx.ip_address.as_deref())
+    .bind(ctx.user_agent.as_deref())
     .bind(ctx.request_id)
     .bind(outcome)
     .bind(metadata)

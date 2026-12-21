@@ -1,0 +1,309 @@
+use crate::adapters::{
+    AiClinicalAdapter, BoxFuture, LiveKitAdapter, NotificationAdapter, NphiesAdapter,
+    ObjectStorageAdapter, PaymentGatewayAdapter, ZatcaAdapter,
+};
+use clinic_domain::shared::{
+    error::DomainError,
+    ports::{DomainFuture, SsoExchangeAdapter, VerifiedSsoIdentity},
+};
+use lettre::{AsyncSmtpTransport, AsyncTransport, Message, Tokio1Executor};
+use tracing::{info, warn};
+use uuid::Uuid;
+
+/// Multi-channel notification adapter: real SMTP delivery (Mailpit at localhost:1025 in local dev)
+/// for Email, plus structured mock dispatch for SMS / Push / WhatsApp.
+pub struct MailpitNotificationAdapter {
+    smtp_host: String,
+    smtp_port: u16,
+    from_email: String,
+}
+
+impl MailpitNotificationAdapter {
+    pub fn new(smtp_host: String, smtp_port: u16) -> Self {
+        Self {
+            smtp_host,
+            smtp_port,
+            from_email: "noreply@alshifa-clinic.local".to_string(),
+        }
+    }
+}
+
+impl NotificationAdapter for MailpitNotificationAdapter {
+    fn dispatch<'a>(
+        &'a self,
+        channel: &'a str,
+        recipient: &'a str,
+        title: &'a str,
+        body: &'a str,
+    ) -> BoxFuture<'a, Result<String, DomainError>> {
+        Box::pin(async move {
+            let msg_id = Uuid::now_v7().to_string();
+            if channel.eq_ignore_ascii_case("Email") && recipient.contains('@') {
+                let email_res =
+                    Message::builder()
+                        .from(self.from_email.parse().map_err(|e| {
+                            DomainError::Internal(format!("invalid smtp from: {e}"))
+                        })?)
+                        .to(recipient.parse().map_err(|e| {
+                            DomainError::Validation(format!("invalid recipient email: {e}"))
+                        })?)
+                        .subject(title)
+                        .body(body.to_string());
+
+                match email_res {
+                    Ok(email) => {
+                        let mailer = AsyncSmtpTransport::<Tokio1Executor>::builder_dangerous(
+                            &self.smtp_host,
+                        )
+                        .port(self.smtp_port)
+                        .build();
+
+                        match mailer.send(email).await {
+                            Ok(_) => {
+                                info!(%msg_id, channel = "Email", "email dispatched via SMTP");
+                                return Ok(msg_id);
+                            }
+                            Err(err) => {
+                                warn!(
+                                    %msg_id,
+                                    smtp_host = %self.smtp_host,
+                                    smtp_port = self.smtp_port,
+                                    error = %err,
+                                    "SMTP transport unavailable; logged notification in local dev mode"
+                                );
+                                return Ok(msg_id);
+                            }
+                        }
+                    }
+                    Err(err) => {
+                        return Err(DomainError::Internal(format!(
+                            "failed to construct email message: {err}"
+                        )));
+                    }
+                }
+            }
+
+            info!(%msg_id, %channel, "mock notification dispatched");
+            Ok(msg_id)
+        })
+    }
+}
+
+/// Deterministic local/test SSO PKCE adapter (`SSO_ADAPTER_MODE=mock`).
+/// Accepts `authorization_code` formatted as `dev:<email>` (or `dev:<email>:<Full Name>`)
+/// with non-empty `code_verifier`, so OIDC flows can be exercised cleanly without live IdPs.
+pub struct MockSsoExchangeAdapter {
+    mode: String,
+}
+
+impl MockSsoExchangeAdapter {
+    pub fn new(mode: String) -> Self {
+        Self { mode }
+    }
+}
+
+impl SsoExchangeAdapter for MockSsoExchangeAdapter {
+    fn exchange_pkce<'a>(
+        &'a self,
+        provider: &'a str,
+        authorization_code: &'a str,
+        code_verifier: &'a str,
+        _redirect_uri: &'a str,
+    ) -> DomainFuture<'a, Result<VerifiedSsoIdentity, DomainError>> {
+        Box::pin(async move {
+            if !matches!(provider, "Apple" | "Google" | "Microsoft" | "ClinicSSO") {
+                return Err(DomainError::validation_field(
+                    "provider",
+                    "INVALID_SSO_PROVIDER",
+                    "Unsupported SSO provider",
+                ));
+            }
+            if code_verifier.trim().len() < 16 {
+                return Err(DomainError::Unauthorized(
+                    "Invalid PKCE code_verifier".to_string(),
+                ));
+            }
+            if self.mode != "mock" {
+                return Err(DomainError::Unauthorized(
+                    "Live OIDC provider configuration is not enabled in this environment"
+                        .to_string(),
+                ));
+            }
+            let Some(rest) = authorization_code.strip_prefix("dev:") else {
+                return Err(DomainError::Unauthorized(
+                    "Invalid SSO authorization code".to_string(),
+                ));
+            };
+            let mut parts = rest.splitn(2, ':');
+            let email = parts.next().unwrap_or_default().trim().to_ascii_lowercase();
+            if !email.contains('@') {
+                return Err(DomainError::Unauthorized(
+                    "Invalid SSO identity email".to_string(),
+                ));
+            }
+            let full_name = parts
+                .next()
+                .map(|s| s.trim().to_string())
+                .filter(|s| !s.is_empty())
+                .unwrap_or_else(|| {
+                    email
+                        .split('@')
+                        .next()
+                        .unwrap_or("SSO User")
+                        .replace('.', " ")
+                });
+
+            Ok(VerifiedSsoIdentity {
+                provider: provider.to_string(),
+                subject_id: format!("mock-{provider}-{email}"),
+                email: Some(email),
+                full_name,
+            })
+        })
+    }
+}
+
+pub struct MockPaymentGatewayAdapter {
+    provider: &'static str,
+}
+
+impl MockPaymentGatewayAdapter {
+    pub fn new(primary: &str) -> Self {
+        let provider = match primary {
+            "hyperpay" => "hyperpay",
+            "stripe" => "stripe",
+            _ => "moyasar",
+        };
+        Self { provider }
+    }
+}
+
+impl PaymentGatewayAdapter for MockPaymentGatewayAdapter {
+    fn provider_name(&self) -> &'static str {
+        self.provider
+    }
+
+    fn capture_or_hold<'a>(
+        &'a self,
+        idempotency_key: &'a str,
+        _amount_minor_units: i64,
+        _currency: &'a str,
+        source_token: &'a str,
+    ) -> BoxFuture<'a, Result<String, DomainError>> {
+        Box::pin(async move {
+            if source_token.eq_ignore_ascii_case("tok_fail") {
+                return Err(DomainError::StateMachineViolation {
+                    public_detail: "Payment declined by card issuer".to_string(),
+                    internal_detail: "mock payment decline token".to_string(),
+                });
+            }
+            Ok(format!(
+                "mock_tx_{}_{}",
+                self.provider,
+                idempotency_key.chars().take(12).collect::<String>()
+            ))
+        })
+    }
+
+    fn refund<'a>(
+        &'a self,
+        idempotency_key: &'a str,
+        _gateway_tx_id: &'a str,
+        _amount_minor_units: i64,
+    ) -> BoxFuture<'a, Result<String, DomainError>> {
+        Box::pin(async move {
+            Ok(format!(
+                "mock_ref_{}",
+                idempotency_key.chars().take(12).collect::<String>()
+            ))
+        })
+    }
+}
+
+pub struct MockObjectStorageAdapter;
+
+impl ObjectStorageAdapter for MockObjectStorageAdapter {
+    fn presign_put<'a>(
+        &'a self,
+        storage_key: &'a str,
+        _content_type: &'a str,
+        _ttl_seconds: u64,
+    ) -> BoxFuture<'a, Result<String, DomainError>> {
+        Box::pin(async move {
+            Ok(format!(
+                "http://localhost:9000/smart-clinic-private/{storage_key}?sig=mock"
+            ))
+        })
+    }
+
+    fn presign_get<'a>(
+        &'a self,
+        storage_key: &'a str,
+        _ttl_seconds: u64,
+    ) -> BoxFuture<'a, Result<String, DomainError>> {
+        Box::pin(async move {
+            Ok(format!(
+                "http://localhost:9000/smart-clinic-private/{storage_key}?sig=mock"
+            ))
+        })
+    }
+
+    fn promote_from_quarantine<'a>(
+        &'a self,
+        _quarantine_key: &'a str,
+        _clinical_key: &'a str,
+    ) -> BoxFuture<'a, Result<(), DomainError>> {
+        Box::pin(async move { Ok(()) })
+    }
+}
+
+pub struct MockLiveKitAdapter;
+
+impl LiveKitAdapter for MockLiveKitAdapter {
+    fn mint_room_token(
+        &self,
+        room_name: &str,
+        identity: &str,
+        _display_name: &str,
+        _can_publish: bool,
+        _ttl_seconds: u64,
+    ) -> Result<String, DomainError> {
+        Ok(format!("mock_lk_jwt_{room_name}_{identity}"))
+    }
+}
+
+pub struct MockZatcaAdapter;
+
+impl ZatcaAdapter for MockZatcaAdapter {
+    fn report_or_clear<'a>(
+        &'a self,
+        invoice_id: Uuid,
+        _invoice_type: &'a str,
+    ) -> BoxFuture<'a, Result<String, DomainError>> {
+        Box::pin(async move { Ok(format!("mock_zatca_{invoice_id}")) })
+    }
+}
+
+pub struct MockNphiesAdapter;
+
+impl NphiesAdapter for MockNphiesAdapter {
+    fn verify_eligibility<'a>(
+        &'a self,
+        _insurer_code: &'a str,
+        _member_id: &'a str,
+    ) -> BoxFuture<'a, Result<bool, DomainError>> {
+        Box::pin(async move { Ok(true) })
+    }
+}
+
+pub struct MockAiClinicalAdapter;
+
+impl AiClinicalAdapter for MockAiClinicalAdapter {
+    fn extract_lab_ocr<'a>(
+        &'a self,
+        _attachment_id: Uuid,
+        _storage_key: &'a str,
+    ) -> BoxFuture<'a, Result<serde_json::Value, DomainError>> {
+        Box::pin(async move { Ok(serde_json::json!({ "items": [] })) })
+    }
+}
