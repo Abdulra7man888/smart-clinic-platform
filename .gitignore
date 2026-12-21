@@ -1,0 +1,27 @@
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# Rust / Cargo
+/backend/target/
+**/target/
+**/*.rs.bk
+
+# Node / Next.js (web/)
+/web/node_modules/
+/web/.next/
+/web/out/
+npm-debug.log*
+pnpm-debug.log*
+
+# OS, Draw.io Backups & Editors
+*.drawio.bkp
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.log

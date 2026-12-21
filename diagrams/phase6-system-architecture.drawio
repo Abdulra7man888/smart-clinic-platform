@@ -1,0 +1,745 @@
+<mxfile host="Electron" agent="Antigravity" pages="3">
+  <diagram id="p6_arch" name="Page 1 — High-Level System &amp; Deployment Architecture (v1.1)">
+    <mxGraphModel dx="2400" dy="1510" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2400" pageHeight="1510" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="p6_arch_banner" parent="1" value="&lt;div style='text-align:left;padding-left:14px;'&gt;&lt;span style='font-size:19px;font-weight:bold;color:#0F172A;'&gt;Smart Clinic &amp;amp; Telemedicine Platform — High-Level System &amp;amp; Deployment Architecture (v1.1 Hardened)&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:11px;color:#475569;'&gt;4-Crate Rust/Axum Modular Monolith (7 Strict Bounded Context Mods) · Direct PG outbox_events (LISTEN/NOTIFY + SKIP LOCKED + 15-30s Fallback) · Redis (Cache/GCRA/WS PubSub+5m Streams) · Zero-Crossing Tier 4&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;fillColor=#F8FAFC;strokeColor=#CBD5E1;strokeWidth=1.5;fontFamily=Helvetica;" vertex="1">
+          <mxGeometry x="40" y="20" width="2320" height="68" as="geometry"/>
+        </mxCell>
+        <mxCell id="cli_hig" parent="1" value="&lt;div style='padding:4px 6px;'&gt;&lt;span style='font-size:12px;font-weight:bold;color:#007A78;'&gt;Apple HIG Native Clients&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;iOS (393px) · iPadOS (1024px) · macOS (1440px)&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;Liquid Glass Light/Dark · EN/AR RTL&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;ETag/If-Match Sync · Offline Retry Queue&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#E0F5F4;strokeColor=#007A78;strokeWidth=1.8;fontFamily=Helvetica;" vertex="1">
+          <mxGeometry x="40" y="115" width="550" height="125" as="geometry"/>
+        </mxCell>
+        <mxCell id="cli_m3" parent="1" value="&lt;div style='padding:4px 6px;'&gt;&lt;span style='font-size:12px;font-weight:bold;color:#1D4ED8;'&gt;Material Design 3 Clients&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;Android (412px) · Tablet Rail (1024px) · Desktop Web (1440px)&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;M3 Tonal Light/Dark · EN/AR RTL&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;All 6 Role Workspaces (63 Screens + 43 Modals)&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#EFF6FF;strokeColor=#2563EB;strokeWidth=1.8;fontFamily=Helvetica;" vertex="1">
+          <mxGeometry x="630" y="115" width="550" height="125" as="geometry"/>
+        </mxCell>
+        <mxCell id="cli_pub" parent="1" value="&lt;div style='padding:4px 6px;'&gt;&lt;span style='font-size:12px;font-weight:bold;color:#6D28D9;'&gt;Public Instant Links (Zero Full PHI)&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;SCR-005: Pharmacy eRx QR Verify (SECURITY DEFINER)&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;SCR-006: Guest Video Join (guestInviteToken JWT)&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;Instant Browser / App Clip over TLS 1.3&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#F5F3FF;strokeColor=#7C3AED;strokeWidth=1.8;fontFamily=Helvetica;" vertex="1">
+          <mxGeometry x="1220" y="115" width="550" height="125" as="geometry"/>
+        </mxCell>
+        <mxCell id="cli_wh" parent="1" value="&lt;div style='padding:4px 6px;'&gt;&lt;span style='font-size:12px;font-weight:bold;color:#B45309;'&gt;Signed Inbound Webhooks&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;Payment: /webhooks/payments/{provider}/{clinicId}&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;LiveKit: /webhooks/livekit (JWT SHA-256 Digest)&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;Pharmacy Dispense &amp;amp; Lab Results (Clinic-Scoped HMAC)&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFBEB;strokeColor=#D97706;strokeWidth=1.8;fontFamily=Helvetica;" vertex="1">
+          <mxGeometry x="1810" y="115" width="550" height="125" as="geometry"/>
+        </mxCell>
+        <mxCell id="edge_lb" parent="1" value="&lt;span style='font-size:13px;font-weight:bold;color:#FFFFFF;'&gt;Edge Security, WAF &amp;amp; Cloud Load Balancer (KSA Region · TLS 1.3 Only)&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10.5px;color:#CBD5E1;'&gt;DDoS Protection · HSTS / CSP / CORS · REST /api/v1 &amp;amp; Multiplexed WebSocket /ws/v1 · Presigned PUT Bypass to Private S3 quarantine/&lt;/span&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#0F172A;strokeColor=#334155;strokeWidth=2;fontFamily=Helvetica;" vertex="1">
+          <mxGeometry x="40" y="295" width="2320" height="82" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_cli_hig_edge" parent="1" value="HTTPS / WSS" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.8;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="315" y="240" as="sourcePoint"/>
+            <mxPoint x="315" y="295" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_cli_m3_edge" parent="1" value="HTTPS / WSS" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.8;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="905" y="240" as="sourcePoint"/>
+            <mxPoint x="905" y="295" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_cli_pub_edge" parent="1" value="HTTPS / WSS" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.8;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1495" y="240" as="sourcePoint"/>
+            <mxPoint x="1495" y="295" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_cli_wh_edge" parent="1" value="HTTPS / WSS" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.8;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="2085" y="240" as="sourcePoint"/>
+            <mxPoint x="2085" y="295" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="clinic_api" parent="1" value="&lt;b&gt;clinic-api — 4-Crate Rust / Axum Modular Monolith (clinic-domain · clinic-infra · clinic-api · clinic-worker)&lt;/b&gt;&lt;br/&gt;&lt;font style='font-size:10px;font-weight:normal;'&gt;AD-7 v1.1: 7 Strict Bounded Context Rust Modules · Single ACID TX Boundary · Multiplexed /ws/v1 Hub with auth.refresh&lt;/font&gt;" style="swimlane;whiteSpace=wrap;html=1;rounded=1;arcSize=4;startSize=48;fillColor=#007A78;strokeColor=#005F5D;strokeWidth=2;fontColor=#FFFFFF;fontFamily=Helvetica;fontSize=12;swimlaneFillColor=#F0FDFA;collapsible=0;" vertex="1">
+          <mxGeometry x="40" y="435" width="1580" height="390" as="geometry"/>
+        </mxCell>
+        <mxCell id="mw_strip" parent="clinic_api" value="&lt;span style='font-size:11px;font-weight:bold;color:#FFFFFF;'&gt;Axum Tower Stack:&lt;/span&gt; &lt;span style='font-size:10.5px;color:#E2E8F0;'&gt;RequestId/OTel → Redis GCRA → If-Match/Idempotency → JWT/MFA/guestInviteToken/SECURITY DEFINER Resolvers → Consent(428) → PlatformAdmin/RBAC/ReBAC → PgBouncer SET LOCAL app.*&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#0F172A;strokeColor=#1E293B;strokeWidth=1.5;fontFamily=Helvetica;" vertex="1">
+          <mxGeometry x="20" y="62" width="1540" height="52" as="geometry"/>
+        </mxCell>
+        <mxCell id="bc1" parent="clinic_api" value="&lt;div style='padding:4px 6px;'&gt;&lt;span style='font-size:12px;font-weight:bold;color:#1D4ED8;'&gt;mod identity_tenancy (BC1)&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;14 tables · Auth, MFA, SSO, Privacy&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;PlatformAdmin vs Clinic Admin&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;Patients, Dependents, Walk-In RLS&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#EFF6FF;strokeColor=#2563EB;strokeWidth=1.6;fontFamily=Helvetica;" vertex="1">
+          <mxGeometry x="20" y="132" width="370" height="112" as="geometry"/>
+        </mxCell>
+        <mxCell id="bc2" parent="clinic_api" value="&lt;div style='padding:4px 6px;'&gt;&lt;span style='font-size:12px;font-weight:bold;color:#047857;'&gt;mod scheduling (BC2)&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;5 tables · Discovery &amp;amp; Slots&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;Templates (me alias) &amp;amp; Overrides&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;GiST Appointments, Rooms, Waitlist&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#ECFDF5;strokeColor=#059669;strokeWidth=1.6;fontFamily=Helvetica;" vertex="1">
+          <mxGeometry x="410" y="132" width="370" height="112" as="geometry"/>
+        </mxCell>
+        <mxCell id="bc3" parent="clinic_api" value="&lt;div style='padding:4px 6px;'&gt;&lt;span style='font-size:12px;font-weight:bold;color:#6D28D9;'&gt;mod consultations_media (BC3)&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;6 tables · Unified /waiting-room&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;LiveKit VideoSessions &amp;amp; SCR-006&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;In-Call Chat, Follow-Up, Async&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#F5F3FF;strokeColor=#7C3AED;strokeWidth=1.6;fontFamily=Helvetica;" vertex="1">
+          <mxGeometry x="800" y="132" width="370" height="112" as="geometry"/>
+        </mxCell>
+        <mxCell id="bc4" parent="clinic_api" value="&lt;div style='padding:4px 6px;'&gt;&lt;span style='font-size:12px;font-weight:bold;color:#0E7490;'&gt;mod ehr_clinical (BC4)&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;12 tables · Encounters, Triage (ETag)&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;Immutable SOAP + NoteAmendments&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;Allergies, Attachments (AV), CarePlans&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#ECFEFF;strokeColor=#0891B2;strokeWidth=1.6;fontFamily=Helvetica;" vertex="1">
+          <mxGeometry x="1190" y="132" width="370" height="112" as="geometry"/>
+        </mxCell>
+        <mxCell id="bc5" parent="clinic_api" value="&lt;div style='padding:4px 6px;'&gt;&lt;span style='font-size:12px;font-weight:bold;color:#B45309;'&gt;mod prescriptions_labs (BC5)&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;5 tables · FormularyDrug Catalog&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;CDS + Signed/Dispensed/Revoked eRx&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;LabOrders (Sample/Results/OCR)&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFBEB;strokeColor=#D97706;strokeWidth=1.6;fontFamily=Helvetica;" vertex="1">
+          <mxGeometry x="20" y="262" width="370" height="112" as="geometry"/>
+        </mxCell>
+        <mxCell id="bc6" parent="clinic_api" value="&lt;div style='padding:4px 6px;'&gt;&lt;span style='font-size:12px;font-weight:bold;color:#4338CA;'&gt;mod billing_insurance (BC6)&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;12 tables · Pricing, Plans, Promos&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;Idempotent ZATCA + Hold Race Guard&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;Payments, Claims, Hybrid Payouts&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#EEF2FF;strokeColor=#4F46E5;strokeWidth=1.6;fontFamily=Helvetica;" vertex="1">
+          <mxGeometry x="410" y="262" width="370" height="112" as="geometry"/>
+        </mxCell>
+        <mxCell id="bc7" parent="clinic_api" value="&lt;div style='padding:4px 6px;'&gt;&lt;span style='font-size:12px;font-weight:bold;color:#B91C1C;'&gt;mod engagement_compliance (BC7)&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;5 tables · Notifications, Reviews&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;Consented AI Scribe (Apply/Discard)&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;AuditLogs + Break-Glass Lookup/TTL&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FEF2F2;strokeColor=#DC2626;strokeWidth=1.6;fontFamily=Helvetica;" vertex="1">
+          <mxGeometry x="800" y="262" width="370" height="112" as="geometry"/>
+        </mxCell>
+        <mxCell id="shared_k" parent="clinic_api" value="&lt;div style='padding:4px 6px;'&gt;&lt;span style='font-size:12px;font-weight:bold;color:#334155;'&gt;shared + clinic-infra + WS Hub&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;UUIDv7 · RFC 7807 (400..429/412)&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;Cloud KMS AEAD + HMAC Blind Index&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;WS Pub/Sub + 5m Streams Replay&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#F8FAFC;strokeColor=#475569;strokeWidth=1.6;fontFamily=Helvetica;" vertex="1">
+          <mxGeometry x="1190" y="262" width="370" height="112" as="geometry"/>
+        </mxCell>
+        <mxCell id="clinic_worker" parent="1" value="&lt;b&gt;clinic-worker — Direct PG Outbox Workers &amp;amp; Sweepers&lt;/b&gt;&lt;br/&gt;&lt;font style='font-size:10px;font-weight:normal;'&gt;AD-10 v1.1: PG LISTEN/NOTIFY Instant Wake-Up + FOR UPDATE SKIP LOCKED + 15-30s Fallback Poll&lt;/font&gt;" style="swimlane;whiteSpace=wrap;html=1;rounded=1;arcSize=4;startSize=48;fillColor=#4F46E5;strokeColor=#3730A3;strokeWidth=2;fontColor=#FFFFFF;fontFamily=Helvetica;fontSize=12;swimlaneFillColor=#EEF2FF;collapsible=0;" vertex="1">
+          <mxGeometry x="1660" y="435" width="700" height="390" as="geometry"/>
+        </mxCell>
+        <mxCell id="w_outbox" parent="clinic_worker" value="&lt;div style='padding:4px 6px;'&gt;&lt;span style='font-size:12px;font-weight:bold;color:#312E81;'&gt;Direct PG Outbox Consumer&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;LISTEN outbox_events_channel&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;SKIP LOCKED + 20s Fallback Poll&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#6366F1;strokeWidth=1.5;fontFamily=Helvetica;" vertex="1">
+          <mxGeometry x="20" y="66" width="320" height="92" as="geometry"/>
+        </mxCell>
+        <mxCell id="w_sweep" parent="clinic_worker" value="&lt;div style='padding:4px 6px;'&gt;&lt;span style='font-size:12px;font-weight:bold;color:#312E81;'&gt;Hold, License &amp;amp; Waitlist&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;1m Hold Sweeper (FOR UPDATE)&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;00:05 UTC License &amp;amp; Waitlist Offers&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#6366F1;strokeWidth=1.5;fontFamily=Helvetica;" vertex="1">
+          <mxGeometry x="360" y="66" width="320" height="92" as="geometry"/>
+        </mxCell>
+        <mxCell id="w_pay" parent="clinic_worker" value="&lt;div style='padding:4px 6px;'&gt;&lt;span style='font-size:12px;font-weight:bold;color:#312E81;'&gt;Webhook &amp;amp; Auto-Refund&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;Payment/LiveKit/Pharmacy/Lab&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;Auto-Refund Expired 3DS Holds&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#6366F1;strokeWidth=1.5;fontFamily=Helvetica;" vertex="1">
+          <mxGeometry x="20" y="174" width="320" height="92" as="geometry"/>
+        </mxCell>
+        <mxCell id="w_zatca" parent="clinic_worker" value="&lt;div style='padding:4px 6px;'&gt;&lt;span style='font-size:12px;font-weight:bold;color:#312E81;'&gt;ZATCA Phase 2 &amp;amp; Comms&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;UBL 2.1 XML + ECDSA + QR&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;OTPs · Break-Glass · 24h/15m Alerts&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#6366F1;strokeWidth=1.5;fontFamily=Helvetica;" vertex="1">
+          <mxGeometry x="360" y="174" width="320" height="92" as="geometry"/>
+        </mxCell>
+        <mxCell id="w_ocr" parent="clinic_worker" value="&lt;div style='padding:4px 6px;'&gt;&lt;span style='font-size:12px;font-weight:bold;color:#312E81;'&gt;ClamAV Scanner &amp;amp; Lab OCR&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;quarantine/ -&amp;gt; Clean -&amp;gt; clinical/&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;Biomarker OCR &amp;amp; Abnormal Flags&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#6366F1;strokeWidth=1.5;fontFamily=Helvetica;" vertex="1">
+          <mxGeometry x="20" y="282" width="320" height="92" as="geometry"/>
+        </mxCell>
+        <mxCell id="w_ai" parent="clinic_worker" value="&lt;div style='padding:4px 6px;'&gt;&lt;span style='font-size:12px;font-weight:bold;color:#312E81;'&gt;AI Scribe &amp;amp; Audit Partitioner&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;2-Party Consented SOAP Draft&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;Monthly Partition Pre-Creator&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFFFF;strokeColor=#6366F1;strokeWidth=1.5;fontFamily=Helvetica;" vertex="1">
+          <mxGeometry x="360" y="282" width="320" height="92" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_edge_api" parent="1" value="HTTP / WSS / Signed Webhooks" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#475569;strokeWidth=1.8;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=10;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="830" y="377" as="sourcePoint"/>
+            <mxPoint x="830" y="435" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="infra_lk" parent="1" value="&lt;div style='padding:4px 6px;'&gt;&lt;span style='font-size:12px;font-weight:bold;color:#5B21B6;'&gt;LiveKit WebRTC SFU (KSA)&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;DTLS-SRTP Encrypted Media + TURN/443&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;Scoped JWT Room Tokens (&amp;lt;=15m)&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;AudioOnlyFallback + Signed Webhooks&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;2-Party Consented Egress -&amp;gt; S3&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#EDE9FE;strokeColor=#7C3AED;strokeWidth=1.8;fontFamily=Helvetica;" vertex="1">
+          <mxGeometry x="40" y="935" width="440" height="165" as="geometry"/>
+        </mxCell>
+        <mxCell id="infra_pg" parent="1" value="&lt;div style='padding:4px 6px;'&gt;&lt;span style='font-size:12px;font-weight:bold;color:#1E3A8A;'&gt;PgBouncer + PostgreSQL 16+&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;app_runtime (NOBYPASSRLS) + 0012 Helpers&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;59 Tables + outbox_events (LISTEN/NOTIFY)&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;GiST Excl. · Partitioned audit_logs&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;Read Replica (app_readonly_analytics)&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#DBEAFE;strokeColor=#1D4ED8;strokeWidth=1.8;fontFamily=Helvetica;" vertex="1">
+          <mxGeometry x="510" y="935" width="440" height="165" as="geometry"/>
+        </mxCell>
+        <mxCell id="infra_redis" parent="1" value="&lt;div style='padding:4px 6px;'&gt;&lt;span style='font-size:12px;font-weight:bold;color:#991B1B;'&gt;Redis 7+ Cluster (TLS)&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;Strictly Cache, GCRA Rate Limits &amp;amp; WS&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;WS Cross-Pod Pub/Sub Fan-Out&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;Bounded Replay Streams (MAXLEN~200, 5m)&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;Revoked JTI &amp;amp; Break-Glass Cache&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=1.8;fontFamily=Helvetica;" vertex="1">
+          <mxGeometry x="980" y="935" width="440" height="165" as="geometry"/>
+        </mxCell>
+        <mxCell id="infra_s3" parent="1" value="&lt;div style='padding:4px 6px;'&gt;&lt;span style='font-size:12px;font-weight:bold;color:#065F46;'&gt;Private S3 Object Storage (KSA)&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;Zero Public Buckets · SSE-KMS + Versioning&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;Presigned PUT (5m) -&amp;gt; quarantine/ -&amp;gt; ClamAV&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;Presigned GET (3m) after Clean + Audit&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;Signed eRx PDFs, ZATCA PDFs, Labs, Media&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#D1FAE5;strokeColor=#059669;strokeWidth=1.8;fontFamily=Helvetica;" vertex="1">
+          <mxGeometry x="1450" y="935" width="440" height="165" as="geometry"/>
+        </mxCell>
+        <mxCell id="infra_kms" parent="1" value="&lt;div style='padding:4px 6px;'&gt;&lt;span style='font-size:12px;font-weight:bold;color:#1E293B;'&gt;Cloud KMS &amp;amp; Observability&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;KSA Cloud KMS (AWS/GCP) Master KEKs&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;App-Layer AES-256-GCM DEKs + HMAC Index&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;OpenTelemetry Tracing · Prometheus /metrics&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;PHI-Redacted Structured JSON Logs&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#F1F5F9;strokeColor=#475569;strokeWidth=1.8;fontFamily=Helvetica;" vertex="1">
+          <mxGeometry x="1920" y="935" width="440" height="165" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_api_lk" parent="1" value="Mint Scoped Tokens" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.6;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=9.5;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="260" y="825" as="sourcePoint"/>
+            <mxPoint x="260" y="935" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_api_pg" parent="1" value="SQLx + SET LOCAL + Outbox" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.6;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=9.5;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="730" y="825" as="sourcePoint"/>
+            <mxPoint x="730" y="935" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_api_redis" parent="1" value="GCRA / WS PubSub+Streams" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#4F46E5;strokeWidth=1.6;startArrow=block;startFill=1;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=9.5;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1170" y="825" as="sourcePoint"/>
+            <mxPoint x="1170" y="935" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_api_s3" parent="1" value="Presigned URLs" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.6;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=9.5;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1540" y="825" as="sourcePoint"/>
+            <mxPoint x="1540" y="935" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_wrk_pg" parent="1" value="LISTEN/NOTIFY + SKIP LOCKED" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#4F46E5;strokeWidth=1.6;startArrow=block;startFill=1;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=9.5;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1700" y="825" as="sourcePoint"/>
+            <mxPoint x="880" y="935" as="targetPoint"/>
+            <Array as="points">
+              <mxPoint x="1700" y="855"/>
+              <mxPoint x="880" y="855"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_wrk_redis" parent="1" value="WS Alert Publish" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.6;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=9.5;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1770" y="825" as="sourcePoint"/>
+            <mxPoint x="1350" y="935" as="targetPoint"/>
+            <Array as="points">
+              <mxPoint x="1770" y="892"/>
+              <mxPoint x="1350" y="892"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_wrk_s3" parent="1" value="AV Scan / PDFs / OCR" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.6;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=9.5;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1840" y="825" as="sourcePoint"/>
+            <mxPoint x="1840" y="935" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_wrk_kms" parent="1" value="DEK Unwrap / OTel" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=1.6;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=9.5;labelBackgroundColor=#FFFFFF;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="2140" y="825" as="sourcePoint"/>
+            <mxPoint x="2140" y="935" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ext_pay" parent="1" value="&lt;div style='padding:4px 6px;'&gt;&lt;span style='font-size:12px;font-weight:bold;color:#0F172A;'&gt;Payment Gateways&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;Moyasar · HyperPay · Stripe&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;Mada · Apple Pay · STC Pay&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;Idempotent Capture &amp;amp; Auto-Refund&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#F8FAFC;strokeColor=#64748B;strokeWidth=1.6;dashed=1;fontFamily=Helvetica;" vertex="1">
+          <mxGeometry x="40" y="1185" width="365" height="115" as="geometry"/>
+        </mxCell>
+        <mxCell id="ext_zatca" parent="1" value="&lt;div style='padding:4px 6px;'&gt;&lt;span style='font-size:12px;font-weight:bold;color:#0F172A;'&gt;ZATCA Phase 2 (Fatoora)&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;0% Citizen / 15% Standard VAT&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;Clearance &amp;amp; 24h Reporting&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;Linked Credit/Debit Notes&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#F8FAFC;strokeColor=#64748B;strokeWidth=1.6;dashed=1;fontFamily=Helvetica;" vertex="1">
+          <mxGeometry x="431" y="1185" width="365" height="115" as="geometry"/>
+        </mxCell>
+        <mxCell id="ext_nphies" parent="1" value="&lt;div style='padding:4px 6px;'&gt;&lt;span style='font-size:12px;font-weight:bold;color:#0F172A;'&gt;NPHIES / Insurers&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;HL7 FHIR R4 Eligibility&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;CPT / ICD-10 Claim Submit&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;Appeals &amp;amp; EOB Remittance&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#F8FAFC;strokeColor=#64748B;strokeWidth=1.6;dashed=1;fontFamily=Helvetica;" vertex="1">
+          <mxGeometry x="822" y="1185" width="365" height="115" as="geometry"/>
+        </mxCell>
+        <mxCell id="ext_rx" parent="1" value="&lt;div style='padding:4px 6px;'&gt;&lt;span style='font-size:12px;font-weight:bold;color:#0F172A;'&gt;Pharmacy e-Dispensing&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;Wasfaty / Partner APIs&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;Dispense Webhook -&amp;gt; Dispensed&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;Public QR Verify (SCR-005)&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#F8FAFC;strokeColor=#64748B;strokeWidth=1.6;dashed=1;fontFamily=Helvetica;" vertex="1">
+          <mxGeometry x="1213" y="1185" width="365" height="115" as="geometry"/>
+        </mxCell>
+        <mxCell id="ext_comms" parent="1" value="&lt;div style='padding:4px 6px;'&gt;&lt;span style='font-size:12px;font-weight:bold;color:#0F172A;'&gt;Comms Providers&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;SES / Postmark Email&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;Unifonic / Twilio SMS&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;APNs · FCM · WhatsApp&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#F8FAFC;strokeColor=#64748B;strokeWidth=1.6;dashed=1;fontFamily=Helvetica;" vertex="1">
+          <mxGeometry x="1604" y="1185" width="365" height="115" as="geometry"/>
+        </mxCell>
+        <mxCell id="ext_ai" parent="1" value="&lt;div style='padding:4px 6px;'&gt;&lt;span style='font-size:12px;font-weight:bold;color:#0F172A;'&gt;AI Scribe &amp;amp; Lab OCR&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;KSA Zero-Retention BAA&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;EN/AR Ambient SOAP Draft&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:10px;color:#334155;'&gt;Lab PDF Biomarker OCR&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#F8FAFC;strokeColor=#64748B;strokeWidth=1.6;dashed=1;fontFamily=Helvetica;" vertex="1">
+          <mxGeometry x="1995" y="1185" width="365" height="115" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_rail_ext_pay" parent="1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748B;strokeWidth=1.5;dashed=1;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=9;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="222" y="1146" as="sourcePoint"/>
+            <mxPoint x="222" y="1185" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_rail_ext_zatca" parent="1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748B;strokeWidth=1.5;dashed=1;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=9;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="613" y="1146" as="sourcePoint"/>
+            <mxPoint x="613" y="1185" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_rail_ext_nphies" parent="1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748B;strokeWidth=1.5;dashed=1;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=9;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1004" y="1146" as="sourcePoint"/>
+            <mxPoint x="1004" y="1185" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_rail_ext_rx" parent="1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748B;strokeWidth=1.5;dashed=1;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=9;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1395" y="1146" as="sourcePoint"/>
+            <mxPoint x="1395" y="1185" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_rail_ext_comms" parent="1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748B;strokeWidth=1.5;dashed=1;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=9;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1786" y="1146" as="sourcePoint"/>
+            <mxPoint x="1786" y="1185" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_rail_ext_ai" parent="1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#64748B;strokeWidth=1.5;dashed=1;endArrow=block;endFill=1;fontFamily=Helvetica;fontSize=9;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="2177" y="1146" as="sourcePoint"/>
+            <mxPoint x="2177" y="1185" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="adapter_bus" parent="1" value="clinic-infra Outbound Adapter Bus (Circuit Breakers · Retries · Idempotency Keys · TLS 1.3 · Zero PHI Logs)" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#E2E8F0;strokeColor=#94A3B8;strokeWidth=1.2;fontFamily=Helvetica;fontSize=10;fontStyle=1;fontColor=#334155;" vertex="1">
+          <mxGeometry x="40" y="1118" width="2320" height="28" as="geometry"/>
+        </mxCell>
+        <mxCell id="p1_legend" parent="1" value="&lt;div style='text-align:left;padding-left:12px;font-size:10.5px;color:#334155;'&gt;&lt;b&gt;v1.1 Hardened Invariants:&lt;/b&gt; &amp;nbsp; ① Pre-auth/Public RLS via narrow &lt;code&gt;SECURITY DEFINER&lt;/code&gt; helpers (&lt;code&gt;0012&lt;/code&gt;) &amp;nbsp;|&amp;nbsp; ② &lt;code&gt;PlatformAdmin&lt;/code&gt; strictly separated from Clinic &lt;code&gt;Admin&lt;/code&gt; &amp;nbsp;|&amp;nbsp; ③ Direct PG &lt;code&gt;outbox_events&lt;/code&gt; (&lt;code&gt;LISTEN/NOTIFY&lt;/code&gt; + &lt;code&gt;SKIP LOCKED&lt;/code&gt; + 20s fallback) — Redis reserved for Cache/GCRA/WS &amp;nbsp;|&amp;nbsp; ④ 59 locked domain tables owned by 7 strict &lt;code&gt;clinic-domain&lt;/code&gt; modules.&lt;/div&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;fillColor=#F8FAFC;strokeColor=#CBD5E1;strokeWidth=1.2;fontFamily=Helvetica;" vertex="1">
+          <mxGeometry x="40" y="1335" width="2320" height="44" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="p6_sec" name="Page 2 — Security, RBAC/ReBAC &amp; Break-Glass Sequence Flow (v1.1)">
+    <mxGraphModel dx="2240" dy="1420" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2240" pageHeight="1420" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="p6_sec_banner" parent="1" value="&lt;div style='text-align:left;padding-left:14px;'&gt;&lt;span style='font-size:19px;font-weight:bold;color:#0F172A;'&gt;End-to-End Request Security, Emergency Lookup, RBAC/ReBAC &amp;amp; Break-Glass Override Sequence (v1.1)&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:11px;color:#475569;'&gt;AD-12 v1.1: Audit-Logged Break-Glass Lookup -&amp;gt; 403 ReBAC Denial -&amp;gt; 1:1 Critical Audit + LISTEN/NOTIFY Instant Admin Alert -&amp;gt; Read-Only SCR-037B Red Countdown Banner (15-60m Clinic TTL)&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;fillColor=#F8FAFC;strokeColor=#CBD5E1;strokeWidth=1.5;fontFamily=Helvetica;" vertex="1">
+          <mxGeometry x="40" y="20" width="2160" height="68" as="geometry"/>
+        </mxCell>
+        <mxCell id="grp_a" parent="1" value="PHASE A — Emergency Patient Discovery (MRN / HMAC National ID), Standard ReBAC Check &amp;amp; 403 Denial Audit" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=5;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.5;dashed=1;fontFamily=Helvetica;fontSize=11;fontStyle=1;fontColor=#92400E;opacity=45;" vertex="1">
+          <mxGeometry x="40" y="195" width="2160" height="310" as="geometry"/>
+        </mxCell>
+        <mxCell id="grp_b" parent="1" value="PHASE B — Clinician-Only Break-Glass Activation, 1:1 Critical Audit &amp;amp; Instant LISTEN/NOTIFY -&amp;gt; Admin Alert" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=5;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=1.5;dashed=1;fontFamily=Helvetica;fontSize=11;fontStyle=1;fontColor=#991B1B;opacity=45;" vertex="1">
+          <mxGeometry x="40" y="525" width="2160" height="355" as="geometry"/>
+        </mxCell>
+        <mxCell id="grp_c" parent="1" value="PHASE C — Time-Boxed Read-Only EHR Access (SCR-037B), Write Guard (403), Early Revoke &amp;amp; Mandatory Admin Review (SCR-061)" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=5;fillColor=#E0F2FE;strokeColor=#0284C7;strokeWidth=1.5;dashed=1;fontFamily=Helvetica;fontSize=11;fontStyle=1;fontColor=#075985;opacity=45;" vertex="1">
+          <mxGeometry x="40" y="900" width="2160" height="460" as="geometry"/>
+        </mxCell>
+        <mxCell id="s2_cli_hdr" parent="1" value="&lt;span style='font-size:11.5px;font-weight:bold;color:#005F5D;'&gt;Clinician Client&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:9.5px;color:#475569;'&gt;SCR-037 / 007 / 037B&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#F0FDFA;strokeColor=#007A78;strokeWidth=1.8;fontFamily=Helvetica;" vertex="1">
+          <mxGeometry x="60" y="115" width="240" height="58" as="geometry"/>
+        </mxCell>
+        <mxCell id="s2_cli_life" parent="1" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#94A3B8;strokeWidth=1.4;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="173" as="sourcePoint"/>
+            <mxPoint x="180" y="1380" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s2_auth_hdr" parent="1" value="&lt;span style='font-size:11.5px;font-weight:bold;color:#1E3A8A;'&gt;Axum Auth &amp;amp; RBAC&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:9.5px;color:#475569;'&gt;EdDSA JWT · MFA · Role&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#EFF6FF;strokeColor=#2563EB;strokeWidth=1.8;fontFamily=Helvetica;" vertex="1">
+          <mxGeometry x="360" y="115" width="240" height="58" as="geometry"/>
+        </mxCell>
+        <mxCell id="s2_auth_life" parent="1" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#94A3B8;strokeWidth=1.4;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="480" y="173" as="sourcePoint"/>
+            <mxPoint x="480" y="1380" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s2_rebac_hdr" parent="1" value="&lt;span style='font-size:11.5px;font-weight:bold;color:#4C1D95;'&gt;ReBAC &amp;amp; Break-Glass Guard&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:9.5px;color:#475569;'&gt;CareRel · TTL · ReadOnly&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#F5F3FF;strokeColor=#7C3AED;strokeWidth=1.8;fontFamily=Helvetica;" vertex="1">
+          <mxGeometry x="660" y="115" width="250" height="58" as="geometry"/>
+        </mxCell>
+        <mxCell id="s2_rebac_life" parent="1" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#94A3B8;strokeWidth=1.4;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="785" y="173" as="sourcePoint"/>
+            <mxPoint x="785" y="1380" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s2_pg_hdr" parent="1" value="&lt;span style='font-size:11.5px;font-weight:bold;color:#1E3A8A;'&gt;PgBouncer + Postgres RLS&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:9.5px;color:#475569;'&gt;app_runtime SET LOCAL&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#DBEAFE;strokeColor=#1D4ED8;strokeWidth=1.8;fontFamily=Helvetica;" vertex="1">
+          <mxGeometry x="970" y="115" width="250" height="58" as="geometry"/>
+        </mxCell>
+        <mxCell id="s2_pg_life" parent="1" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#94A3B8;strokeWidth=1.4;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1095" y="173" as="sourcePoint"/>
+            <mxPoint x="1095" y="1380" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s2_audit_hdr" parent="1" value="&lt;span style='font-size:11.5px;font-weight:bold;color:#991B1B;'&gt;AuditLog + BreakGlass&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:9.5px;color:#475569;'&gt;Partitioned · 1:1 Critical&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FEF2F2;strokeColor=#DC2626;strokeWidth=1.8;fontFamily=Helvetica;" vertex="1">
+          <mxGeometry x="1280" y="115" width="250" height="58" as="geometry"/>
+        </mxCell>
+        <mxCell id="s2_audit_life" parent="1" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#94A3B8;strokeWidth=1.4;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1405" y="173" as="sourcePoint"/>
+            <mxPoint x="1405" y="1380" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s2_bus_hdr" parent="1" value="&lt;span style='font-size:11.5px;font-weight:bold;color:#312E81;'&gt;PG LISTEN/NOTIFY + Redis&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:9.5px;color:#475569;'&gt;Direct Worker + WS + Push&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#EEF2FF;strokeColor=#4F46E5;strokeWidth=1.8;fontFamily=Helvetica;" vertex="1">
+          <mxGeometry x="1590" y="115" width="250" height="58" as="geometry"/>
+        </mxCell>
+        <mxCell id="s2_bus_life" parent="1" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#94A3B8;strokeWidth=1.4;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1715" y="173" as="sourcePoint"/>
+            <mxPoint x="1715" y="1380" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s2_admin_hdr" parent="1" value="&lt;span style='font-size:11.5px;font-weight:bold;color:#065F46;'&gt;Clinic Admin Console&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:9.5px;color:#475569;'&gt;SCR-009 / SCR-061 Queue&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#ECFDF5;strokeColor=#059669;strokeWidth=1.8;fontFamily=Helvetica;" vertex="1">
+          <mxGeometry x="1900" y="115" width="260" height="58" as="geometry"/>
+        </mxCell>
+        <mxCell id="s2_admin_life" parent="1" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#94A3B8;strokeWidth=1.4;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="2030" y="173" as="sourcePoint"/>
+            <mxPoint x="2030" y="1380" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m2_0" parent="1" value="1. POST /compliance/break-glass/lookup { mrn | national_id } (Doctor/Nurse, 10/min GCRA) -&amp;gt; HMAC blind index + Audit" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#0F172A;strokeWidth=1.7;fontFamily=Helvetica;fontSize=10.5;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;spacingBottom=3;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="238" as="sourcePoint"/>
+            <mxPoint x="785" y="238" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m2_1" parent="1" value="2. CALL break_glass_lookup_patient() (SECURITY DEFINER) -&amp;gt; returns { patient_id, initials, has_care_relationship: false }" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#1D4ED8;strokeWidth=1.7;fontFamily=Helvetica;fontSize=10.5;fontColor=#1D4ED8;labelBackgroundColor=#FFFFFF;spacingBottom=3;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="785" y="282" as="sourcePoint"/>
+            <mxPoint x="1095" y="282" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m2_2" parent="1" value="3. GET /api/v1/patients/{P}/chart (Bearer JWT + X-Clinic-Id) -&amp;gt; Verify JWT, Redis JTI, MFA=true, Role=Doctor" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#0F172A;strokeWidth=1.7;fontFamily=Helvetica;fontSize=10.5;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;spacingBottom=3;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="326" as="sourcePoint"/>
+            <mxPoint x="480" y="326" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m2_3" parent="1" value="4. Axum ReBAC verifies Doctor-to-Patient care relationship (appointments/encounters) -&amp;gt; NONE FOUND" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#6D28D9;strokeWidth=1.7;fontFamily=Helvetica;fontSize=10.5;fontColor=#6D28D9;labelBackgroundColor=#FFFFFF;spacingBottom=3;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="480" y="370" as="sourcePoint"/>
+            <mxPoint x="785" y="370" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m2_4" parent="1" value="5. INSERT audit_logs (action=&amp;#x27;ReBACDenied403&amp;#x27;, severity=&amp;#x27;Warning&amp;#x27;, outcome=&amp;#x27;Denied&amp;#x27;)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#B45309;strokeWidth=1.7;fontFamily=Helvetica;fontSize=10.5;fontColor=#B45309;labelBackgroundColor=#FFFFFF;spacingBottom=3;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="785" y="414" as="sourcePoint"/>
+            <mxPoint x="1405" y="414" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m2_5" parent="1" value="6. 403 ReBACForbidden { break_glass_eligible: true } -&amp;gt; Render SCR-007 Modal (hidden for non-clinicians)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#B45309;strokeWidth=1.7;dashed=1;fontFamily=Helvetica;fontSize=10.5;fontColor=#B45309;labelBackgroundColor=#FFFFFF;spacingBottom=3;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="785" y="462" as="sourcePoint"/>
+            <mxPoint x="180" y="462" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m2_6" parent="1" value="7. POST /api/v1/compliance/break-glass { patient_id, clinical_justification (&amp;gt;=15 chars) }" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#B91C1C;strokeWidth=1.7;fontFamily=Helvetica;fontSize=10.5;fontColor=#B91C1C;labelBackgroundColor=#FFFFFF;spacingBottom=3;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="572" as="sourcePoint"/>
+            <mxPoint x="480" y="572" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m2_7" parent="1" value="8. Enforce Role IN (&amp;#x27;Doctor&amp;#x27;,&amp;#x27;Nurse&amp;#x27;) &amp;amp; read clinics.break_glass_ttl_minutes (default 30m, 15-60m)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#B91C1C;strokeWidth=1.7;fontFamily=Helvetica;fontSize=10.5;fontColor=#B91C1C;labelBackgroundColor=#FFFFFF;spacingBottom=3;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="480" y="618" as="sourcePoint"/>
+            <mxPoint x="785" y="618" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m2_8" parent="1" value="9. ACID TX: INSERT audit_logs (BreakGlassOverride, Critical) + 1:1 break_glass_events + outbox_events" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#DC2626;strokeWidth=1.7;fontFamily=Helvetica;fontSize=10.5;fontColor=#DC2626;labelBackgroundColor=#FFFFFF;spacingBottom=3;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="785" y="666" as="sourcePoint"/>
+            <mxPoint x="1405" y="666" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m2_9" parent="1" value="10. Trigger trg_01_break_glass_invariants verifies role + 1:1 audit; COMMIT fires pg_notify(&amp;#x27;outbox_events_channel&amp;#x27;)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#1D4ED8;strokeWidth=1.7;fontFamily=Helvetica;fontSize=10.5;fontColor=#1D4ED8;labelBackgroundColor=#FFFFFF;spacingBottom=3;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1405" y="712" as="sourcePoint"/>
+            <mxPoint x="1095" y="712" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m2_10" parent="1" value="11. clinic-worker wakes instantaneously via LISTEN/NOTIFY -&amp;gt; Redis Pub/Sub+Stream + Push/Email/SMS" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#4F46E5;strokeWidth=1.7;fontFamily=Helvetica;fontSize=10.5;fontColor=#4F46E5;labelBackgroundColor=#FFFFFF;spacingBottom=3;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1095" y="758" as="sourcePoint"/>
+            <mxPoint x="1715" y="758" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m2_11" parent="1" value="12. WS clinic.{id}.compliance_alerts -&amp;gt; Real-Time Urgent Banner on SCR-009 &amp;amp; SCR-061" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#DC2626;strokeWidth=1.7;fontFamily=Helvetica;fontSize=10.5;fontColor=#DC2626;labelBackgroundColor=#FFFFFF;spacingBottom=3;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1715" y="804" as="sourcePoint"/>
+            <mxPoint x="2030" y="804" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m2_12" parent="1" value="13. 201 Created { break_glass_event_id, expires_at, access_scope: &amp;#x27;ReadOnlyEHR&amp;#x27; }" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#059669;strokeWidth=1.7;dashed=1;fontFamily=Helvetica;fontSize=10.5;fontColor=#059669;labelBackgroundColor=#FFFFFF;spacingBottom=3;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="785" y="848" as="sourcePoint"/>
+            <mxPoint x="180" y="848" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m2_13" parent="1" value="14. GET /api/v1/patients/{P}/chart (Header: X-Break-Glass-Id) -&amp;gt; Verify active, unexpired &amp;amp; unrevoked" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#0369A1;strokeWidth=1.7;fontFamily=Helvetica;fontSize=10.5;fontColor=#0369A1;labelBackgroundColor=#FFFFFF;spacingBottom=3;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="952" as="sourcePoint"/>
+            <mxPoint x="785" y="952" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m2_14" parent="1" value="15. BEGIN; SET LOCAL app.current_role=&amp;#x27;Doctor&amp;#x27;; SET LOCAL app.break_glass_patient_id=P" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#1D4ED8;strokeWidth=1.7;fontFamily=Helvetica;fontSize=10.5;fontColor=#1D4ED8;labelBackgroundColor=#FFFFFF;spacingBottom=3;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="785" y="998" as="sourcePoint"/>
+            <mxPoint x="1095" y="998" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m2_15" parent="1" value="16. RLS grants SELECT on Longitudinal EHR + INSERT audit_logs (PHIRead, metadata.break_glass_id)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#0369A1;strokeWidth=1.7;fontFamily=Helvetica;fontSize=10.5;fontColor=#0369A1;labelBackgroundColor=#FFFFFF;spacingBottom=3;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1095" y="1044" as="sourcePoint"/>
+            <mxPoint x="1405" y="1044" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m2_16" parent="1" value="17. 200 OK { is_read_only: true, break_glass_banner } + X-Break-Glass-Expires-At -&amp;gt; SCR-037B Red Banner" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#059669;strokeWidth=1.7;dashed=1;fontFamily=Helvetica;fontSize=10.5;fontColor=#059669;labelBackgroundColor=#FFFFFF;spacingBottom=3;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="785" y="1090" as="sourcePoint"/>
+            <mxPoint x="180" y="1090" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m2_17" parent="1" value="18. [Guard] Any POST/PATCH/DELETE mutation under Break-Glass -&amp;gt; 403 BREAK_GLASS_READ_ONLY" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#DC2626;strokeWidth=1.7;dashed=1;fontFamily=Helvetica;fontSize=10.5;fontColor=#DC2626;labelBackgroundColor=#FFFFFF;spacingBottom=3;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="1144" as="sourcePoint"/>
+            <mxPoint x="785" y="1144" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m2_18" parent="1" value="19. Early Revoke: POST /compliance/break-glass/{id}/revoke -&amp;gt; revoked_early_at=now() &amp;amp; invalidate Redis cache" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#475569;strokeWidth=1.7;fontFamily=Helvetica;fontSize=10.5;fontColor=#475569;labelBackgroundColor=#FFFFFF;spacingBottom=3;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="180" y="1198" as="sourcePoint"/>
+            <mxPoint x="1405" y="1198" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m2_19" parent="1" value="20. Admin inspects SCR-061 (Justification + 1:1 Audit + PHI Reads) -&amp;gt; POST .../review (Approved / FlaggedViolation)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#047857;strokeWidth=1.7;fontFamily=Helvetica;fontSize=10.5;fontColor=#047857;labelBackgroundColor=#FFFFFF;spacingBottom=3;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="2030" y="1255" as="sourcePoint"/>
+            <mxPoint x="1405" y="1255" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m2_20" parent="1" value="21. 200 OK — Compliance review sealed (original incident evidence immutable via DB trigger)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#047857;strokeWidth=1.7;dashed=1;fontFamily=Helvetica;fontSize=10.5;fontColor=#047857;labelBackgroundColor=#FFFFFF;spacingBottom=3;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1405" y="1310" as="sourcePoint"/>
+            <mxPoint x="2030" y="1310" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="p6_seq" name="Page 3 — Critical Runtime Sequences (Booking/ZATCA &amp; Live Clinical Flow v1.1)">
+    <mxGraphModel dx="2400" dy="1700" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2400" pageHeight="1700" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="p6_seq_banner" parent="1" value="&lt;div style='text-align:left;padding-left:14px;'&gt;&lt;span style='font-size:19px;font-weight:bold;color:#0F172A;'&gt;Critical Runtime Sequence Diagrams — Atomic Booking / Hold Race Guard &amp;amp; Live Clinical Flow (v1.1)&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:11px;color:#475569;'&gt;Sequence 3A: GiST 409 -&amp;gt; Waitlist + SELECT FOR UPDATE Hold-Expiry Race Guard (422 / Auto-Refund) + PG Outbox ZATCA  |  Sequence 3B: Triage -&amp;gt; LiveKit + Webhooks + auth.refresh -&amp;gt; 2-Party Consent -&amp;gt; SOAP &amp;amp; Dispensed eRx&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;fillColor=#F8FAFC;strokeColor=#CBD5E1;strokeWidth=1.5;fontFamily=Helvetica;" vertex="1">
+          <mxGeometry x="40" y="20" width="2320" height="68" as="geometry"/>
+        </mxCell>
+        <mxCell id="s3a_frame" parent="1" value="SEQUENCE 3A — Atomic Hybrid Booking, GiST 409 -&amp;gt; Waitlist, Clinic-Scoped Payment Webhook, Hold-Expiry Race Guard &amp;amp; PG Outbox ZATCA" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=5;fillColor=#F8FAFC;strokeColor=#059669;strokeWidth=1.5;dashed=1;fontFamily=Helvetica;fontSize=11;fontStyle=1;fontColor=#065F46;opacity=45;" vertex="1">
+          <mxGeometry x="40" y="105" width="2320" height="725" as="geometry"/>
+        </mxCell>
+        <mxCell id="s3a_pat_hdr" parent="1" value="&lt;span style='font-size:11.5px;font-weight:bold;color:#005F5D;'&gt;Patient / Receptionist&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:9.5px;color:#475569;'&gt;SCR-012 / 013 / 045&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#F0FDFA;strokeColor=#007A78;strokeWidth=1.8;fontFamily=Helvetica;" vertex="1">
+          <mxGeometry x="70" y="145" width="270" height="58" as="geometry"/>
+        </mxCell>
+        <mxCell id="s3a_pat_life" parent="1" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#94A3B8;strokeWidth=1.4;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="205" y="203" as="sourcePoint"/>
+            <mxPoint x="205" y="815" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s3a_api_hdr" parent="1" value="&lt;span style='font-size:11.5px;font-weight:bold;color:#1E3A8A;'&gt;Axum Scheduling &amp;amp; Billing&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:9.5px;color:#475569;'&gt;clinic-domain (BC2 + BC6)&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#EFF6FF;strokeColor=#2563EB;strokeWidth=1.8;fontFamily=Helvetica;" vertex="1">
+          <mxGeometry x="460" y="145" width="270" height="58" as="geometry"/>
+        </mxCell>
+        <mxCell id="s3a_api_life" parent="1" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#94A3B8;strokeWidth=1.4;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="595" y="203" as="sourcePoint"/>
+            <mxPoint x="595" y="815" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s3a_pg_hdr" parent="1" value="&lt;span style='font-size:11.5px;font-weight:bold;color:#1E3A8A;'&gt;PostgreSQL 16+ (GiST)&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:9.5px;color:#475569;'&gt;FOR UPDATE · outbox_events&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#DBEAFE;strokeColor=#1D4ED8;strokeWidth=1.8;fontFamily=Helvetica;" vertex="1">
+          <mxGeometry x="850" y="145" width="290" height="58" as="geometry"/>
+        </mxCell>
+        <mxCell id="s3a_pg_life" parent="1" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#94A3B8;strokeWidth=1.4;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="995" y="203" as="sourcePoint"/>
+            <mxPoint x="995" y="815" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s3a_wrk_hdr" parent="1" value="&lt;span style='font-size:11.5px;font-weight:bold;color:#312E81;'&gt;clinic-worker (Direct PG)&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:9.5px;color:#475569;'&gt;LISTEN/NOTIFY · SKIP LOCKED&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#EEF2FF;strokeColor=#4F46E5;strokeWidth=1.8;fontFamily=Helvetica;" vertex="1">
+          <mxGeometry x="1260" y="145" width="270" height="58" as="geometry"/>
+        </mxCell>
+        <mxCell id="s3a_wrk_life" parent="1" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#94A3B8;strokeWidth=1.4;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1395" y="203" as="sourcePoint"/>
+            <mxPoint x="1395" y="815" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s3a_pay_hdr" parent="1" value="&lt;span style='font-size:11.5px;font-weight:bold;color:#92400E;'&gt;Payment Gateway&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:9.5px;color:#475569;'&gt;Moyasar / HyperPay / Stripe&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFBEB;strokeColor=#D97706;strokeWidth=1.8;fontFamily=Helvetica;" vertex="1">
+          <mxGeometry x="1650" y="145" width="270" height="58" as="geometry"/>
+        </mxCell>
+        <mxCell id="s3a_pay_life" parent="1" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#94A3B8;strokeWidth=1.4;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1785" y="203" as="sourcePoint"/>
+            <mxPoint x="1785" y="815" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s3a_zatca_hdr" parent="1" value="&lt;span style='font-size:11.5px;font-weight:bold;color:#065F46;'&gt;ZATCA Phase 2 Fatoora&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:9.5px;color:#475569;'&gt;0%/15% VAT Clearance&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#ECFDF5;strokeColor=#059669;strokeWidth=1.8;fontFamily=Helvetica;" vertex="1">
+          <mxGeometry x="2040" y="145" width="280" height="58" as="geometry"/>
+        </mxCell>
+        <mxCell id="s3a_zatca_life" parent="1" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#94A3B8;strokeWidth=1.4;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="2180" y="203" as="sourcePoint"/>
+            <mxPoint x="2180" y="815" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m3a_1" parent="1" value="1. POST /appointments/checkout  (Idempotency-Key)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#0F172A;strokeWidth=1.7;fontFamily=Helvetica;fontSize=10.5;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;spacingBottom=3;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="205" y="238" as="sourcePoint"/>
+            <mxPoint x="595" y="238" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m3a_2" parent="1" value="2. ACID TX: INSERT appointments (PendingPayment, occupied_range) + verified/unexpired Doctor guard" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#1D4ED8;strokeWidth=1.7;fontFamily=Helvetica;fontSize=10.5;fontColor=#1D4ED8;labelBackgroundColor=#FFFFFF;spacingBottom=3;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="595" y="280" as="sourcePoint"/>
+            <mxPoint x="995" y="280" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m3a_3" parent="1" value="3a. [ALT: GiST 23P01] Overlapping doctor_id or physical room_id rejected atomically" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#DC2626;strokeWidth=1.7;dashed=1;fontFamily=Helvetica;fontSize=10.5;fontColor=#DC2626;labelBackgroundColor=#FFFFFF;spacingBottom=3;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="995" y="322" as="sourcePoint"/>
+            <mxPoint x="595" y="322" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m3a_4" parent="1" value="3b. 409 SlotConflict { suggested_slots[], waitlist_eligible: true } -&amp;gt; Join Waitlist (POST /waitlist)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#DC2626;strokeWidth=1.7;dashed=1;fontFamily=Helvetica;fontSize=10.5;fontColor=#DC2626;labelBackgroundColor=#FFFFFF;spacingBottom=3;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="595" y="364" as="sourcePoint"/>
+            <mxPoint x="205" y="364" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m3a_5" parent="1" value="4. [HAPPY PATH] 15m hold locked + Draft/Issued Invoice (0%/15% VAT) -&amp;gt; 201 Created" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#059669;strokeWidth=1.7;dashed=1;fontFamily=Helvetica;fontSize=10.5;fontColor=#059669;labelBackgroundColor=#FFFFFF;spacingBottom=3;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="995" y="412" as="sourcePoint"/>
+            <mxPoint x="595" y="412" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m3a_6" parent="1" value="5. POST /invoices/{id}/payments (Idempotency-Key) -&amp;gt; Lock appointments -&amp;gt; invoices FOR UPDATE" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#0F172A;strokeWidth=1.7;fontFamily=Helvetica;fontSize=10.5;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;spacingBottom=3;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="205" y="456" as="sourcePoint"/>
+            <mxPoint x="595" y="456" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m3a_7" parent="1" value="6a. [RACE GUARD] If 1m hold sweeper already cancelled hold -&amp;gt; 422 STATE_MACHINE_VIOLATION (HOLD_EXPIRED)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#DC2626;strokeWidth=1.7;dashed=1;fontFamily=Helvetica;fontSize=10.5;fontColor=#DC2626;labelBackgroundColor=#FFFFFF;spacingBottom=3;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="595" y="498" as="sourcePoint"/>
+            <mxPoint x="205" y="498" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m3a_8" parent="1" value="6b. Gateway Capture -&amp;gt; Clinic-Scoped Webhook POST /webhooks/payments/{provider}/{clinicId} (HMAC)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#B45309;strokeWidth=1.7;fontFamily=Helvetica;fontSize=10.5;fontColor=#B45309;labelBackgroundColor=#FFFFFF;spacingBottom=3;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="595" y="542" as="sourcePoint"/>
+            <mxPoint x="1785" y="542" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m3a_9" parent="1" value="7. SET LOCAL clinic_id -&amp;gt; Persist payment_webhook_events (UNIQUE -&amp;gt; DuplicateIgnored) + outbox_events" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#B45309;strokeWidth=1.7;dashed=1;fontFamily=Helvetica;fontSize=10.5;fontColor=#B45309;labelBackgroundColor=#FFFFFF;spacingBottom=3;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1785" y="586" as="sourcePoint"/>
+            <mxPoint x="595" y="586" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m3a_10" parent="1" value="8. TX: PendingPayment -&amp;gt; Scheduled · Invoice -&amp;gt; Paid (OR if late 3DS after expiry -&amp;gt; enqueue auto-refund)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#1D4ED8;strokeWidth=1.7;fontFamily=Helvetica;fontSize=10.5;fontColor=#1D4ED8;labelBackgroundColor=#FFFFFF;spacingBottom=3;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="595" y="632" as="sourcePoint"/>
+            <mxPoint x="995" y="632" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m3a_11" parent="1" value="9. LISTEN/NOTIFY wakes clinic-worker -&amp;gt; SKIP LOCKED claims ZATCA / Auto-Refund / Waitlist / Reminder jobs" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#4F46E5;strokeWidth=1.7;fontFamily=Helvetica;fontSize=10.5;fontColor=#4F46E5;labelBackgroundColor=#FFFFFF;spacingBottom=3;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="995" y="678" as="sourcePoint"/>
+            <mxPoint x="1395" y="678" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m3a_12" parent="1" value="10. Submit UBL 2.1 XML + TLV QR to Fatoora -&amp;gt; zatca_clearance_status=Cleared &amp;amp; email VAT PDF Receipt" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#059669;strokeWidth=1.7;fontFamily=Helvetica;fontSize=10.5;fontColor=#059669;labelBackgroundColor=#FFFFFF;spacingBottom=3;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1395" y="726" as="sourcePoint"/>
+            <mxPoint x="2180" y="726" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m3a_13" parent="1" value="11. [Late-3DS Edge Case] Auto-Refund idempotently if hold expired before capture &amp;amp; notify Patient" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#DC2626;strokeWidth=1.7;dashed=1;fontFamily=Helvetica;fontSize=10.5;fontColor=#DC2626;labelBackgroundColor=#FFFFFF;spacingBottom=3;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1395" y="772" as="sourcePoint"/>
+            <mxPoint x="1785" y="772" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s3b_frame" parent="1" value="SEQUENCE 3B — Triage (ETag) -&amp;gt; Unified Waiting Room -&amp;gt; LiveKit + Webhooks + WS auth.refresh -&amp;gt; 2-Party Consent -&amp;gt; SOAP, Signed/Dispensed eRx &amp;amp; Labs" style="rounded=1;arcSize=3;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=5;fillColor=#F8FAFC;strokeColor=#7C3AED;strokeWidth=1.5;dashed=1;fontFamily=Helvetica;fontSize=11;fontStyle=1;fontColor=#4C1D95;opacity=45;" vertex="1">
+          <mxGeometry x="40" y="855" width="2320" height="815" as="geometry"/>
+        </mxCell>
+        <mxCell id="s3b_pat_hdr" parent="1" value="&lt;span style='font-size:11.5px;font-weight:bold;color:#005F5D;'&gt;Patient / SCR-006 Guest&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:9.5px;color:#475569;'&gt;SCR-015 / 016 / 017 / 006&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#F0FDFA;strokeColor=#007A78;strokeWidth=1.8;fontFamily=Helvetica;" vertex="1">
+          <mxGeometry x="65" y="895" width="240" height="58" as="geometry"/>
+        </mxCell>
+        <mxCell id="s3b_pat_life" parent="1" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#94A3B8;strokeWidth=1.4;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="185" y="953" as="sourcePoint"/>
+            <mxPoint x="185" y="1655" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s3b_nur_hdr" parent="1" value="&lt;span style='font-size:11.5px;font-weight:bold;color:#065F46;'&gt;Nurse Bedside / Web&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:9.5px;color:#475569;'&gt;SCR-041 / SCR-042&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#ECFDF5;strokeColor=#059669;strokeWidth=1.8;fontFamily=Helvetica;" vertex="1">
+          <mxGeometry x="390" y="895" width="230" height="58" as="geometry"/>
+        </mxCell>
+        <mxCell id="s3b_nur_life" parent="1" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#94A3B8;strokeWidth=1.4;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="505" y="953" as="sourcePoint"/>
+            <mxPoint x="505" y="1655" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s3b_doc_hdr" parent="1" value="&lt;span style='font-size:11.5px;font-weight:bold;color:#1E3A8A;'&gt;Doctor Split-Workspace&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:9.5px;color:#475569;'&gt;SCR-030 / 031 / 032 / 033&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#EFF6FF;strokeColor=#2563EB;strokeWidth=1.8;fontFamily=Helvetica;" vertex="1">
+          <mxGeometry x="705" y="895" width="250" height="58" as="geometry"/>
+        </mxCell>
+        <mxCell id="s3b_doc_life" parent="1" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#94A3B8;strokeWidth=1.4;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="830" y="953" as="sourcePoint"/>
+            <mxPoint x="830" y="1655" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s3b_api_hdr" parent="1" value="&lt;span style='font-size:11.5px;font-weight:bold;color:#4C1D95;'&gt;Axum API + WS Hub&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:9.5px;color:#475569;'&gt;ETag · Redis Streams 5m&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#F5F3FF;strokeColor=#7C3AED;strokeWidth=1.8;fontFamily=Helvetica;" vertex="1">
+          <mxGeometry x="1040" y="895" width="260" height="58" as="geometry"/>
+        </mxCell>
+        <mxCell id="s3b_api_life" parent="1" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#94A3B8;strokeWidth=1.4;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1170" y="953" as="sourcePoint"/>
+            <mxPoint x="1170" y="1655" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s3b_lk_hdr" parent="1" value="&lt;span style='font-size:11.5px;font-weight:bold;color:#4C1D95;'&gt;LiveKit SFU + Webhooks&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:9.5px;color:#475569;'&gt;DTLS-SRTP · Egress&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#EDE9FE;strokeColor=#6D28D9;strokeWidth=1.8;fontFamily=Helvetica;" vertex="1">
+          <mxGeometry x="1385" y="895" width="250" height="58" as="geometry"/>
+        </mxCell>
+        <mxCell id="s3b_lk_life" parent="1" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#94A3B8;strokeWidth=1.4;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1510" y="953" as="sourcePoint"/>
+            <mxPoint x="1510" y="1655" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s3b_pg_hdr" parent="1" value="&lt;span style='font-size:11.5px;font-weight:bold;color:#1E3A8A;'&gt;PostgreSQL 16+ Triggers&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:9.5px;color:#475569;'&gt;Immutability &amp;amp; Consent&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#DBEAFE;strokeColor=#1D4ED8;strokeWidth=1.8;fontFamily=Helvetica;" vertex="1">
+          <mxGeometry x="1720" y="895" width="260" height="58" as="geometry"/>
+        </mxCell>
+        <mxCell id="s3b_pg_life" parent="1" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#94A3B8;strokeWidth=1.4;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1850" y="953" as="sourcePoint"/>
+            <mxPoint x="1850" y="1655" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="s3b_ai_hdr" parent="1" value="&lt;span style='font-size:11.5px;font-weight:bold;color:#92400E;'&gt;AI Scribe · S3 · Pharmacy&lt;/span&gt;&lt;br/&gt;&lt;span style='font-size:9.5px;color:#475569;'&gt;ClamAV · PDF/QR · Dispense&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#FFFBEB;strokeColor=#D97706;strokeWidth=1.8;fontFamily=Helvetica;" vertex="1">
+          <mxGeometry x="2065" y="895" width="270" height="58" as="geometry"/>
+        </mxCell>
+        <mxCell id="s3b_ai_life" parent="1" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#94A3B8;strokeWidth=1.4;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="2200" y="953" as="sourcePoint"/>
+            <mxPoint x="2200" y="1655" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m3b_1" parent="1" value="1. POST /appointments/{id}/triage + /check-in -&amp;gt; Scheduled -&amp;gt; CheckedIn + WaitingRoomEntry" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#0F172A;strokeWidth=1.7;fontFamily=Helvetica;fontSize=10.5;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;spacingBottom=3;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="185" y="988" as="sourcePoint"/>
+            <mxPoint x="1170" y="988" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m3b_2" parent="1" value="2. WS branch.{id}.triage_board -&amp;gt; Nurse updates vitals (If-Match ETag) &amp;amp; POST /waiting-room/{id}/mark-ready" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#059669;strokeWidth=1.7;dashed=1;fontFamily=Helvetica;fontSize=10.5;fontColor=#059669;labelBackgroundColor=#FFFFFF;spacingBottom=3;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1170" y="1030" as="sourcePoint"/>
+            <mxPoint x="505" y="1030" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m3b_3" parent="1" value="3. POST /appointments/{id}/admit -&amp;gt; CheckedIn -&amp;gt; InProgress · Encounter + VideoSession created" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#1D4ED8;strokeWidth=1.7;fontFamily=Helvetica;fontSize=10.5;fontColor=#1D4ED8;labelBackgroundColor=#FFFFFF;spacingBottom=3;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="830" y="1072" as="sourcePoint"/>
+            <mxPoint x="1170" y="1072" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m3b_4" parent="1" value="4. Mint &amp;lt;=15m DTLS-SRTP LiveKit tokens (Doctor + Patient + SCR-006 guestInviteToken via resolve_guest_invite())" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#6D28D9;strokeWidth=1.7;fontFamily=Helvetica;fontSize=10.5;fontColor=#6D28D9;labelBackgroundColor=#FFFFFF;spacingBottom=3;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1170" y="1114" as="sourcePoint"/>
+            <mxPoint x="1510" y="1114" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m3b_5" parent="1" value="5. Live Video/Audio (auto AudioOnlyFallback; WS auth.refresh rotates 15m JWT mid-call without dropping socket)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#6D28D9;strokeWidth=1.7;fontFamily=Helvetica;fontSize=10.5;fontColor=#6D28D9;labelBackgroundColor=#FFFFFF;spacingBottom=3;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="185" y="1156" as="sourcePoint"/>
+            <mxPoint x="1510" y="1156" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m3b_6" parent="1" value="6. Signed POST /webhooks/livekit (room_started, participant_joined/left, egress_ended) -&amp;gt; sync DB state" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#6D28D9;strokeWidth=1.7;dashed=1;fontFamily=Helvetica;fontSize=10.5;fontColor=#6D28D9;labelBackgroundColor=#FFFFFF;spacingBottom=3;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1510" y="1198" as="sourcePoint"/>
+            <mxPoint x="1170" y="1198" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m3b_7" parent="1" value="7. Two-Party Consent Handshake (multiplexed WS + REST) -&amp;gt; triggers verify 2 distinct active SessionRecording/AIScribe rows" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#B45309;strokeWidth=1.7;fontFamily=Helvetica;fontSize=10.5;fontColor=#B45309;labelBackgroundColor=#FFFFFF;spacingBottom=3;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="830" y="1242" as="sourcePoint"/>
+            <mxPoint x="1170" y="1242" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m3b_8" parent="1" value="8. LiveKit Egress -&amp;gt; S3 (SSE-KMS) &amp;amp; AI Scribe SOAP Draft -&amp;gt; WS ai_scribe.draft_ready to SCR-031 (Apply or /discard)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#B45309;strokeWidth=1.7;fontFamily=Helvetica;fontSize=10.5;fontColor=#B45309;labelBackgroundColor=#FFFFFF;spacingBottom=3;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1510" y="1286" as="sourcePoint"/>
+            <mxPoint x="2200" y="1286" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m3b_9" parent="1" value="9. PATCH /clinical-notes/{id} (If-Match ETag) -&amp;gt; POST /sign (trg_01_clinical_notes_immutable locks; edits via NoteAmendment)" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#0F172A;strokeWidth=1.7;fontFamily=Helvetica;fontSize=10.5;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;spacingBottom=3;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="830" y="1332" as="sourcePoint"/>
+            <mxPoint x="1170" y="1332" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m3b_10" parent="1" value="10. POST /prescriptions/cds-check -&amp;gt; POST /prescriptions/{id}/sign (Draft -&amp;gt; Signed) + LabOrder Sample/Results" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#0F172A;strokeWidth=1.7;fontFamily=Helvetica;fontSize=10.5;fontColor=#0F172A;labelBackgroundColor=#FFFFFF;spacingBottom=3;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="830" y="1378" as="sourcePoint"/>
+            <mxPoint x="1170" y="1378" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m3b_11" parent="1" value="11. Render Signed eRx PDF + QR -&amp;gt; S3 (SCR-005 public QR verify) -&amp;gt; Pharmacy Webhook transitions Signed -&amp;gt; Dispensed" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#B45309;strokeWidth=1.7;fontFamily=Helvetica;fontSize=10.5;fontColor=#B45309;labelBackgroundColor=#FFFFFF;spacingBottom=3;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1170" y="1424" as="sourcePoint"/>
+            <mxPoint x="2200" y="1424" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m3b_12" parent="1" value="12. Attachment Uploads: Presigned PUT -&amp;gt; POST /confirm-upload -&amp;gt; ClamAV (PendingScan -&amp;gt; Clean -&amp;gt; clinical/) + Lab OCR" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#1D4ED8;strokeWidth=1.7;fontFamily=Helvetica;fontSize=10.5;fontColor=#1D4ED8;labelBackgroundColor=#FFFFFF;spacingBottom=3;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1170" y="1470" as="sourcePoint"/>
+            <mxPoint x="1850" y="1470" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m3b_13" parent="1" value="13. POST /encounters/{id}/finalize -&amp;gt; InProgress -&amp;gt; Completed · Open Follow-Up Chat &amp;amp; Post-Visit Review" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#059669;strokeWidth=1.7;fontFamily=Helvetica;fontSize=10.5;fontColor=#059669;labelBackgroundColor=#FFFFFF;spacingBottom=3;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="830" y="1516" as="sourcePoint"/>
+            <mxPoint x="1170" y="1516" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m3b_14" parent="1" value="14. WS notification.received (Redis Pub/Sub + 5m Replay Stream) -&amp;gt; SCR-019 Follow-Up &amp;amp; SCR-022 eRx Ready" style="html=1;verticalAlign=bottom;endArrow=block;endFill=1;strokeColor=#059669;strokeWidth=1.7;dashed=1;fontFamily=Helvetica;fontSize=10.5;fontColor=#059669;labelBackgroundColor=#FFFFFF;spacingBottom=3;" edge="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1170" y="1562" as="sourcePoint"/>
+            <mxPoint x="185" y="1562" as="targetPoint"/>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

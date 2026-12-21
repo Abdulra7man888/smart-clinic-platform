@@ -1,0 +1,948 @@
+asyncapi: 3.0.0
+info:
+  title: Smart Clinic & Telemedicine Platform — Real-Time WebSocket API
+  version: 1.1.1
+  description: |
+    Hardened v1.1 authenticated bidirectional WebSocket contract (`/ws/v1`) powered by Rust/Axum + Redis Pub/Sub
+    cross-pod fan-out and bounded Redis Streams replay. Strictly aligned with Phase 5 PostgreSQL 16+ ENUMs,
+    63 canonical screens, and Phase 6 v1.1 RBAC/ReBAC rules.
+
+    ### Connection, Mid-Call Token Refresh & Reconnect Lifecycle (v1.1)
+    1. **Zero Token in Query String:** Clients authenticate via `Sec-WebSocket-Protocol: agy.v1, bearer.<access_jwt>` (or `SCR-006` guest token), or send an immediate `auth.authenticate` frame within 5 seconds of upgrade so tokens never leak into proxy logs.
+    2. **Mid-Call JWT Rotation (`auth.refresh`):** Because Access JWTs expire every 15 minutes while clinical consultations run 30–60 minutes, clients send `auth.refresh` with a freshly rotated JWT before expiry; the server validates the token and replies `auth.refreshed` without dropping active subscriptions or missing frames.
+    3. **Multiplexed Channel Routing:** Every non-control frame (both client->server commands via `ClientCommandEnvelopeBase` and server->client events via `EventEnvelopeBase`) MUST include an explicit `channel` field so multiplexed `/ws/v1` connections route deterministically.
+    4. **Bounded Redis Streams Replay (`last_event_id`):** Every server broadcast is published to Redis Pub/Sub for sub-millisecond cross-pod delivery AND appended to a bounded per-channel Redis Stream (`XADD <channel> MAXLEN ~ 200 * ...` with `EXPIRE 300`). Reconnecting clients pass `last_event_id` (UUIDv7) in `channel.subscribe` to replay up to 5 minutes of missed events cleanly.
+    5. **Zero PHI in Broker Metadata:** Channel addresses contain opaque UUIDs only; payloads traverse TLS 1.3 WebSockets to RBAC/ReBAC-verified subscribers.
+
+defaultContentType: application/json
+
+servers:
+  production:
+    host: api.alshifa-clinic.example
+    pathname: /ws/v1
+    protocol: wss
+    description: Production KSA Region WebSocket Gateway (multi-pod Axum + Redis Pub/Sub & 5-min Replay Streams)
+    security:
+      - $ref: '#/components/securitySchemes/bearerJwt'
+      - $ref: '#/components/securitySchemes/guestSessionJwt'
+  staging:
+    host: staging-api.alshifa-clinic.example
+    pathname: /ws/v1
+    protocol: wss
+    description: Staging WebSocket Gateway
+    security:
+      - $ref: '#/components/securitySchemes/bearerJwt'
+
+channels:
+  wsControl:
+    address: ws.control
+    description: Connection-level authentication, mid-call JWT refresh, channel subscribe/unsubscribe, heartbeat, and protocol errors.
+    messages:
+      authenticate: { $ref: '#/components/messages/AuthAuthenticate' }
+      authenticated: { $ref: '#/components/messages/AuthAuthenticated' }
+      authRefresh: { $ref: '#/components/messages/AuthRefresh' }
+      authRefreshed: { $ref: '#/components/messages/AuthRefreshed' }
+      subscribe: { $ref: '#/components/messages/ChannelSubscribe' }
+      unsubscribe: { $ref: '#/components/messages/ChannelUnsubscribe' }
+      subscribed: { $ref: '#/components/messages/ChannelSubscribed' }
+      ping: { $ref: '#/components/messages/HeartbeatPing' }
+      pong: { $ref: '#/components/messages/HeartbeatPong' }
+      protocolError: { $ref: '#/components/messages/ProtocolError' }
+
+  waitingRoom:
+    address: waiting_room.{appointmentId}
+    description: Patient & Clinician real-time virtual waiting room state (SCR-016, SCR-030, SCR-042).
+    parameters:
+      appointmentId:
+        description: Target Appointment UUIDv7
+    messages:
+      queueUpdated: { $ref: '#/components/messages/WaitingRoomQueueUpdated' }
+      triageReadinessUpdated: { $ref: '#/components/messages/TriageReadinessUpdated' }
+      patientAdmitted: { $ref: '#/components/messages/WaitingRoomPatientAdmitted' }
+      entryClosed: { $ref: '#/components/messages/WaitingRoomEntryClosed' }
+
+  doctorQueue:
+    address: doctor.{doctorId}.queue
+    description: Real-time Doctor waiting room and urgent triage queue feed (SCR-028, SCR-030).
+    parameters:
+      doctorId:
+        description: Doctor UUIDv7 (strictly self-scoped)
+    messages:
+      patientCheckedIn: { $ref: '#/components/messages/DoctorQueuePatientCheckedIn' }
+      triageReadinessUpdated: { $ref: '#/components/messages/TriageReadinessUpdated' }
+      queueReordered: { $ref: '#/components/messages/DoctorQueueReordered' }
+
+  branchTriageBoard:
+    address: branch.{branchId}.triage_board
+    description: Nurse 3-column Triage & Waiting Room Readiness Kanban updates (SCR-041, SCR-042).
+    parameters:
+      branchId:
+        description: Clinic Branch UUIDv7 (Nurse/Admin scoped to clinic/branch)
+    messages:
+      boardCardUpdated: { $ref: '#/components/messages/TriageBoardCardUpdated' }
+      triageReadinessUpdated: { $ref: '#/components/messages/TriageReadinessUpdated' }
+
+  branchRoomBoard:
+    address: branch.{branchId}.room_board
+    description: Receptionist In-Clinic Room Board, check-in/check-out & waitlist slot release updates (SCR-044, SCR-046, SCR-047).
+    parameters:
+      branchId:
+        description: Clinic Branch UUIDv7 (Receptionist/Admin scoped)
+    messages:
+      roomStatusChanged: { $ref: '#/components/messages/RoomStatusChanged' }
+      appointmentRoomUpdated: { $ref: '#/components/messages/AppointmentRoomUpdated' }
+      waitlistUpdated: { $ref: '#/components/messages/WaitlistUpdated' }
+
+  videoSession:
+    address: video_session.{sessionId}
+    description: Live telemedicine session control, reconnect/audio-only fallback, two-party recording consent handshake, in-call chat & AI Scribe updates (SCR-006, SCR-017, SCR-031).
+    parameters:
+      sessionId:
+        description: VideoSession UUIDv7 (Patient, Doctor, or single-session Guest SCR-006)
+    messages:
+      sessionStateChanged: { $ref: '#/components/messages/VideoSessionStateChanged' }
+      participantUpdated: { $ref: '#/components/messages/SessionParticipantUpdated' }
+      recordingConsentRequest: { $ref: '#/components/messages/RecordingConsentRequestedCommand' }
+      recordingConsentRequestedEvent: { $ref: '#/components/messages/RecordingConsentRequestedEvent' }
+      recordingConsentResponse: { $ref: '#/components/messages/RecordingConsentResponded' }
+      recordingStateChanged: { $ref: '#/components/messages/RecordingStateChanged' }
+      chatSend: { $ref: '#/components/messages/InCallChatSend' }
+      chatMessage: { $ref: '#/components/messages/InCallChatMessage' }
+      chatTypingCommand: { $ref: '#/components/messages/ChatTypingCommand' }
+      chatTypingEvent: { $ref: '#/components/messages/ChatTypingEvent' }
+      aiScribeUpdated: { $ref: '#/components/messages/AiScribeStatusUpdated' }
+
+  followUpChat:
+    address: follow_up.{encounterId}
+    description: Time- and message-limited post-visit follow-up messaging between Patient and Doctor (SCR-019, SCR-038, FR-7.2).
+    parameters:
+      encounterId:
+        description: Completed Encounter UUIDv7
+    messages:
+      followUpSend: { $ref: '#/components/messages/FollowUpChatSend' }
+      followUpMessage: { $ref: '#/components/messages/FollowUpChatMessage' }
+      followUpReadReceiptCommand: { $ref: '#/components/messages/FollowUpReadReceiptCommand' }
+      followUpReadReceiptEvent: { $ref: '#/components/messages/FollowUpReadReceiptEvent' }
+
+  userNotifications:
+    address: user.{userId}.notifications
+    description: User-scoped real-time Notification Center, urgent abnormal lab alerts, and Lab PDF OCR completions (SCR-009, SCR-010, SCR-023, SCR-028, SCR-034).
+    parameters:
+      userId:
+        description: Authenticated User UUIDv7 (strictly self-scoped)
+    messages:
+      notificationReceived: { $ref: '#/components/messages/NotificationReceived' }
+      labOcrCompleted: { $ref: '#/components/messages/LabOcrCompleted' }
+      unreadCountUpdated: { $ref: '#/components/messages/UnreadCountUpdated' }
+
+  clinicComplianceAlerts:
+    address: clinic.{clinicId}.compliance_alerts
+    description: Clinic Admin real-time Critical Break-Glass emergency alerts & doctor license expiry suspensions (SCR-009, SCR-057, SCR-061).
+    parameters:
+      clinicId:
+        description: Clinic UUIDv7 (Clinic Admin or PlatformAdmin only)
+    messages:
+      breakGlassTriggered: { $ref: '#/components/messages/BreakGlassTriggeredAlert' }
+      breakGlassRevoked: { $ref: '#/components/messages/BreakGlassRevokedAlert' }
+      breakGlassReviewed: { $ref: '#/components/messages/BreakGlassReviewedAlert' }
+      licenseAutoSuspended: { $ref: '#/components/messages/DoctorLicenseSuspendedAlert' }
+
+operations:
+  receiveControlCommands:
+    action: receive
+    channel: { $ref: '#/channels/wsControl' }
+    summary: Client sends authenticate, mid-call auth.refresh, subscribe, unsubscribe, and ping control frames
+    messages:
+      - { $ref: '#/channels/wsControl/messages/authenticate' }
+      - { $ref: '#/channels/wsControl/messages/authRefresh' }
+      - { $ref: '#/channels/wsControl/messages/subscribe' }
+      - { $ref: '#/channels/wsControl/messages/unsubscribe' }
+      - { $ref: '#/channels/wsControl/messages/ping' }
+
+  sendControlResponses:
+    action: send
+    channel: { $ref: '#/channels/wsControl' }
+    summary: Server replies with authenticated, auth.refreshed, subscribed, pong, or RBAC/protocol error frames
+    messages:
+      - { $ref: '#/channels/wsControl/messages/authenticated' }
+      - { $ref: '#/channels/wsControl/messages/authRefreshed' }
+      - { $ref: '#/channels/wsControl/messages/subscribed' }
+      - { $ref: '#/channels/wsControl/messages/pong' }
+      - { $ref: '#/channels/wsControl/messages/protocolError' }
+
+  sendWaitingRoomEvents:
+    action: send
+    channel: { $ref: '#/channels/waitingRoom' }
+    summary: Push real-time waiting room queue position, ETA, nurse readiness, and admission events
+    messages:
+      - { $ref: '#/channels/waitingRoom/messages/queueUpdated' }
+      - { $ref: '#/channels/waitingRoom/messages/triageReadinessUpdated' }
+      - { $ref: '#/channels/waitingRoom/messages/patientAdmitted' }
+      - { $ref: '#/channels/waitingRoom/messages/entryClosed' }
+
+  sendDoctorQueueEvents:
+    action: send
+    channel: { $ref: '#/channels/doctorQueue' }
+    summary: Push check-in, nurse-ready, and urgent triage updates to Doctor Console
+    messages:
+      - { $ref: '#/channels/doctorQueue/messages/patientCheckedIn' }
+      - { $ref: '#/channels/doctorQueue/messages/triageReadinessUpdated' }
+      - { $ref: '#/channels/doctorQueue/messages/queueReordered' }
+
+  sendBranchTriageBoardEvents:
+    action: send
+    channel: { $ref: '#/channels/branchTriageBoard' }
+    summary: Push live Kanban card moves across Nurse Triage Readiness Board
+    messages:
+      - { $ref: '#/channels/branchTriageBoard/messages/boardCardUpdated' }
+      - { $ref: '#/channels/branchTriageBoard/messages/triageReadinessUpdated' }
+
+  sendBranchRoomBoardEvents:
+    action: send
+    channel: { $ref: '#/channels/branchRoomBoard' }
+    summary: Push live physical room availability, check-in/check-out, and waitlist offer events to Receptionist
+    messages:
+      - { $ref: '#/channels/branchRoomBoard/messages/roomStatusChanged' }
+      - { $ref: '#/channels/branchRoomBoard/messages/appointmentRoomUpdated' }
+      - { $ref: '#/channels/branchRoomBoard/messages/waitlistUpdated' }
+
+  receiveVideoSessionCommands:
+    action: receive
+    channel: { $ref: '#/channels/videoSession' }
+    summary: Client initiates two-party recording consent handshake or sends in-call chat/typing commands (with explicit channel)
+    messages:
+      - { $ref: '#/channels/videoSession/messages/recordingConsentRequest' }
+      - { $ref: '#/channels/videoSession/messages/recordingConsentResponse' }
+      - { $ref: '#/channels/videoSession/messages/chatSend' }
+      - { $ref: '#/channels/videoSession/messages/chatTypingCommand' }
+
+  sendVideoSessionEvents:
+    action: send
+    channel: { $ref: '#/channels/videoSession' }
+    summary: Server broadcasts session state/reconnect/audio-only fallback, participant changes, recording status, chat messages, and AI Scribe draft-ready events
+    messages:
+      - { $ref: '#/channels/videoSession/messages/sessionStateChanged' }
+      - { $ref: '#/channels/videoSession/messages/participantUpdated' }
+      - { $ref: '#/channels/videoSession/messages/recordingConsentRequestedEvent' }
+      - { $ref: '#/channels/videoSession/messages/recordingStateChanged' }
+      - { $ref: '#/channels/videoSession/messages/chatMessage' }
+      - { $ref: '#/channels/videoSession/messages/chatTypingEvent' }
+      - { $ref: '#/channels/videoSession/messages/aiScribeUpdated' }
+
+  receiveFollowUpCommands:
+    action: receive
+    channel: { $ref: '#/channels/followUpChat' }
+    summary: Patient or Doctor sends post-visit follow-up message or read receipt (with explicit channel)
+    messages:
+      - { $ref: '#/channels/followUpChat/messages/followUpSend' }
+      - { $ref: '#/channels/followUpChat/messages/followUpReadReceiptCommand' }
+
+  sendFollowUpEvents:
+    action: send
+    channel: { $ref: '#/channels/followUpChat' }
+    summary: Server delivers post-visit follow-up messages with remaining quota & expiry metadata
+    messages:
+      - { $ref: '#/channels/followUpChat/messages/followUpMessage' }
+      - { $ref: '#/channels/followUpChat/messages/followUpReadReceiptEvent' }
+
+  sendUserNotifications:
+    action: send
+    channel: { $ref: '#/channels/userNotifications' }
+    summary: Push bilingual notifications, urgent abnormal lab alerts, unread count, and Lab OCR completion events
+    messages:
+      - { $ref: '#/channels/userNotifications/messages/notificationReceived' }
+      - { $ref: '#/channels/userNotifications/messages/labOcrCompleted' }
+      - { $ref: '#/channels/userNotifications/messages/unreadCountUpdated' }
+
+  sendClinicComplianceAlerts:
+    action: send
+    channel: { $ref: '#/channels/clinicComplianceAlerts' }
+    summary: Push real-time Critical Break-Glass emergency overrides & license auto-suspensions to Clinic Admins
+    messages:
+      - { $ref: '#/channels/clinicComplianceAlerts/messages/breakGlassTriggered' }
+      - { $ref: '#/channels/clinicComplianceAlerts/messages/breakGlassRevoked' }
+      - { $ref: '#/channels/clinicComplianceAlerts/messages/breakGlassReviewed' }
+      - { $ref: '#/channels/clinicComplianceAlerts/messages/licenseAutoSuspended' }
+
+components:
+  securitySchemes:
+    bearerJwt:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Standard authenticated Access JWT supplied via Sec-WebSocket-Protocol or initial auth.authenticate frame; refreshed mid-call via auth.refresh.
+    guestSessionJwt:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Single-session Guest JWT minted via SCR-006 join endpoint; strictly restricted to video_session.{sessionId}.
+
+  schemas:
+    EventEnvelopeBase:
+      type: object
+      description: Mandatory server->client multiplexed event envelope stored in bounded Redis Streams (MAXLEN ~200, EXPIRE 300s) for last_event_id replay.
+      required: [event_id, event_type, timestamp, channel]
+      properties:
+        event_id: { type: string, format: uuid, description: Time-ordered RFC 9562 UUIDv7 used for reconnect replay }
+        event_type: { type: string }
+        timestamp: { type: string, format: date-time }
+        channel: { type: string }
+        correlation_id: { type: [string, 'null'], format: uuid }
+
+    ClientCommandEnvelopeBase:
+      type: object
+      description: Mandatory client->server multiplexed command envelope ensuring deterministic channel routing on shared /ws/v1 sockets.
+      required: [event_type, channel]
+      properties:
+        event_type: { type: string }
+        channel: { type: string }
+        correlation_id: { type: [string, 'null'], format: uuid }
+
+  messages:
+    # --- Control Messages ---
+    AuthAuthenticate:
+      name: auth.authenticate
+      summary: First-frame authentication when not passed in Sec-WebSocket-Protocol
+      payload:
+        type: object
+        required: [event_type, access_token]
+        properties:
+          event_type: { type: string, const: auth.authenticate }
+          access_token: { type: string }
+          clinic_id: { type: [string, 'null'], format: uuid }
+          patient_profile_id: { type: [string, 'null'], format: uuid }
+
+    AuthAuthenticated:
+      name: auth.authenticated
+      payload:
+        type: object
+        required: [event_type, role, heartbeat_interval_seconds, token_expires_at]
+        properties:
+          event_type: { type: string, const: auth.authenticated }
+          user_id: { type: [string, 'null'], format: uuid }
+          role: { type: string, enum: [Patient, Doctor, Nurse, Receptionist, BillingSpecialist, Admin, Guest] }
+          heartbeat_interval_seconds: { type: integer, example: 25 }
+          token_expires_at: { type: string, format: date-time }
+
+    AuthRefresh:
+      name: auth.refresh
+      summary: Mid-call JWT rotation frame keeping 30-60 min consultations alive past 15-min Access JWT TTL without dropping socket
+      payload:
+        type: object
+        required: [event_type, access_token]
+        properties:
+          event_type: { type: string, const: auth.refresh }
+          access_token: { type: string }
+
+    AuthRefreshed:
+      name: auth.refreshed
+      payload:
+        type: object
+        required: [event_type, token_expires_at]
+        properties:
+          event_type: { type: string, const: auth.refreshed }
+          token_expires_at: { type: string, format: date-time }
+
+    ChannelSubscribe:
+      name: channel.subscribe
+      payload:
+        type: object
+        required: [event_type, channel]
+        properties:
+          event_type: { type: string, const: channel.subscribe }
+          channel: { type: string }
+          last_event_id: { type: [string, 'null'], format: uuid, description: Optional UUIDv7 cursor to replay missed events from bounded 5-min Redis Stream }
+
+    ChannelUnsubscribe:
+      name: channel.unsubscribe
+      payload:
+        type: object
+        required: [event_type, channel]
+        properties:
+          event_type: { type: string, const: channel.unsubscribe }
+          channel: { type: string }
+
+    ChannelSubscribed:
+      name: channel.subscribed
+      payload:
+        type: object
+        required: [event_type, channel, replayed_count]
+        properties:
+          event_type: { type: string, const: channel.subscribed }
+          channel: { type: string }
+          replayed_count: { type: integer }
+
+    HeartbeatPing:
+      name: heartbeat.ping
+      payload:
+        type: object
+        required: [event_type, client_ts]
+        properties:
+          event_type: { type: string, const: heartbeat.ping }
+          client_ts: { type: string, format: date-time }
+
+    HeartbeatPong:
+      name: heartbeat.pong
+      payload:
+        type: object
+        required: [event_type, server_ts]
+        properties:
+          event_type: { type: string, const: heartbeat.pong }
+          server_ts: { type: string, format: date-time }
+
+    ProtocolError:
+      name: ws.error
+      payload:
+        type: object
+        required: [event_type, code, message]
+        properties:
+          event_type: { type: string, const: ws.error }
+          code: { type: string, enum: [UNAUTHORIZED, TOKEN_EXPIRED, REBAC_FORBIDDEN, CHANNEL_NOT_FOUND, RATE_LIMITED, MESSAGE_LIMIT_REACHED, WINDOW_EXPIRED, INVALID_PAYLOAD] }
+          message: { type: string }
+          channel: { type: [string, 'null'] }
+
+    # --- Waiting Room & Triage ---
+    WaitingRoomQueueUpdated:
+      name: waiting_room.queue_updated
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/EventEnvelopeBase'
+          - type: object
+            required: [payload]
+            properties:
+              payload:
+                type: object
+                required: [waiting_room_entry_id, appointment_id, status]
+                properties:
+                  waiting_room_entry_id: { type: string, format: uuid }
+                  appointment_id: { type: string, format: uuid }
+                  status: { type: string, enum: [Waiting, TriageInProgress, DeviceIssue, ReadyForDoctor, Admitted, LeftQueue, NoShow] }
+                  queue_position: { type: [integer, 'null'] }
+                  estimated_wait_minutes: { type: [integer, 'null'] }
+
+    TriageReadinessUpdated:
+      name: waiting_room.triage_readiness_updated
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/EventEnvelopeBase'
+          - type: object
+            required: [payload]
+            properties:
+              payload:
+                type: object
+                required: [waiting_room_entry_id, appointment_id, status, urgent_flag]
+                properties:
+                  waiting_room_entry_id: { type: string, format: uuid }
+                  appointment_id: { type: string, format: uuid }
+                  status: { type: string, enum: [TriageInProgress, DeviceIssue, ReadyForDoctor] }
+                  triage_ready_at: { type: [string, 'null'], format: date-time }
+                  urgent_flag: { type: boolean }
+                  ai_intake_summary_ready: { type: boolean }
+
+    WaitingRoomPatientAdmitted:
+      name: waiting_room.patient_admitted
+      summary: Doctor admitted patient; client transitions SCR-016 -> SCR-017 and fetches LiveKit token
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/EventEnvelopeBase'
+          - type: object
+            required: [payload]
+            properties:
+              payload:
+                type: object
+                required: [appointment_id, encounter_id, visit_type, admitted_at]
+                properties:
+                  appointment_id: { type: string, format: uuid }
+                  encounter_id: { type: string, format: uuid }
+                  video_session_id: { type: [string, 'null'], format: uuid }
+                  visit_type: { type: string, enum: [Video, AudioOnly, InPerson] }
+                  room_number: { type: [string, 'null'] }
+                  admitted_at: { type: string, format: date-time }
+
+    WaitingRoomEntryClosed:
+      name: waiting_room.entry_closed
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/EventEnvelopeBase'
+          - type: object
+            required: [payload]
+            properties:
+              payload:
+                type: object
+                required: [appointment_id, final_status]
+                properties:
+                  appointment_id: { type: string, format: uuid }
+                  final_status: { type: string, enum: [LeftQueue, NoShow, Cancelled] }
+                  reason: { type: [string, 'null'] }
+
+    DoctorQueuePatientCheckedIn:
+      name: doctor_queue.patient_checked_in
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/EventEnvelopeBase'
+          - type: object
+            required: [payload]
+            properties:
+              payload:
+                type: object
+                required: [waiting_room_entry_id, appointment_id, patient_id, visit_type, device_check_passed]
+                properties:
+                  waiting_room_entry_id: { type: string, format: uuid }
+                  appointment_id: { type: string, format: uuid }
+                  patient_id: { type: string, format: uuid }
+                  visit_type: { type: string, enum: [Video, AudioOnly, InPerson] }
+                  device_check_passed: { type: boolean }
+                  symptom_severity: { type: [string, 'null'], enum: [Mild, Moderate, Severe, Critical, null] }
+
+    DoctorQueueReordered:
+      name: doctor_queue.reordered
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/EventEnvelopeBase'
+          - type: object
+            required: [payload]
+            properties:
+              payload:
+                type: object
+                required: [ordered_appointment_ids]
+                properties:
+                  ordered_appointment_ids: { type: array, items: { type: string, format: uuid } }
+
+    TriageBoardCardUpdated:
+      name: triage_board.card_updated
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/EventEnvelopeBase'
+          - type: object
+            required: [payload]
+            properties:
+              payload:
+                type: object
+                required: [waiting_room_entry_id, appointment_id, previous_status, new_status]
+                properties:
+                  waiting_room_entry_id: { type: string, format: uuid }
+                  appointment_id: { type: string, format: uuid }
+                  previous_status: { type: string }
+                  new_status: { type: string, enum: [Waiting, TriageInProgress, DeviceIssue, ReadyForDoctor, Admitted, LeftQueue, NoShow] }
+                  urgent_flag: { type: boolean }
+
+    # --- Room Board & Waitlist ---
+    RoomStatusChanged:
+      name: room_board.room_status_changed
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/EventEnvelopeBase'
+          - type: object
+            required: [payload]
+            properties:
+              payload:
+                type: object
+                required: [room_id, room_number, operational_status]
+                properties:
+                  room_id: { type: string, format: uuid }
+                  room_number: { type: string }
+                  operational_status: { type: string, enum: [Available, Occupied, Cleaning, Maintenance] }
+                  current_appointment_id: { type: [string, 'null'], format: uuid }
+
+    AppointmentRoomUpdated:
+      name: room_board.appointment_updated
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/EventEnvelopeBase'
+          - type: object
+            required: [payload]
+            properties:
+              payload:
+                type: object
+                required: [appointment_id, action]
+                properties:
+                  appointment_id: { type: string, format: uuid }
+                  room_id: { type: [string, 'null'], format: uuid }
+                  action: { type: string, enum: [CheckedIn, RoomAssigned, RoomCheckedOut, NoShow, Cancelled] }
+
+    WaitlistUpdated:
+      name: waitlist.updated
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/EventEnvelopeBase'
+          - type: object
+            required: [payload]
+            properties:
+              payload:
+                type: object
+                required: [waitlist_entry_id, doctor_id, status]
+                properties:
+                  waitlist_entry_id: { type: string, format: uuid }
+                  doctor_id: { type: string, format: uuid }
+                  status: { type: string, enum: [Active, Notified, Booked, Expired, Cancelled] }
+                  offered_slot_start_at: { type: [string, 'null'], format: date-time }
+
+    # --- Live Video Session, Recording Consent, In-Call Chat & AI Scribe ---
+    VideoSessionStateChanged:
+      name: video_session.state_changed
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/EventEnvelopeBase'
+          - type: object
+            required: [payload]
+            properties:
+              payload:
+                type: object
+                required: [video_session_id, status]
+                properties:
+                  video_session_id: { type: string, format: uuid }
+                  status: { type: string, enum: [Initializing, Active, Reconnecting, AudioOnlyFallback, Ended, AbortedTechFail] }
+                  reason: { type: [string, 'null'] }
+                  reconnect_deadline_at: { type: [string, 'null'], format: date-time }
+
+    SessionParticipantUpdated:
+      name: video_session.participant_updated
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/EventEnvelopeBase'
+          - type: object
+            required: [payload]
+            properties:
+              payload:
+                type: object
+                required: [participant_id, participant_role, display_name, event_kind, connection_mode]
+                properties:
+                  participant_id: { type: string, format: uuid }
+                  participant_role: { type: string, enum: [Patient, Doctor, Specialist, Interpreter, Caregiver] }
+                  display_name: { type: string }
+                  event_kind: { type: string, enum: [Invited, Joined, Left, ModeSwitched] }
+                  connection_mode: { type: string, enum: [Video, AudioOnly] }
+
+    RecordingConsentRequestedCommand:
+      name: video_session.recording_consent_request
+      summary: Client command prompting two-party consent modal for SessionRecording or AIScribe
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/ClientCommandEnvelopeBase'
+          - type: object
+            required: [video_session_id, consent_type, requested_by_role]
+            properties:
+              event_type: { type: string, const: video_session.recording_consent_request }
+              video_session_id: { type: string, format: uuid }
+              consent_type: { type: string, enum: [SessionRecording, AIScribe] }
+              requested_by_role: { type: string, enum: [Doctor, Patient] }
+
+    RecordingConsentRequestedEvent:
+      name: video_session.recording_consent_requested
+      summary: Server broadcast prompting peer participant to accept/decline two-party consent
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/EventEnvelopeBase'
+          - type: object
+            required: [payload]
+            properties:
+              payload:
+                type: object
+                required: [video_session_id, consent_type, requested_by_role]
+                properties:
+                  video_session_id: { type: string, format: uuid }
+                  consent_type: { type: string, enum: [SessionRecording, AIScribe] }
+                  requested_by_role: { type: string, enum: [Doctor, Patient] }
+
+    RecordingConsentResponded:
+      name: video_session.recording_consent_responded
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/ClientCommandEnvelopeBase'
+          - type: object
+            required: [video_session_id, consent_type, accepted]
+            properties:
+              event_type: { type: string, const: video_session.recording_consent_responded }
+              video_session_id: { type: string, format: uuid }
+              consent_type: { type: string, enum: [SessionRecording, AIScribe] }
+              accepted: { type: boolean }
+
+    RecordingStateChanged:
+      name: video_session.recording_state_changed
+      summary: Server authoritative broadcast once both ConsentRecords are verified (or declined)
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/EventEnvelopeBase'
+          - type: object
+            required: [payload]
+            properties:
+              payload:
+                type: object
+                required: [video_session_id, recording_enabled, ai_scribe_enabled, patient_consented, doctor_consented]
+                properties:
+                  video_session_id: { type: string, format: uuid }
+                  recording_enabled: { type: boolean }
+                  ai_scribe_enabled: { type: boolean }
+                  patient_consented: { type: boolean }
+                  doctor_consented: { type: boolean }
+
+    InCallChatSend:
+      name: video_session.chat_send
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/ClientCommandEnvelopeBase'
+          - type: object
+            required: [client_message_id, message_type]
+            properties:
+              event_type: { type: string, const: video_session.chat_send }
+              client_message_id: { type: string, format: uuid }
+              message_type: { type: string, enum: [Text, File] }
+              body: { type: [string, 'null'] }
+              attachment_storage_key: { type: [string, 'null'] }
+              attachment_filename: { type: [string, 'null'] }
+
+    InCallChatMessage:
+      name: video_session.chat_message
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/EventEnvelopeBase'
+          - type: object
+            required: [payload]
+            properties:
+              payload:
+                type: object
+                required: [id, video_session_id, sender_display_name, sender_role, message_type, sent_at]
+                properties:
+                  id: { type: string, format: uuid }
+                  video_session_id: { type: string, format: uuid }
+                  sender_participant_id: { type: [string, 'null'], format: uuid }
+                  sender_display_name: { type: string }
+                  sender_role: { type: string, enum: [Patient, Doctor, Specialist, Interpreter, Caregiver] }
+                  message_type: { type: string, enum: [Text, File, System] }
+                  body: { type: [string, 'null'] }
+                  attachment_filename: { type: [string, 'null'] }
+                  attachment_download_url: { type: [string, 'null'], format: uri }
+                  sent_at: { type: string, format: date-time }
+
+    ChatTypingCommand:
+      name: video_session.chat_typing_send
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/ClientCommandEnvelopeBase'
+          - type: object
+            required: [sender_display_name, is_typing]
+            properties:
+              event_type: { type: string, const: video_session.chat_typing_send }
+              sender_display_name: { type: string }
+              is_typing: { type: boolean }
+
+    ChatTypingEvent:
+      name: video_session.chat_typing
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/EventEnvelopeBase'
+          - type: object
+            required: [payload]
+            properties:
+              payload:
+                type: object
+                required: [sender_display_name, is_typing]
+                properties:
+                  sender_display_name: { type: string }
+                  is_typing: { type: boolean }
+
+    AiScribeStatusUpdated:
+      name: video_session.ai_scribe_updated
+      summary: Delivered strictly to Doctor Split-Workspace (SCR-031) when AI Scribe SOAP draft is ready
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/EventEnvelopeBase'
+          - type: object
+            required: [payload]
+            properties:
+              payload:
+                type: object
+                required: [ai_transcript_id, video_session_id, status]
+                properties:
+                  ai_transcript_id: { type: string, format: uuid }
+                  video_session_id: { type: string, format: uuid }
+                  status: { type: string, enum: [Transcribing, DraftReady, AppliedToNote, Discarded, Failed] }
+                  language_detected: { type: [string, 'null'] }
+
+    # --- Post-Visit Follow-Up Chat ---
+    FollowUpChatSend:
+      name: follow_up.send
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/ClientCommandEnvelopeBase'
+          - type: object
+            required: [client_message_id, body]
+            properties:
+              event_type: { type: string, const: follow_up.send }
+              client_message_id: { type: string, format: uuid }
+              body: { type: string, minLength: 1 }
+              attachment_storage_key: { type: [string, 'null'] }
+
+    FollowUpChatMessage:
+      name: follow_up.message
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/EventEnvelopeBase'
+          - type: object
+            required: [payload]
+            properties:
+              payload:
+                type: object
+                required: [id, encounter_id, sender_user_id, sender_role, body, sent_at, remaining_patient_messages]
+                properties:
+                  id: { type: string, format: uuid }
+                  encounter_id: { type: string, format: uuid }
+                  sender_user_id: { type: string, format: uuid }
+                  sender_role: { type: string, enum: [Patient, Doctor] }
+                  body: { type: string }
+                  attachment_download_url: { type: [string, 'null'], format: uri }
+                  sent_at: { type: string, format: date-time }
+                  remaining_patient_messages: { type: integer }
+                  expires_at: { type: [string, 'null'], format: date-time }
+
+    FollowUpReadReceiptCommand:
+      name: follow_up.read_receipt_send
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/ClientCommandEnvelopeBase'
+          - type: object
+            required: [encounter_id, read_at]
+            properties:
+              event_type: { type: string, const: follow_up.read_receipt_send }
+              encounter_id: { type: string, format: uuid }
+              read_at: { type: string, format: date-time }
+
+    FollowUpReadReceiptEvent:
+      name: follow_up.read_receipt
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/EventEnvelopeBase'
+          - type: object
+            required: [payload]
+            properties:
+              payload:
+                type: object
+                required: [encounter_id, reader_user_id, read_at]
+                properties:
+                  encounter_id: { type: string, format: uuid }
+                  reader_user_id: { type: string, format: uuid }
+                  read_at: { type: string, format: date-time }
+
+    # --- Notifications, Lab OCR & Compliance Alerts ---
+    NotificationReceived:
+      name: notification.received
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/EventEnvelopeBase'
+          - type: object
+            required: [payload]
+            properties:
+              payload:
+                type: object
+                required: [id, category, priority, title, body, created_at]
+                properties:
+                  id: { type: string, format: uuid }
+                  category: { type: string, enum: [BookingConfirmation, Reminder24h, Reminder15m, WaitingRoom, PrescriptionReady, LabResultAbnormal, LabResultReady, InvoiceReceipt, WaitlistOffer, LicenseExpiry, BreakGlassAlert, FollowUpMessage, SecurityAlert, System] }
+                  priority: { type: string, enum: [Normal, High, Urgent] }
+                  title: { type: string }
+                  title_ar: { type: [string, 'null'] }
+                  body: { type: string }
+                  body_ar: { type: [string, 'null'] }
+                  deep_link_path: { type: [string, 'null'] }
+                  created_at: { type: string, format: date-time }
+
+    LabOcrCompleted:
+      name: lab_ocr.completed
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/EventEnvelopeBase'
+          - type: object
+            required: [payload]
+            properties:
+              payload:
+                type: object
+                required: [attachment_id, ocr_status, extracted_biomarker_count, has_abnormal_values]
+                properties:
+                  attachment_id: { type: string, format: uuid }
+                  lab_order_id: { type: [string, 'null'], format: uuid }
+                  ocr_status: { type: string, enum: [Completed, Failed] }
+                  extracted_biomarker_count: { type: integer }
+                  has_abnormal_values: { type: boolean }
+
+    UnreadCountUpdated:
+      name: notification.unread_count_updated
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/EventEnvelopeBase'
+          - type: object
+            required: [payload]
+            properties:
+              payload:
+                type: object
+                required: [unread_count]
+                properties:
+                  unread_count: { type: integer }
+
+    BreakGlassTriggeredAlert:
+      name: compliance.break_glass_triggered
+      summary: Urgent real-time alert delivered via LISTEN/NOTIFY -> WS to Clinic Admins (SCR-009 & SCR-061) on every Break-Glass activation
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/EventEnvelopeBase'
+          - type: object
+            required: [payload]
+            properties:
+              payload:
+                type: object
+                required: [break_glass_event_id, audit_log_id, clinician_user_id, clinician_name, clinician_role, patient_id, granted_at, expires_at]
+                properties:
+                  break_glass_event_id: { type: string, format: uuid }
+                  audit_log_id: { type: string, format: uuid }
+                  clinician_user_id: { type: string, format: uuid }
+                  clinician_name: { type: string }
+                  clinician_role: { type: string, enum: [Doctor, Nurse] }
+                  patient_id: { type: string, format: uuid }
+                  granted_at: { type: string, format: date-time }
+                  expires_at: { type: string, format: date-time }
+
+    BreakGlassRevokedAlert:
+      name: compliance.break_glass_revoked
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/EventEnvelopeBase'
+          - type: object
+            required: [payload]
+            properties:
+              payload:
+                type: object
+                required: [break_glass_event_id, revoked_early_at]
+                properties:
+                  break_glass_event_id: { type: string, format: uuid }
+                  revoked_early_at: { type: string, format: date-time }
+
+    BreakGlassReviewedAlert:
+      name: compliance.break_glass_reviewed
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/EventEnvelopeBase'
+          - type: object
+            required: [payload]
+            properties:
+              payload:
+                type: object
+                required: [break_glass_event_id, admin_review_status, reviewed_by_admin_user_id]
+                properties:
+                  break_glass_event_id: { type: string, format: uuid }
+                  admin_review_status: { type: string, enum: [ReviewedApproved, FlaggedViolation] }
+                  reviewed_by_admin_user_id: { type: string, format: uuid }
+
+    DoctorLicenseSuspendedAlert:
+      name: compliance.doctor_license_suspended
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/EventEnvelopeBase'
+          - type: object
+            required: [payload]
+            properties:
+              payload:
+                type: object
+                required: [doctor_id, license_number, license_expires_at]
+                properties:
+                  doctor_id: { type: string, format: uuid }
+                  license_number: { type: string }
+                  license_expires_at: { type: string, format: date }

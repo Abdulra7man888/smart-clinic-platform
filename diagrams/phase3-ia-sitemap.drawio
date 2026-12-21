@@ -1,0 +1,590 @@
+<mxfile host="Electron" agent="Antigravity" pages="4">
+  <diagram id="p3_ia_shared" name="Page 1 — Shared, Auth &amp; Public">
+    <mxGraphModel dx="1814" dy="1132" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1820" pageHeight="960" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="p3_ia_shared_banner_2" parent="1" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;fillColor=#F8FAFC;strokeColor=#CBD5E1;strokeWidth=1.5;fontFamily=Helvetica;" value="&lt;div style=&#39;text-align:left;padding-left:14px;&#39;&gt;&lt;span style=&#39;font-size:17px;font-weight:bold;color:#0F172A;&#39;&gt;Phase 3 IA &amp;amp; Sitemap — 1. Shared, Auth, Public Entry &amp;amp; Global Chrome (SCR-001 – SCR-009)&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;color:#475569;&#39;&gt;Responsive Target: Native Mobile (393px iOS / 412px Android) + Tablet (1024px) + Desktop (1440px) · Light &amp; Dark  |  Applies Across All 6 Roles&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="64" width="1740" x="40" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_shared_chrome_3" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#F1F5F9;strokeColor=#94A3B8;strokeWidth=1.3;fontFamily=Helvetica;fontSize=11;fontColor=#1E293B;" value="&lt;b&gt;Persistent Global Chrome:&lt;/b&gt; &amp;nbsp;Profile / Dependent Switcher (Patient) OR Clinic / Branch Switcher (Doctor &amp;amp; StaffMember)  |  EN / AR (RTL) Toggle  |  Notification Bell (SCR-009)  |  Offline &amp;amp; Break-Glass Banners  |  Account Menu, Theme &amp;amp; Sign Out (SCR-008)" vertex="1">
+          <mxGeometry height="38" width="1740" x="40" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_shared_root_root" parent="1" style="rounded=1;arcSize=40;whiteSpace=wrap;html=1;fillColor=#2563EB;strokeColor=#1D4ED8;strokeWidth=2;fontColor=#FFFFFF;fontFamily=Helvetica;fontSize=12.5;fontStyle=1;" value="Smart Clinic &amp;amp; Telemedicine Platform Entry" vertex="1">
+          <mxGeometry height="46" width="400" x="710" y="165" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_shared_sec_pub" parent="1" style="swimlane;whiteSpace=wrap;html=1;rounded=1;arcSize=5;startSize=38;fillColor=#2563EB;strokeColor=#1D4ED8;strokeWidth=2;fontColor=#FFFFFF;fontFamily=Helvetica;fontSize=12;fontStyle=1;swimlaneFillColor=#EFF6FF;collapsible=0;" value="Public &amp;amp; Unauthenticated Entry Points" vertex="1">
+          <mxGeometry height="560" width="840" x="40" y="275" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_shared_SCR-001" parent="p3_ia_shared_sec_pub" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1D4ED8;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b style=&#39;color:#2563EB;&#39;&gt;SCR-001&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Page · Flow 1]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;Sign In &amp;amp; SSO&lt;/span&gt;" vertex="1">
+          <mxGeometry height="72" width="225" x="40" y="75" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_shared_SCR-002" parent="p3_ia_shared_sec_pub" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1D4ED8;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b style=&#39;color:#2563EB;&#39;&gt;SCR-002&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Page · Flow 1]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;Sign Up, OTP &amp;amp; Optional MFA&lt;/span&gt;" vertex="1">
+          <mxGeometry height="72" width="225" x="308" y="75" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_shared_SCR-003" parent="p3_ia_shared_sec_pub" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1D4ED8;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b style=&#39;color:#2563EB;&#39;&gt;SCR-003&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Page · Flow 1]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;Password Reset&lt;/span&gt;" vertex="1">
+          <mxGeometry height="72" width="225" x="40" y="235" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_shared_SCR-005" parent="p3_ia_shared_sec_pub" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F766E;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b style=&#39;color:#0D9488;&#39;&gt;SCR-005&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Page · Flow 4]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;Public eRx QR Verification Portal&lt;/span&gt;" vertex="1">
+          <mxGeometry height="72" width="225" x="575" y="75" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_shared_SCR-006" parent="p3_ia_shared_sec_pub" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6D28D9;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b style=&#39;color:#7C3AED;&#39;&gt;SCR-006&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Page · Flow 3]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;Guest / Multi-Party Consultation Join&lt;/span&gt;" vertex="1">
+          <mxGeometry height="72" width="225" x="575" y="235" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_shared_sec_shr" parent="1" style="swimlane;whiteSpace=wrap;html=1;rounded=1;arcSize=5;startSize=38;fillColor=#0D9488;strokeColor=#0F766E;strokeWidth=2;fontColor=#FFFFFF;fontFamily=Helvetica;fontSize=12;fontStyle=1;swimlaneFillColor=#F0FDFA;collapsible=0;" value="Authenticated Shared Overlays, Notifications &amp;amp; Settings" vertex="1">
+          <mxGeometry height="560" width="840" x="940" y="275" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_shared_SCR-004" parent="p3_ia_shared_sec_shr" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#C2410C;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b style=&#39;color:#EA580C;&#39;&gt;SCR-004&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Modal/Page · Flow 1]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;Digital Consent Gate&lt;/span&gt;" vertex="1">
+          <mxGeometry height="72" width="235" x="45" y="75" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_shared_SCR-008" parent="p3_ia_shared_sec_shr" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F766E;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b style=&#39;color:#0D9488;&#39;&gt;SCR-008&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Page · Flow 1/6]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;Account Settings, MFA, Sessions &amp;amp; Privacy/Export&lt;/span&gt;" vertex="1">
+          <mxGeometry height="76" width="260" x="45" y="235" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_shared_SCR-009" parent="p3_ia_shared_sec_shr" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F766E;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b style=&#39;color:#0D9488;&#39;&gt;SCR-009&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Drawer/Page · All]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;Global Notification Center&lt;/span&gt;" vertex="1">
+          <mxGeometry height="76" width="225" x="355" y="235" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_shared_SCR-007" parent="p3_ia_shared_sec_shr" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#B91C1C;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b style=&#39;color:#DC2626;&#39;&gt;SCR-007&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Page/Modal · Flow 6]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;403 Forbidden &amp;amp; Clinician Break-Glass Prompt&lt;/span&gt;" vertex="1">
+          <mxGeometry height="76" width="250" x="550" y="75" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_shared_e_4" edge="1" parent="1" source="p3_ia_shared_root_root" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=8;strokeColor=#1D4ED8;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p3_ia_shared_SCR-001" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="910" y="240" />
+              <mxPoint x="192" y="240" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p3_ia_shared_e_5" edge="1" parent="1" source="p3_ia_shared_root_root" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=8;strokeColor=#1D4ED8;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p3_ia_shared_SCR-002" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="910" y="240" />
+              <mxPoint x="460" y="240" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p3_ia_shared_e_6" edge="1" parent="1" source="p3_ia_shared_root_root" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=8;strokeColor=#0F766E;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p3_ia_shared_SCR-005" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="910" y="240" />
+              <mxPoint x="727" y="240" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p3_ia_shared_e_7" edge="1" parent="1" source="p3_ia_shared_root_root" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=1.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=8;strokeColor=#6D28D9;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p3_ia_shared_SCR-006" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="910" y="240" />
+              <mxPoint x="860" y="240" />
+              <mxPoint x="860" y="546" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p3_ia_shared_e_8" edge="1" parent="1" source="p3_ia_shared_SCR-001" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=8;strokeColor=#1D4ED8;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p3_ia_shared_SCR-003" value="Forgot Password">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_shared_e_9" edge="1" parent="1" source="p3_ia_shared_SCR-001" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.0;entryY=0.7;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=8;strokeColor=#EA580C;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p3_ia_shared_SCR-004" value="Auth OK">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="192" y="465" />
+              <mxPoint x="910" y="465" />
+              <mxPoint x="910" y="400" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p3_ia_shared_e_10" edge="1" parent="1" source="p3_ia_shared_SCR-002" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.0;entryY=0.3;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=8;strokeColor=#EA580C;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p3_ia_shared_SCR-004" value="Verified">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="460" y="445" />
+              <mxPoint x="910" y="445" />
+              <mxPoint x="910" y="372" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p3_ia_shared_e_11" edge="1" parent="1" source="p3_ia_shared_chrome_3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.35;exitY=1.0;exitDx=0;exitDy=0;entryX=0.35;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=8;strokeColor=#0F766E;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p3_ia_shared_SCR-008" value="Settings">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_shared_e_12" edge="1" parent="1" source="p3_ia_shared_chrome_3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.75;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=8;strokeColor=#0F766E;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p3_ia_shared_SCR-009" value="Alerts">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1161" y="468" />
+              <mxPoint x="1407" y="468" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p3_ia_shared_e_13" edge="1" parent="1" source="p3_ia_shared_chrome_3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=8;strokeColor=#DC2626;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=6 4;" target="p3_ia_shared_SCR-007" value="ReBAC Denied (Clinician Only)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_shared_footer_14" parent="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#F8FAFC;strokeColor=#CBD5E1;strokeWidth=1.2;fontFamily=Helvetica;fontSize=11;fontColor=#334155;" value="&lt;b&gt;Global UI State Matrix (Required in Phase 4):&lt;/b&gt; &amp;nbsp;&amp;nbsp;1. Default (Populated) &amp;nbsp;|&amp;nbsp; 2. Loading (Skeleton) &amp;nbsp;|&amp;nbsp; 3. Empty (CTA) &amp;nbsp;|&amp;nbsp; 4. Validation Error &amp;nbsp;|&amp;nbsp; 5. System / Conflict Error (409 / 403) &amp;nbsp;|&amp;nbsp; 6. Offline / Reconnecting &amp;nbsp;|&amp;nbsp; 7. RTL / Arabic Layout" vertex="1">
+          <mxGeometry height="42" width="1740" x="40" y="868" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="p3_ia_patient" name="Page 2 — Patient Portal Sitemap">
+    <mxGraphModel dx="2029" dy="1266" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2060" pageHeight="1060" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="p3_ia_patient_banner_2" parent="1" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;fillColor=#F8FAFC;strokeColor=#CBD5E1;strokeWidth=1.5;fontFamily=Helvetica;" value="&lt;div style=&#39;text-align:left;padding-left:14px;&#39;&gt;&lt;span style=&#39;font-size:17px;font-weight:bold;color:#0F172A;&#39;&gt;Phase 3 IA &amp;amp; Sitemap — 2. Patient Portal (SCR-010 – SCR-027 · 18 Screens)&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;color:#475569;&#39;&gt;Responsive Target: Mobile (390px) + Tablet (1024px) + Desktop Web (1440px) · Light &amp;amp; Dark  |  Primary Role: Patient&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="64" width="1980" x="40" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_patient_chrome_3" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#F1F5F9;strokeColor=#94A3B8;strokeWidth=1.3;fontFamily=Helvetica;fontSize=11;fontColor=#1E293B;" value="&lt;b&gt;Persistent Global Chrome:&lt;/b&gt; &amp;nbsp;Dependent Profile Switcher (SCR-027)  |  EN / AR (RTL) Toggle  |  Global Notifications (SCR-009)  |  Account &amp;amp; Privacy (SCR-008)" vertex="1">
+          <mxGeometry height="38" width="1980" x="40" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_patient_root_root" parent="1" style="rounded=1;arcSize=40;whiteSpace=wrap;html=1;fillColor=#2563EB;strokeColor=#1D4ED8;strokeWidth=2;fontColor=#FFFFFF;fontFamily=Helvetica;fontSize=12.5;fontStyle=1;" value="Patient Portal (Mobile + Tablet + Desktop)" vertex="1">
+          <mxGeometry height="46" width="400" x="830" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_patient_sec_home" parent="1" style="swimlane;whiteSpace=wrap;html=1;rounded=1;arcSize=5;startSize=38;fillColor=#059669;strokeColor=#047857;strokeWidth=2;fontColor=#FFFFFF;fontFamily=Helvetica;fontSize=12;fontStyle=1;swimlaneFillColor=#ECFDF5;collapsible=0;" value="1. Home" vertex="1">
+          <mxGeometry height="680" width="310" x="40" y="265" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_patient_SCR-010" parent="p3_ia_patient_sec_home" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#047857;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b style=&#39;color:#059669;&#39;&gt;SCR-010&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Page · All]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;Patient Dashboard&lt;/span&gt;" vertex="1">
+          <mxGeometry height="76" width="250" x="30" y="75" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_patient_sec_find" parent="1" style="swimlane;whiteSpace=wrap;html=1;rounded=1;arcSize=5;startSize=38;fillColor=#2563EB;strokeColor=#1D4ED8;strokeWidth=2;fontColor=#FFFFFF;fontFamily=Helvetica;fontSize=12;fontStyle=1;swimlaneFillColor=#EFF6FF;collapsible=0;" value="2. Find Care" vertex="1">
+          <mxGeometry height="680" width="310" x="374" y="265" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_patient_SCR-011" parent="p3_ia_patient_sec_find" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1D4ED8;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b style=&#39;color:#2563EB;&#39;&gt;SCR-011&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Page · Flow 2]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;Doctor Discovery &amp;amp; Search&lt;/span&gt;" vertex="1">
+          <mxGeometry height="74" width="250" x="30" y="75" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_patient_SCR-012" parent="p3_ia_patient_sec_find" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1D4ED8;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b style=&#39;color:#2563EB;&#39;&gt;SCR-012&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Page+Modal · Flow 2]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;Doctor Profile &amp;amp; Local-TZ Slot Picker&lt;/span&gt;" vertex="1">
+          <mxGeometry height="76" width="250" x="30" y="210" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_patient_SCR-013" parent="p3_ia_patient_sec_find" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1D4ED8;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b style=&#39;color:#2563EB;&#39;&gt;SCR-013&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Page · Flow 2/5]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;Booking Checkout &amp;amp; Payment&lt;/span&gt;" vertex="1">
+          <mxGeometry height="74" width="250" x="30" y="350" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_patient_sec_visits" parent="1" style="swimlane;whiteSpace=wrap;html=1;rounded=1;arcSize=5;startSize=38;fillColor=#7C3AED;strokeColor=#6D28D9;strokeWidth=2;fontColor=#FFFFFF;fontFamily=Helvetica;fontSize=12;fontStyle=1;swimlaneFillColor=#F5F3FF;collapsible=0;" value="3. Visits" vertex="1">
+          <mxGeometry height="680" width="310" x="708" y="265" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_patient_SCR-014" parent="p3_ia_patient_sec_visits" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6D28D9;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b style=&#39;color:#7C3AED;&#39;&gt;SCR-014&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Page+Modal · Flow 2]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;My Appointments &amp;amp; Policy Modal&lt;/span&gt;" vertex="1">
+          <mxGeometry height="70" width="250" x="30" y="62" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_patient_SCR-015" parent="p3_ia_patient_sec_visits" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6D28D9;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b style=&#39;color:#7C3AED;&#39;&gt;SCR-015&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Page · Flow 3]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;Pre-Visit Triage &amp;amp; Device Check&lt;/span&gt;" vertex="1">
+          <mxGeometry height="70" width="250" x="30" y="162" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_patient_SCR-016" parent="p3_ia_patient_sec_visits" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6D28D9;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b style=&#39;color:#7C3AED;&#39;&gt;SCR-016&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Page+Modal · Flow 3]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;Virtual Waiting Room&lt;/span&gt;" vertex="1">
+          <mxGeometry height="70" width="250" x="30" y="262" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_patient_SCR-017" parent="p3_ia_patient_sec_visits" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6D28D9;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b style=&#39;color:#7C3AED;&#39;&gt;SCR-017&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Page+Modals · Flow 3]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;Live Video Room (Focused Chrome + In-Call Chat)&lt;/span&gt;" vertex="1">
+          <mxGeometry height="70" width="250" x="30" y="362" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_patient_SCR-018" parent="p3_ia_patient_sec_visits" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6D28D9;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b style=&#39;color:#7C3AED;&#39;&gt;SCR-018&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Page · Flow 3]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;Async E-Visit Submission &amp;amp; Thread&lt;/span&gt;" vertex="1">
+          <mxGeometry height="70" width="250" x="30" y="472" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_patient_SCR-019" parent="p3_ia_patient_sec_visits" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6D28D9;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b style=&#39;color:#7C3AED;&#39;&gt;SCR-019&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Page+Modal · Flow 4]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;Post-Visit Follow-Up Chat &amp;amp; Review&lt;/span&gt;" vertex="1">
+          <mxGeometry height="70" width="250" x="30" y="578" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_patient_sec_ehr" parent="1" style="swimlane;whiteSpace=wrap;html=1;rounded=1;arcSize=5;startSize=38;fillColor=#DC2626;strokeColor=#B91C1C;strokeWidth=2;fontColor=#FFFFFF;fontFamily=Helvetica;fontSize=12;fontStyle=1;swimlaneFillColor=#FEF2F2;collapsible=0;" value="4. Health Records" vertex="1">
+          <mxGeometry height="680" width="310" x="1042" y="265" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_patient_SCR-020" parent="p3_ia_patient_sec_ehr" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#B91C1C;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b style=&#39;color:#DC2626;&#39;&gt;SCR-020&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Page · Flow 4]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;Longitudinal EHR Timeline&lt;/span&gt;" vertex="1">
+          <mxGeometry height="74" width="250" x="30" y="75" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_patient_SCR-021" parent="p3_ia_patient_sec_ehr" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#B91C1C;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b style=&#39;color:#DC2626;&#39;&gt;SCR-021&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Page · Flow 4]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;CarePlan, Med Reminders &amp;amp; Handouts&lt;/span&gt;" vertex="1">
+          <mxGeometry height="76" width="250" x="30" y="210" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_patient_SCR-022" parent="p3_ia_patient_sec_ehr" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#B91C1C;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b style=&#39;color:#DC2626;&#39;&gt;SCR-022&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Page · Flow 4]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;E-Prescriptions &amp;amp; Signed PDF/QR&lt;/span&gt;" vertex="1">
+          <mxGeometry height="76" width="250" x="30" y="350" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_patient_SCR-023" parent="p3_ia_patient_sec_ehr" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#B91C1C;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b style=&#39;color:#DC2626;&#39;&gt;SCR-023&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Page+Modal · Flow 4]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;Lab Orders, Results &amp;amp; PDF Upload&lt;/span&gt;" vertex="1">
+          <mxGeometry height="76" width="250" x="30" y="490" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_patient_sec_bill" parent="1" style="swimlane;whiteSpace=wrap;html=1;rounded=1;arcSize=5;startSize=38;fillColor=#CA8A04;strokeColor=#A16207;strokeWidth=2;fontColor=#FFFFFF;fontFamily=Helvetica;fontSize=12;fontStyle=1;swimlaneFillColor=#FEFCE8;collapsible=0;" value="5. Billing" vertex="1">
+          <mxGeometry height="680" width="310" x="1376" y="265" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_patient_SCR-024" parent="p3_ia_patient_sec_bill" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#A16207;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b style=&#39;color:#CA8A04;&#39;&gt;SCR-024&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Page · Flow 5]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;Billing, Invoices &amp;amp; VAT Receipts&lt;/span&gt;" vertex="1">
+          <mxGeometry height="76" width="250" x="30" y="75" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_patient_SCR-025" parent="p3_ia_patient_sec_bill" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#A16207;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b style=&#39;color:#CA8A04;&#39;&gt;SCR-025&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Page · Flow 5]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;Insurance, Saved Cards &amp;amp; Plans&lt;/span&gt;" vertex="1">
+          <mxGeometry height="76" width="250" x="30" y="215" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_patient_sec_prof" parent="1" style="swimlane;whiteSpace=wrap;html=1;rounded=1;arcSize=5;startSize=38;fillColor=#0D9488;strokeColor=#0F766E;strokeWidth=2;fontColor=#FFFFFF;fontFamily=Helvetica;fontSize=12;fontStyle=1;swimlaneFillColor=#F0FDFA;collapsible=0;" value="6. Profile &amp;amp; Family" vertex="1">
+          <mxGeometry height="680" width="310" x="1710" y="265" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_patient_SCR-026" parent="p3_ia_patient_sec_prof" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F766E;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b style=&#39;color:#0D9488;&#39;&gt;SCR-026&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Page · Flow 1]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;Health Profile &amp;amp; Medical Baseline&lt;/span&gt;" vertex="1">
+          <mxGeometry height="76" width="250" x="30" y="75" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_patient_SCR-027" parent="p3_ia_patient_sec_prof" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F766E;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b style=&#39;color:#0D9488;&#39;&gt;SCR-027&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Page+Modal · Flow 1]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;Family &amp;amp; Dependent Profiles&lt;/span&gt;" vertex="1">
+          <mxGeometry height="76" width="250" x="30" y="215" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_patient_e_4" edge="1" parent="1" source="p3_ia_patient_root_root" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=8;strokeColor=#047857;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p3_ia_patient_SCR-010" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1030" y="234" />
+              <mxPoint x="195" y="234" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p3_ia_patient_e_5" edge="1" parent="1" source="p3_ia_patient_root_root" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=8;strokeColor=#1D4ED8;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p3_ia_patient_SCR-011" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1030" y="234" />
+              <mxPoint x="529" y="234" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p3_ia_patient_e_6" edge="1" parent="1" source="p3_ia_patient_root_root" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=8;strokeColor=#6D28D9;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p3_ia_patient_SCR-014" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1030" y="234" />
+              <mxPoint x="863" y="234" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p3_ia_patient_e_7" edge="1" parent="1" source="p3_ia_patient_root_root" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=8;strokeColor=#B91C1C;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p3_ia_patient_SCR-020" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1030" y="234" />
+              <mxPoint x="1197" y="234" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p3_ia_patient_e_8" edge="1" parent="1" source="p3_ia_patient_root_root" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=8;strokeColor=#A16207;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p3_ia_patient_SCR-024" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1030" y="234" />
+              <mxPoint x="1531" y="234" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p3_ia_patient_e_9" edge="1" parent="1" source="p3_ia_patient_root_root" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=8;strokeColor=#0F766E;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p3_ia_patient_SCR-026" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1030" y="234" />
+              <mxPoint x="1865" y="234" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p3_ia_patient_e_10" edge="1" parent="1" source="p3_ia_patient_SCR-011" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=8;strokeColor=#1D4ED8;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p3_ia_patient_SCR-012" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_patient_e_11" edge="1" parent="1" source="p3_ia_patient_SCR-012" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=8;strokeColor=#1D4ED8;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p3_ia_patient_SCR-013" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_patient_e_12" edge="1" parent="1" source="p3_ia_patient_SCR-014" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=8;strokeColor=#6D28D9;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p3_ia_patient_SCR-015" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_patient_e_13" edge="1" parent="1" source="p3_ia_patient_SCR-015" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=8;strokeColor=#6D28D9;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p3_ia_patient_SCR-016" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_patient_e_14" edge="1" parent="1" source="p3_ia_patient_SCR-016" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=8;strokeColor=#6D28D9;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p3_ia_patient_SCR-017" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_patient_e_15" edge="1" parent="1" source="p3_ia_patient_SCR-014" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=8;strokeColor=#6D28D9;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=6 4;" target="p3_ia_patient_SCR-018" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="720" y="362" />
+              <mxPoint x="720" y="772" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p3_ia_patient_e_16" edge="1" parent="1" source="p3_ia_patient_SCR-017" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=1.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=8;strokeColor=#6D28D9;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=6 4;" target="p3_ia_patient_SCR-019" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1004" y="662" />
+              <mxPoint x="1004" y="878" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p3_ia_patient_e_17" edge="1" parent="1" source="p3_ia_patient_SCR-020" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=8;strokeColor=#B91C1C;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p3_ia_patient_SCR-021" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_patient_e_18" edge="1" parent="1" source="p3_ia_patient_SCR-021" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=8;strokeColor=#B91C1C;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p3_ia_patient_SCR-022" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_patient_e_19" edge="1" parent="1" source="p3_ia_patient_SCR-022" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=8;strokeColor=#B91C1C;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p3_ia_patient_SCR-023" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_patient_e_20" edge="1" parent="1" source="p3_ia_patient_SCR-024" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=8;strokeColor=#A16207;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p3_ia_patient_SCR-025" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_patient_e_21" edge="1" parent="1" source="p3_ia_patient_SCR-026" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=8;strokeColor=#0F766E;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p3_ia_patient_SCR-027" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_patient_footer_22" parent="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#F8FAFC;strokeColor=#CBD5E1;strokeWidth=1.2;fontFamily=Helvetica;fontSize=11;fontColor=#334155;" value="&lt;b&gt;Global UI State Matrix (Required in Phase 4):&lt;/b&gt; &amp;nbsp;&amp;nbsp;1. Default (Populated) &amp;nbsp;|&amp;nbsp; 2. Loading (Skeleton) &amp;nbsp;|&amp;nbsp; 3. Empty (CTA) &amp;nbsp;|&amp;nbsp; 4. Validation Error &amp;nbsp;|&amp;nbsp; 5. System / Conflict Error (409 / 403) &amp;nbsp;|&amp;nbsp; 6. Offline / Reconnecting &amp;nbsp;|&amp;nbsp; 7. RTL / Arabic Layout" vertex="1">
+          <mxGeometry height="42" width="1980" x="40" y="975" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="p3_ia_clinical" name="Page 3 — Doctor &amp; Nurse Sitemaps">
+    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2060" pageHeight="1040" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="p3_ia_clinical_banner_2" value="&lt;div style=&#39;text-align:left;padding-left:14px;&#39;&gt;&lt;span style=&#39;font-size:17px;font-weight:bold;color:#0F172A;&#39;&gt;Phase 3 IA &amp;amp; Sitemap — 3. Doctor Console &amp;amp; Nurse / MA Workspaces (SCR-028 – SCR-043 · 17 Screens (incl. SCR-037B))&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;color:#475569;&#39;&gt;Responsive Target: Doctor: Desktop (1440px) + Mobile Web (390px) | Nurse: Desktop + Tablet (1024px) + Mobile Web · Light &amp;amp; Dark  |  Primary Roles: Doctor &amp;amp; Nurse / Medical Assistant&lt;/span&gt;&lt;/div&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;fillColor=#F8FAFC;strokeColor=#CBD5E1;strokeWidth=1.5;fontFamily=Helvetica;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="1980" height="64" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_clinical_chrome_3" value="&lt;b&gt;Persistent Global Chrome:&lt;/b&gt; &amp;nbsp;Clinic / Branch Switcher  |  Doctor Availability Toggle  |  EN / AR (RTL) Toggle  |  Global Notifications (SCR-009)  |  Active Break-Glass Banner  |  Account Menu &amp;amp; Sign Out (SCR-008)" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#F1F5F9;strokeColor=#94A3B8;strokeWidth=1.3;fontFamily=Helvetica;fontSize=11;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="40" y="100" width="1980" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_clinical_root_doc_root" value="Doctor Console (Desktop-First)" style="rounded=1;arcSize=40;whiteSpace=wrap;html=1;fillColor=#DC2626;strokeColor=#B91C1C;strokeWidth=2;fontColor=#FFFFFF;fontFamily=Helvetica;fontSize=12.5;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="560" y="160" width="360" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_clinical_root_nur_root" value="Nurse / MA Workspace" style="rounded=1;arcSize=40;whiteSpace=wrap;html=1;fillColor=#7C3AED;strokeColor=#6D28D9;strokeWidth=2;fontColor=#FFFFFF;fontFamily=Helvetica;fontSize=12.5;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1630" y="160" width="310" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_clinical_sec_doc_ops" value="Dashboard, Schedule &amp;amp; Directory" style="swimlane;whiteSpace=wrap;html=1;rounded=1;arcSize=5;startSize=38;fillColor=#DC2626;strokeColor=#B91C1C;strokeWidth=2;fontColor=#FFFFFF;fontFamily=Helvetica;fontSize=12;fontStyle=1;swimlaneFillColor=#FEF2F2;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="265" width="340" height="660" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_clinical_SCR-028" value="&lt;b style=&#39;color:#DC2626;&#39;&gt;SCR-028&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Page · Flow 3/4]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;Doctor Dashboard &amp;amp; Daily Queue&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#B91C1C;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" vertex="1" parent="p3_ia_clinical_sec_doc_ops">
+          <mxGeometry x="35" y="65" width="270" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_clinical_SCR-029" value="&lt;b style=&#39;color:#DC2626;&#39;&gt;SCR-029&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Page · Flow 2]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;Schedule Templates &amp;amp; Overrides&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#B91C1C;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" vertex="1" parent="p3_ia_clinical_sec_doc_ops">
+          <mxGeometry x="35" y="175" width="270" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_clinical_SCR-037" value="&lt;b style=&#39;color:#DC2626;&#39;&gt;SCR-037 &amp;amp; SCR-037B&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Pages+Modal · Flow 4/6]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;Patient Directory (ReBAC) &amp;amp; Longitudinal Chart (Break-Glass)&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#B91C1C;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" vertex="1" parent="p3_ia_clinical_sec_doc_ops">
+          <mxGeometry x="35" y="285" width="270" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_clinical_SCR-039" value="&lt;b style=&#39;color:#CA8A04;&#39;&gt;SCR-039&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Page · Flow 5]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;Consultation Activity &amp;amp; Payout Statements (Hybrid)&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#A16207;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" vertex="1" parent="p3_ia_clinical_sec_doc_ops">
+          <mxGeometry x="35" y="395" width="270" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_clinical_SCR-040" value="&lt;b style=&#39;color:#DC2626;&#39;&gt;SCR-040&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Page+Modal · Flow 6]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;Doctor Profile, License &amp;amp; Digital Signature&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#B91C1C;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" vertex="1" parent="p3_ia_clinical_sec_doc_ops">
+          <mxGeometry x="35" y="505" width="270" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_clinical_sec_doc_con" value="Live Consultations &amp;amp; Clinical Charting" style="swimlane;whiteSpace=wrap;html=1;rounded=1;arcSize=5;startSize=38;fillColor=#EA580C;strokeColor=#C2410C;strokeWidth=2;fontColor=#FFFFFF;fontFamily=Helvetica;fontSize=12;fontStyle=1;swimlaneFillColor=#FFF7ED;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry x="415" y="265" width="655" height="660" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_clinical_SCR-030" value="&lt;b style=&#39;color:#EA580C;&#39;&gt;SCR-030&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Page+Drawer · Flow 3]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;Waiting Room Queue &amp;amp; Admit Drawer&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#C2410C;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" vertex="1" parent="p3_ia_clinical_sec_doc_con">
+          <mxGeometry x="190" y="65" width="275" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_clinical_SCR-031" value="&lt;b style=&#39;color:#EA580C;&#39;&gt;SCR-031&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Page+Modal · Flow 3/4]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;Live Consultation Split-Workspace (incl. Multi-Party Invite)&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#C2410C;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" vertex="1" parent="p3_ia_clinical_sec_doc_con">
+          <mxGeometry x="150" y="200" width="355" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_clinical_SCR-032" value="&lt;b style=&#39;color:#DC2626;&#39;&gt;SCR-032&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Drawer/Modal · Flow 4]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;ClinicalNote Sign-Off &amp;amp; NoteAmendment&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#B91C1C;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" vertex="1" parent="p3_ia_clinical_sec_doc_con">
+          <mxGeometry x="30" y="365" width="285" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_clinical_SCR-033" value="&lt;b style=&#39;color:#EA580C;&#39;&gt;SCR-033&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Drawer+Modal · Flow 4]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;E-Prescription &amp;amp; Allergy Safety Modal&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#C2410C;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" vertex="1" parent="p3_ia_clinical_sec_doc_con">
+          <mxGeometry x="345" y="365" width="285" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_clinical_SCR-036" value="&lt;b style=&#39;color:#DC2626;&#39;&gt;SCR-036&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Drawer · Flow 4]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;CarePlan &amp;amp; Specialist Referral Drawer&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#B91C1C;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" vertex="1" parent="p3_ia_clinical_sec_doc_con">
+          <mxGeometry x="190" y="505" width="275" height="74" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_clinical_sec_doc_async" value="Diagnostics, Async E-Visits &amp;amp; Chat" style="swimlane;whiteSpace=wrap;html=1;rounded=1;arcSize=5;startSize=38;fillColor=#0D9488;strokeColor=#0F766E;strokeWidth=2;fontColor=#FFFFFF;fontFamily=Helvetica;fontSize=12;fontStyle=1;swimlaneFillColor=#F0FDFA;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry x="1105" y="265" width="360" height="660" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_clinical_SCR-034" value="&lt;b style=&#39;color:#0D9488;&#39;&gt;SCR-034&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Page+Drawer · Flow 4]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;LabOrder Placement &amp;amp; LabResult OCR Review&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F766E;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" vertex="1" parent="p3_ia_clinical_sec_doc_async">
+          <mxGeometry x="35" y="75" width="290" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_clinical_SCR-035" value="&lt;b style=&#39;color:#0D9488;&#39;&gt;SCR-035&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Page · Flow 3]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;Async E-Visit Review Queue&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F766E;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" vertex="1" parent="p3_ia_clinical_sec_doc_async">
+          <mxGeometry x="35" y="235" width="290" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_clinical_SCR-038" value="&lt;b style=&#39;color:#0D9488;&#39;&gt;SCR-038&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Page · Flow 4]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;Post-Visit Follow-Up Chat Inbox&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F766E;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" vertex="1" parent="p3_ia_clinical_sec_doc_async">
+          <mxGeometry x="35" y="395" width="290" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_clinical_sec_nurse" value="Nurse / Medical Assistant" style="swimlane;whiteSpace=wrap;html=1;rounded=1;arcSize=5;startSize=38;fillColor=#7C3AED;strokeColor=#6D28D9;strokeWidth=2;fontColor=#FFFFFF;fontFamily=Helvetica;fontSize=12;fontStyle=1;swimlaneFillColor=#F5F3FF;collapsible=0;" vertex="1" parent="1">
+          <mxGeometry x="1545" y="265" width="475" height="660" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_clinical_SCR-041" value="&lt;b style=&#39;color:#7C3AED;&#39;&gt;SCR-041&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Page · Flow 3]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;Nurse Triage &amp;amp; Waiting Room Readiness Board&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6D28D9;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" vertex="1" parent="p3_ia_clinical_sec_nurse">
+          <mxGeometry x="60" y="75" width="355" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_clinical_SCR-042" value="&lt;b style=&#39;color:#7C3AED;&#39;&gt;SCR-042&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Drawer/Page · Flow 3]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;TriageIntake &amp;amp; Vitals Editor&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6D28D9;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" vertex="1" parent="p3_ia_clinical_sec_nurse">
+          <mxGeometry x="60" y="235" width="355" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_clinical_SCR-043" value="&lt;b style=&#39;color:#7C3AED;&#39;&gt;SCR-043&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Page · Flow 4]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;CarePlan Follow-Up Tasks&lt;/span&gt;" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#6D28D9;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" vertex="1" parent="p3_ia_clinical_sec_nurse">
+          <mxGeometry x="60" y="415" width="355" height="76" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_clinical_e_4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=8;strokeColor=#B91C1C;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" edge="1" parent="1" source="p3_ia_clinical_root_doc_root" target="p3_ia_clinical_SCR-028">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="740" y="234" />
+              <mxPoint x="210" y="234" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p3_ia_clinical_e_5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=8;strokeColor=#C2410C;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" edge="1" parent="1" source="p3_ia_clinical_root_doc_root" target="p3_ia_clinical_SCR-030">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="740" y="234" />
+              <mxPoint x="742" y="234" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p3_ia_clinical_e_6" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=8;strokeColor=#0F766E;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" edge="1" parent="1" source="p3_ia_clinical_root_doc_root" target="p3_ia_clinical_SCR-034">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="740" y="234" />
+              <mxPoint x="1285" y="234" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p3_ia_clinical_e_7" value="Admit" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=8;strokeColor=#C2410C;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" edge="1" parent="1" source="p3_ia_clinical_SCR-030" target="p3_ia_clinical_SCR-031">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_clinical_e_8" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.25;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=8;strokeColor=#B91C1C;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" edge="1" parent="1" source="p3_ia_clinical_SCR-031" target="p3_ia_clinical_SCR-032">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="653" y="585" />
+              <mxPoint x="587" y="585" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p3_ia_clinical_e_9" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.75;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=8;strokeColor=#C2410C;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" edge="1" parent="1" source="p3_ia_clinical_SCR-031" target="p3_ia_clinical_SCR-033">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="831" y="585" />
+              <mxPoint x="902" y="585" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p3_ia_clinical_e_10" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=8;strokeColor=#B91C1C;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" edge="1" parent="1" source="p3_ia_clinical_SCR-031" target="p3_ia_clinical_SCR-036">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_clinical_e_11" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=8;strokeColor=#6D28D9;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" edge="1" parent="1" source="p3_ia_clinical_root_nur_root" target="p3_ia_clinical_SCR-041">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_clinical_e_12" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=8;strokeColor=#6D28D9;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" edge="1" parent="1" source="p3_ia_clinical_SCR-041" target="p3_ia_clinical_SCR-042">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_clinical_e_13" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=8;strokeColor=#6D28D9;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=6 4;" edge="1" parent="1" source="p3_ia_clinical_SCR-042" target="p3_ia_clinical_SCR-043">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_clinical_e_14" value="Ready for Doctor" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.0;exitY=0.5;exitDx=0;exitDy=0;entryX=1.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=8;strokeColor=#6D28D9;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=6 4;" edge="1" parent="1" source="p3_ia_clinical_SCR-042" target="p3_ia_clinical_SCR-030">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1505" y="538" />
+              <mxPoint x="1505" y="248" />
+              <mxPoint x="1085" y="248" />
+              <mxPoint x="1085" y="367" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p3_ia_clinical_footer_15" value="&lt;b&gt;Global UI State Matrix (Required in Phase 4):&lt;/b&gt; &amp;nbsp;&amp;nbsp;1. Default (Populated) &amp;nbsp;|&amp;nbsp; 2. Loading (Skeleton) &amp;nbsp;|&amp;nbsp; 3. Empty (CTA) &amp;nbsp;|&amp;nbsp; 4. Validation Error &amp;nbsp;|&amp;nbsp; 5. System / Conflict Error (409 / 403) &amp;nbsp;|&amp;nbsp; 6. Offline / Reconnecting &amp;nbsp;|&amp;nbsp; 7. RTL / Arabic Layout" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#F8FAFC;strokeColor=#CBD5E1;strokeWidth=1.2;fontFamily=Helvetica;fontSize=11;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="40" y="955" width="1980" height="42" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="p3_ia_ops_admin" name="Page 4 — Ops, Billing &amp; Admin Sitemaps">
+    <mxGraphModel dx="2056" dy="1283" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2100" pageHeight="1060" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="p3_ia_ops_admin_banner_2" parent="1" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;fillColor=#F8FAFC;strokeColor=#CBD5E1;strokeWidth=1.5;fontFamily=Helvetica;" value="&lt;div style=&#39;text-align:left;padding-left:14px;&#39;&gt;&lt;span style=&#39;font-size:17px;font-weight:bold;color:#0F172A;&#39;&gt;Phase 3 IA &amp;amp; Sitemap — 4. Receptionist, Billing Specialist &amp;amp; Admin Governance (SCR-044 – SCR-062 · 19 Screens)&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;color:#475569;&#39;&gt;Responsive Target: Desktop Web (1440px) + Responsive Mobile Web (390px) · Light &amp;amp; Dark  |  Primary Roles: Receptionist, Billing Specialist &amp;amp; Admin&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="64" width="2020" x="40" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_ops_admin_chrome_3" parent="1" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#F1F5F9;strokeColor=#94A3B8;strokeWidth=1.3;fontFamily=Helvetica;fontSize=11;fontColor=#1E293B;" value="&lt;b&gt;Persistent Global Chrome:&lt;/b&gt; &amp;nbsp;Clinic / Branch Switcher  |  EN / AR (RTL) Toggle  |  Global Notifications (SCR-009)  |  Account &amp;amp; MFA (SCR-008)" vertex="1">
+          <mxGeometry height="38" width="2020" x="40" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_ops_admin_root_rec_root" parent="1" style="rounded=1;arcSize=40;whiteSpace=wrap;html=1;fillColor=#059669;strokeColor=#047857;strokeWidth=2;fontColor=#FFFFFF;fontFamily=Helvetica;fontSize=12.5;fontStyle=1;" value="Receptionist Workspace" vertex="1">
+          <mxGeometry height="46" width="310" x="120" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_ops_admin_root_bil_root" parent="1" style="rounded=1;arcSize=40;whiteSpace=wrap;html=1;fillColor=#CA8A04;strokeColor=#A16207;strokeWidth=2;fontColor=#FFFFFF;fontFamily=Helvetica;fontSize=12.5;fontStyle=1;" value="Billing Specialist Workspace" vertex="1">
+          <mxGeometry height="46" width="340" x="695" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_ops_admin_root_adm_root" parent="1" style="rounded=1;arcSize=40;whiteSpace=wrap;html=1;fillColor=#EA580C;strokeColor=#C2410C;strokeWidth=2;fontColor=#FFFFFF;fontFamily=Helvetica;fontSize=12.5;fontStyle=1;" value="Admin Governance &amp;amp; Compliance" vertex="1">
+          <mxGeometry height="46" width="380" x="1455" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_ops_admin_sec_rec" parent="1" style="swimlane;whiteSpace=wrap;html=1;rounded=1;arcSize=5;startSize=38;fillColor=#059669;strokeColor=#047857;strokeWidth=2;fontColor=#FFFFFF;fontFamily=Helvetica;fontSize=12;fontStyle=1;swimlaneFillColor=#ECFDF5;collapsible=0;" value="Front-Desk Operations (5 Screens)" vertex="1">
+          <mxGeometry height="680" width="470" x="40" y="265" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_ops_admin_SCR-044" parent="p3_ia_ops_admin_sec_rec" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#047857;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b style=&#39;color:#059669;&#39;&gt;SCR-044&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Page · Flow 2]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;Multi-Doctor Master Calendar&lt;/span&gt;" vertex="1">
+          <mxGeometry height="74" width="310" x="80" y="65" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_ops_admin_SCR-045" parent="p3_ia_ops_admin_sec_rec" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#047857;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b style=&#39;color:#059669;&#39;&gt;SCR-045&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Page · Flow 2]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;Phone / Walk-In Assisted Booking&lt;/span&gt;" vertex="1">
+          <mxGeometry height="74" width="310" x="80" y="175" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_ops_admin_SCR-046" parent="p3_ia_ops_admin_sec_rec" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#047857;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b style=&#39;color:#059669;&#39;&gt;SCR-046&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Page+Modal · Flow 2/3]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;In-Clinic Check-In, Rooms &amp;amp; Admin Check-Out&lt;/span&gt;" vertex="1">
+          <mxGeometry height="74" width="310" x="80" y="285" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_ops_admin_SCR-047" parent="p3_ia_ops_admin_sec_rec" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#047857;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b style=&#39;color:#059669;&#39;&gt;SCR-047&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Page · Flow 2]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;Waitlist &amp;amp; Cancellation Manager&lt;/span&gt;" vertex="1">
+          <mxGeometry height="74" width="310" x="80" y="395" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_ops_admin_SCR-048" parent="p3_ia_ops_admin_sec_rec" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#047857;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b style=&#39;color:#059669;&#39;&gt;SCR-048&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Drawer/Page · Flow 1/2]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;Quick Patient Registration&lt;/span&gt;" vertex="1">
+          <mxGeometry height="74" width="310" x="80" y="505" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_ops_admin_sec_bil" parent="1" style="swimlane;whiteSpace=wrap;html=1;rounded=1;arcSize=5;startSize=38;fillColor=#CA8A04;strokeColor=#A16207;strokeWidth=2;fontColor=#FFFFFF;fontFamily=Helvetica;fontSize=12;fontStyle=1;swimlaneFillColor=#FEFCE8;collapsible=0;" value="Revenue, Insurance &amp;amp; Payouts (6 Screens)" vertex="1">
+          <mxGeometry height="680" width="610" x="560" y="265" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_ops_admin_SCR-049" parent="p3_ia_ops_admin_sec_bil" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#A16207;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b style=&#39;color:#CA8A04;&#39;&gt;SCR-049&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Page · Flow 5]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;Invoices &amp;amp; Payment Ledger&lt;/span&gt;" vertex="1">
+          <mxGeometry height="76" width="255" x="35" y="75" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_ops_admin_SCR-050" parent="p3_ia_ops_admin_sec_bil" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#B91C1C;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b style=&#39;color:#DC2626;&#39;&gt;SCR-050&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Drawer · Flow 5]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;Payment Failure, Refund &amp;amp; Void Drawer&lt;/span&gt;" vertex="1">
+          <mxGeometry height="76" width="255" x="35" y="225" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_ops_admin_SCR-051" parent="p3_ia_ops_admin_sec_bil" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#A16207;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b style=&#39;color:#CA8A04;&#39;&gt;SCR-051&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Page · Flow 5]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;InsurancePolicy &amp;amp; Eligibility&lt;/span&gt;" vertex="1">
+          <mxGeometry height="76" width="255" x="325" y="75" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_ops_admin_SCR-052" parent="p3_ia_ops_admin_sec_bil" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#A16207;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b style=&#39;color:#CA8A04;&#39;&gt;SCR-052&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Page+Modal · Flow 5]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;InsuranceClaim Queue (CPT/ICD-10)&lt;/span&gt;" vertex="1">
+          <mxGeometry height="76" width="255" x="325" y="225" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_ops_admin_SCR-053" parent="p3_ia_ops_admin_sec_bil" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#A16207;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b style=&#39;color:#CA8A04;&#39;&gt;SCR-053&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Page+Modal · Flow 5]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;Financial Reports, VAT &amp;amp; Consultant Payouts&lt;/span&gt;" vertex="1">
+          <mxGeometry height="76" width="255" x="35" y="405" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_ops_admin_SCR-054" parent="p3_ia_ops_admin_sec_bil" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#A16207;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b style=&#39;color:#CA8A04;&#39;&gt;SCR-054&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Page · Flow 5/6]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;ServicePricing &amp;amp; SubscriptionPlans&lt;/span&gt;" vertex="1">
+          <mxGeometry height="76" width="255" x="325" y="405" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_ops_admin_sec_adm" parent="1" style="swimlane;whiteSpace=wrap;html=1;rounded=1;arcSize=5;startSize=38;fillColor=#EA580C;strokeColor=#C2410C;strokeWidth=2;fontColor=#FFFFFF;fontFamily=Helvetica;fontSize=12;fontStyle=1;swimlaneFillColor=#FFF7ED;collapsible=0;" value="Admin Governance, Clinical Catalog &amp;amp; Compliance (8 Screens)" vertex="1">
+          <mxGeometry height="680" width="840" x="1220" y="265" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_ops_admin_SCR-055" parent="p3_ia_ops_admin_sec_adm" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#C2410C;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b style=&#39;color:#EA580C;&#39;&gt;SCR-055&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Page · Flow 6]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;Clinic Operations &amp;amp; KPI Dashboard&lt;/span&gt;" vertex="1">
+          <mxGeometry height="74" width="360" x="40" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_ops_admin_SCR-056" parent="p3_ia_ops_admin_sec_adm" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#C2410C;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b style=&#39;color:#EA580C;&#39;&gt;SCR-056&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Page · Flow 6]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;Multi-Clinic, Branch, Dept &amp;amp; Room Setup&lt;/span&gt;" vertex="1">
+          <mxGeometry height="74" width="360" x="40" y="195" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_ops_admin_SCR-057" parent="p3_ia_ops_admin_sec_adm" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#C2410C;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b style=&#39;color:#EA580C;&#39;&gt;SCR-057&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Page · Flow 6]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;Doctor Verification &amp;amp; License Expiry Queue&lt;/span&gt;" vertex="1">
+          <mxGeometry height="74" width="360" x="40" y="320" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_ops_admin_SCR-058" parent="p3_ia_ops_admin_sec_adm" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#C2410C;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b style=&#39;color:#EA580C;&#39;&gt;SCR-058&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Page · Flow 6]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;StaffMember &amp;amp; RBAC/ReBAC Management&lt;/span&gt;" vertex="1">
+          <mxGeometry height="74" width="360" x="40" y="445" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_ops_admin_SCR-059" parent="p3_ia_ops_admin_sec_adm" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F766E;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b style=&#39;color:#0D9488;&#39;&gt;SCR-059&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Page · Flow 3/4]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;FormularyDrug &amp;amp; Clinical Templates Manager&lt;/span&gt;" vertex="1">
+          <mxGeometry height="74" width="360" x="440" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_ops_admin_SCR-060" parent="p3_ia_ops_admin_sec_adm" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0F766E;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b style=&#39;color:#0D9488;&#39;&gt;SCR-060&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Page · Flow 6]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;Immutable PHI AuditLog Explorer&lt;/span&gt;" vertex="1">
+          <mxGeometry height="74" width="360" x="440" y="195" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_ops_admin_SCR-061" parent="p3_ia_ops_admin_sec_adm" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#B91C1C;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b style=&#39;color:#DC2626;&#39;&gt;SCR-061&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Page · Flow 6]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;Break-Glass Emergency Review Queue&lt;/span&gt;" vertex="1">
+          <mxGeometry height="74" width="360" x="440" y="320" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_ops_admin_SCR-062" parent="p3_ia_ops_admin_sec_adm" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#C2410C;strokeWidth=1.6;fontFamily=Helvetica;fontSize=10.5;align=center;verticalAlign=middle;" value="&lt;b style=&#39;color:#EA580C;&#39;&gt;SCR-062&lt;/b&gt; &lt;span style=&#39;font-size:9.5px;color:#64748B;&#39;&gt;[Page · Flow 1/6]&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;font-weight:bold;color:#0F172A;&#39;&gt;System Settings &amp;amp; Compliance Policies&lt;/span&gt;" vertex="1">
+          <mxGeometry height="74" width="360" x="440" y="445" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_ops_admin_e_4" edge="1" parent="1" source="p3_ia_ops_admin_root_rec_root" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=8;strokeColor=#047857;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p3_ia_ops_admin_SCR-044" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_ops_admin_e_5" edge="1" parent="1" source="p3_ia_ops_admin_root_bil_root" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=8;strokeColor=#A16207;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p3_ia_ops_admin_SCR-049" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="865" y="234" />
+              <mxPoint x="722" y="234" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p3_ia_ops_admin_e_6" edge="1" parent="1" source="p3_ia_ops_admin_root_bil_root" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=8;strokeColor=#A16207;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p3_ia_ops_admin_SCR-051" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="865" y="234" />
+              <mxPoint x="1012" y="234" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p3_ia_ops_admin_e_7" edge="1" parent="1" source="p3_ia_ops_admin_SCR-049" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=8;strokeColor=#DC2626;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p3_ia_ops_admin_SCR-050" value="Refund/Void">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_ops_admin_e_8" edge="1" parent="1" source="p3_ia_ops_admin_SCR-051" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=8;strokeColor=#A16207;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p3_ia_ops_admin_SCR-052" value="Submit Claim">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p3_ia_ops_admin_e_9" edge="1" parent="1" source="p3_ia_ops_admin_root_adm_root" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=8;strokeColor=#C2410C;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p3_ia_ops_admin_SCR-055" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1645" y="234" />
+              <mxPoint x="1440" y="234" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p3_ia_ops_admin_e_10" edge="1" parent="1" source="p3_ia_ops_admin_root_adm_root" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=8;strokeColor=#0F766E;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p3_ia_ops_admin_SCR-059" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1645" y="234" />
+              <mxPoint x="1840" y="234" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p3_ia_ops_admin_footer_11" parent="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#F8FAFC;strokeColor=#CBD5E1;strokeWidth=1.2;fontFamily=Helvetica;fontSize=11;fontColor=#334155;" value="&lt;b&gt;Global UI State Matrix (Required in Phase 4):&lt;/b&gt; &amp;nbsp;&amp;nbsp;1. Default (Populated) &amp;nbsp;|&amp;nbsp; 2. Loading (Skeleton) &amp;nbsp;|&amp;nbsp; 3. Empty (CTA) &amp;nbsp;|&amp;nbsp; 4. Validation Error &amp;nbsp;|&amp;nbsp; 5. System / Conflict Error (409 / 403) &amp;nbsp;|&amp;nbsp; 6. Offline / Reconnecting &amp;nbsp;|&amp;nbsp; 7. RTL / Arabic Layout" vertex="1">
+          <mxGeometry height="42" width="2020" x="40" y="975" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

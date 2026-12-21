@@ -1,0 +1,11 @@
+[package]
+name = "clinic-domain"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+http.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+uuid.workspace = true

@@ -1,0 +1,1085 @@
+<mxfile host="Electron" agent="Antigravity" pages="6">
+  <diagram id="p2_f1_onboarding" name="Flow 1 — Onboarding &amp; Consent">
+    <mxGraphModel dx="1928" dy="1203" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1960" pageHeight="860" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="p2_f1_onboarding_banner_2" parent="1" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;fillColor=#F8FAFC;strokeColor=#CBD5E1;strokeWidth=1.5;fontFamily=Helvetica;" value="&lt;div style=&#39;text-align:left;padding-left:14px;&#39;&gt;&lt;span style=&#39;font-size:17px;font-weight:bold;color:#0F172A;&#39;&gt;Flow 1: Patient Onboarding, Dependent Profiles &amp;amp; Digital Consent&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;color:#475569;&#39;&gt;Roles: Patient &amp;amp; System  |  SRS: FR-1.1–1.4, NFR-1.1, NFR-2.2–2.3  |  Entities: User, Patient, Allergy, ConsentRecord, AuditLog&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="64" width="1880" x="40" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f1_onboarding_lane_patient" parent="1" style="swimlane;horizontal=0;whiteSpace=wrap;html=1;rounded=1;arcSize=4;startSize=42;fillColor=#2563EB;strokeColor=#1D4ED8;strokeWidth=1.8;fontColor=#FFFFFF;fontFamily=Helvetica;fontSize=12;fontStyle=1;swimlaneFillColor=#EFF6FF;collapsible=0;" value="Patient" vertex="1">
+          <mxGeometry height="310" width="1880" x="40" y="105" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f1_onboarding_n_start" parent="p2_f1_onboarding_lane_patient" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#0F172A;strokeWidth=1.8;fontColor=#FFFFFF;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Start" vertex="1">
+          <mxGeometry height="40" width="90" x="65" y="118" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f1_onboarding_n_signup" parent="p2_f1_onboarding_lane_patient" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#3B82F6;strokeWidth=1.8;fontColor=#0F172A;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Sign Up / SSO&lt;br/&gt;(Email or Phone)" vertex="1">
+          <mxGeometry height="56" width="155" x="220" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f1_onboarding_n_otp" parent="p2_f1_onboarding_lane_patient" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#3B82F6;strokeWidth=1.8;fontColor=#0F172A;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Enter OTP &amp;amp;&lt;br/&gt;Optional MFA" vertex="1">
+          <mxGeometry height="56" width="145" x="640" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f1_onboarding_n_profile" parent="p2_f1_onboarding_lane_patient" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#3B82F6;strokeWidth=1.8;fontColor=#0F172A;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Complete Demographics&lt;br/&gt;&amp;amp; Baseline Allergy" vertex="1">
+          <mxGeometry height="56" width="175" x="970" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f1_onboarding_n_dep_q" parent="p2_f1_onboarding_lane_patient" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.8;fontColor=#78350F;fontFamily=Helvetica;fontSize=10.5;fontStyle=1;" value="Add&lt;br/&gt;Dependent?" vertex="1">
+          <mxGeometry height="72" width="115" x="1220" y="102" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f1_onboarding_n_dep_add" parent="p2_f1_onboarding_lane_patient" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#3B82F6;strokeWidth=1.8;fontColor=#0F172A;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Create Dependent&lt;br/&gt;Patient &amp;amp; Allergies" vertex="1">
+          <mxGeometry height="56" width="155" x="1200" y="225" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f1_onboarding_n_consent" parent="p2_f1_onboarding_lane_patient" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#3B82F6;strokeWidth=1.8;fontColor=#0F172A;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Review &amp;amp; Sign&lt;br/&gt;Telemedicine Consent" vertex="1">
+          <mxGeometry height="56" width="175" x="1445" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f1_onboarding_n_ready" parent="p2_f1_onboarding_lane_patient" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=1.8;fontColor=#14532D;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Ready to Book&lt;br/&gt;(Active Patient)" vertex="1">
+          <mxGeometry height="48" width="145" x="1705" y="114" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f1_onboarding_lane_system" parent="1" style="swimlane;horizontal=0;whiteSpace=wrap;html=1;rounded=1;arcSize=4;startSize=42;fillColor=#0D9488;strokeColor=#0F766E;strokeWidth=1.8;fontColor=#FFFFFF;fontFamily=Helvetica;fontSize=12;fontStyle=1;swimlaneFillColor=#F0FDFA;collapsible=0;" value="Platform / Auth &amp;amp; Compliance" vertex="1">
+          <mxGeometry height="320" width="1880" x="40" y="435" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f1_onboarding_n_dup_q" parent="p2_f1_onboarding_lane_system" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.8;fontColor=#78350F;fontFamily=Helvetica;fontSize=10.5;fontStyle=1;" value="Unique&lt;br/&gt;Email/Phone?" vertex="1">
+          <mxGeometry height="76" width="115" x="240" y="45" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f1_onboarding_n_dup_err" parent="p2_f1_onboarding_lane_system" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=1.8;fontColor=#7F1D1D;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Prompt Login /&lt;br/&gt;Password Reset" vertex="1">
+          <mxGeometry height="56" width="155" x="220" y="195" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f1_onboarding_n_send_otp" parent="p2_f1_onboarding_lane_system" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#F0FDFA;strokeColor=#0D9488;strokeWidth=1.8;fontColor=#134E4A;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Create User &amp;amp;&lt;br/&gt;Send OTP Notification" vertex="1">
+          <mxGeometry height="56" width="165" x="430" y="55" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f1_onboarding_n_otp_q" parent="p2_f1_onboarding_lane_system" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.8;fontColor=#78350F;fontFamily=Helvetica;fontSize=10.5;fontStyle=1;" value="OTP Valid &amp;amp;&lt;br/&gt;Not Expired?" vertex="1">
+          <mxGeometry height="76" width="115" x="655" y="45" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f1_onboarding_n_otp_err" parent="p2_f1_onboarding_lane_system" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=1.8;fontColor=#7F1D1D;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Retry / Resend OTP&lt;br/&gt;(Rate-Limited Lock)" vertex="1">
+          <mxGeometry height="56" width="155" x="635" y="195" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f1_onboarding_n_create_pat" parent="p2_f1_onboarding_lane_system" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#F0FDFA;strokeColor=#0D9488;strokeWidth=1.8;fontColor=#134E4A;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Create Patient &amp;amp;&lt;br/&gt;Allergy Baseline" vertex="1">
+          <mxGeometry height="56" width="165" x="975" y="55" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f1_onboarding_n_ver_q" parent="p2_f1_onboarding_lane_system" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.8;fontColor=#78350F;fontFamily=Helvetica;fontSize=10.5;fontStyle=1;" value="Latest Consent&lt;br/&gt;Version?" vertex="1">
+          <mxGeometry height="76" width="115" x="1475" y="45" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f1_onboarding_n_save_con" parent="p2_f1_onboarding_lane_system" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#F0FDFA;strokeColor=#0D9488;strokeWidth=1.8;fontColor=#134E4A;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Save ConsentRecord&lt;br/&gt;&amp;amp; Append AuditLog" vertex="1">
+          <mxGeometry height="56" width="165" x="1695" y="55" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f1_onboarding_n_reconsent" parent="p2_f1_onboarding_lane_system" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFEDD5;strokeColor=#EA580C;strokeWidth=1.8;fontColor=#7C2D12;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Require Updated&lt;br/&gt;Consent Sign-Off" vertex="1">
+          <mxGeometry height="56" width="155" x="1455" y="195" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f1_onboarding_legend_3" parent="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#F8FAFC;strokeColor=#CBD5E1;strokeWidth=1.2;fontFamily=Helvetica;fontSize=11;fontColor=#334155;" value="&lt;b&gt;Legend:&lt;/b&gt; &amp;nbsp;&amp;nbsp;&lt;b&gt;Dark Pill&lt;/b&gt; = Start &amp;nbsp;|&amp;nbsp; &lt;span style=&#39;color:#16A34A;&#39;&gt;&lt;b&gt;Green Pill&lt;/b&gt;&lt;/span&gt; = Completed / Success End &amp;nbsp;|&amp;nbsp; &lt;span style=&#39;color:#DC2626;&#39;&gt;&lt;b&gt;Red Box/Pill&lt;/b&gt;&lt;/span&gt; = Error / Edge-Case Recovery &amp;nbsp;|&amp;nbsp; &lt;span style=&#39;color:#D97706;&#39;&gt;&lt;b&gt;Amber Diamond&lt;/b&gt;&lt;/span&gt; = Decision &amp;nbsp;|&amp;nbsp; &lt;span style=&#39;color:#0D9488;&#39;&gt;&lt;b&gt;Teal Box&lt;/b&gt;&lt;/span&gt; = System / State / Audit Action &amp;nbsp;|&amp;nbsp; &lt;b&gt;Dashed Arrow&lt;/b&gt; = Async / Fallback / Notification" vertex="1">
+          <mxGeometry height="40" width="1880" x="40" y="780" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f1_onboarding_e_4" edge="1" parent="1" source="p2_f1_onboarding_n_start" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#334155;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f1_onboarding_n_signup" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f1_onboarding_e_5" edge="1" parent="1" source="p2_f1_onboarding_n_signup" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#334155;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f1_onboarding_n_dup_q" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f1_onboarding_e_6" edge="1" parent="1" source="p2_f1_onboarding_n_dup_q" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#DC2626;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f1_onboarding_n_dup_err" value="No (Duplicate)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f1_onboarding_e_7" edge="1" parent="1" source="p2_f1_onboarding_n_dup_q" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#0D9488;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f1_onboarding_n_send_otp" value="Yes">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f1_onboarding_e_8" edge="1" parent="1" source="p2_f1_onboarding_n_send_otp" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0.0;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#0D9488;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=6 4;" target="p2_f1_onboarding_n_otp" value="OTP Sent">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="552" y="243" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2_f1_onboarding_e_9" edge="1" parent="1" source="p2_f1_onboarding_n_otp" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#334155;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f1_onboarding_n_otp_q" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f1_onboarding_e_10" edge="1" parent="1" source="p2_f1_onboarding_n_otp_q" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#DC2626;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f1_onboarding_n_otp_err" value="No / Expired">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f1_onboarding_e_11" edge="1" parent="1" source="p2_f1_onboarding_n_otp_err" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.8;entryY=1.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#DC2626;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=6 4;" target="p2_f1_onboarding_n_otp" value="Resend">
+          <mxGeometry relative="1" x="-0.35" as="geometry">
+            <Array as="points">
+              <mxPoint x="870" y="658" />
+              <mxPoint x="870" y="345" />
+              <mxPoint x="796" y="345" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2_f1_onboarding_e_12" edge="1" parent="1" source="p2_f1_onboarding_n_otp_q" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#16A34A;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f1_onboarding_n_profile" value="Verified">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="920" y="518" />
+              <mxPoint x="920" y="243" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2_f1_onboarding_e_13" edge="1" parent="1" source="p2_f1_onboarding_n_profile" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#334155;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f1_onboarding_n_create_pat" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f1_onboarding_e_14" edge="1" parent="1" source="p2_f1_onboarding_n_create_pat" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#0D9488;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f1_onboarding_n_dep_q" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1210" y="518" />
+              <mxPoint x="1210" y="243" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2_f1_onboarding_e_15" edge="1" parent="1" source="p2_f1_onboarding_n_dep_q" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#2563EB;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f1_onboarding_n_dep_add" value="Yes">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f1_onboarding_e_16" edge="1" parent="1" source="p2_f1_onboarding_n_dep_add" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.25;entryY=1.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#2563EB;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f1_onboarding_n_consent" value="Linked">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1529" y="358" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2_f1_onboarding_e_17" edge="1" parent="1" source="p2_f1_onboarding_n_dep_q" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#334155;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f1_onboarding_n_consent" value="No">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f1_onboarding_e_18" edge="1" parent="1" source="p2_f1_onboarding_n_consent" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#334155;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f1_onboarding_n_ver_q" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f1_onboarding_e_19" edge="1" parent="1" source="p2_f1_onboarding_n_ver_q" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#EA580C;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f1_onboarding_n_reconsent" value="Outdated">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f1_onboarding_e_20" edge="1" parent="1" source="p2_f1_onboarding_n_reconsent" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.1;entryY=1.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#EA580C;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=6 4;" target="p2_f1_onboarding_n_consent" value="Re-sign">
+          <mxGeometry relative="1" x="-0.45" as="geometry">
+            <Array as="points">
+              <mxPoint x="1435" y="658" />
+              <mxPoint x="1435" y="315" />
+              <mxPoint x="1502" y="315" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2_f1_onboarding_e_21" edge="1" parent="1" source="p2_f1_onboarding_n_ver_q" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#16A34A;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f1_onboarding_n_save_con" value="Current">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f1_onboarding_e_22" edge="1" parent="1" source="p2_f1_onboarding_n_save_con" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0.0;exitDx=0;exitDy=0;entryX=0.5;entryY=1.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#16A34A;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f1_onboarding_n_ready" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="p2_f2_booking" name="Flow 2 — Booking, Waitlist &amp; Payment">
+    <mxGraphModel dx="2112" dy="1318" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2140" pageHeight="1060" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="p2_f2_booking_banner_2" parent="1" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;fillColor=#F8FAFC;strokeColor=#CBD5E1;strokeWidth=1.5;fontFamily=Helvetica;" value="&lt;div style=&#39;text-align:left;padding-left:14px;&#39;&gt;&lt;span style=&#39;font-size:17px;font-weight:bold;color:#0F172A;&#39;&gt;Flow 2: Doctor Discovery, Hybrid Booking, Waitlist &amp;amp; Payment&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;color:#475569;&#39;&gt;Roles: Patient, Receptionist, Doctor &amp;amp; System  |  SRS: FR-2.1–2.5, FR-6.1–6.2, NFR-3.1–3.2  |  Entities: Appointment, Room, WaitlistEntry, Invoice, Payment&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="64" width="2060" x="40" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f2_booking_lane_patient" parent="1" style="swimlane;horizontal=0;whiteSpace=wrap;html=1;rounded=1;arcSize=4;startSize=42;fillColor=#2563EB;strokeColor=#1D4ED8;strokeWidth=1.8;fontColor=#FFFFFF;fontFamily=Helvetica;fontSize=12;fontStyle=1;swimlaneFillColor=#EFF6FF;collapsible=0;" value="Patient / Receptionist" vertex="1">
+          <mxGeometry height="290" width="2060" x="40" y="105" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f2_booking_n_start" parent="p2_f2_booking_lane_patient" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#0F172A;strokeWidth=1.8;fontColor=#FFFFFF;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Start" vertex="1">
+          <mxGeometry height="38" width="85" x="60" y="58" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f2_booking_n_search" parent="p2_f2_booking_lane_patient" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#3B82F6;strokeWidth=1.8;fontColor=#0F172A;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Search Verified Doctor&lt;br/&gt;(Dept, Branch, Fee)" vertex="1">
+          <mxGeometry height="54" width="170" x="195" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f2_booking_n_walkin" parent="p2_f2_booking_lane_patient" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#3B82F6;strokeWidth=1.8;fontColor=#0F172A;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Receptionist Phone /&lt;br/&gt;Walk-In Booking" vertex="1">
+          <mxGeometry height="54" width="170" x="195" y="185" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f2_booking_n_pick" parent="p2_f2_booking_lane_patient" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#3B82F6;strokeWidth=1.8;fontColor=#0F172A;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Select Local-TZ Slot &amp;amp;&lt;br/&gt;Visit Type (Video/Room)" vertex="1">
+          <mxGeometry height="54" width="180" x="455" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f2_booking_n_alt_q" parent="p2_f2_booking_lane_patient" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.8;fontColor=#78350F;fontFamily=Helvetica;fontSize=10.5;fontStyle=1;" value="Join&lt;br/&gt;Waitlist?" vertex="1">
+          <mxGeometry height="76" width="115" x="745" y="170" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f2_booking_n_pay_ui" parent="p2_f2_booking_lane_patient" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#3B82F6;strokeWidth=1.8;fontColor=#0F172A;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Pay / Apply Promo or&lt;br/&gt;SubscriptionPlan" vertex="1">
+          <mxGeometry height="54" width="175" x="1045" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f2_booking_n_sched_end" parent="p2_f2_booking_lane_patient" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=1.8;fontColor=#14532D;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Appointment&lt;br/&gt;Scheduled" vertex="1">
+          <mxGeometry height="46" width="150" x="1425" y="54" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f2_booking_n_cancel_req" parent="p2_f2_booking_lane_patient" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFEDD5;strokeColor=#EA580C;strokeWidth=1.8;fontColor=#7C2D12;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Cancel / Reschedule&lt;br/&gt;or Grace Expired" vertex="1">
+          <mxGeometry height="54" width="165" x="1645" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f2_booking_n_done_can" parent="p2_f2_booking_lane_patient" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=1.8;fontColor=#7F1D1D;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Cancelled /&lt;br/&gt;NoShow" vertex="1">
+          <mxGeometry height="46" width="130" x="1900" y="180" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f2_booking_lane_system" parent="1" style="swimlane;horizontal=0;whiteSpace=wrap;html=1;rounded=1;arcSize=4;startSize=42;fillColor=#0D9488;strokeColor=#0F766E;strokeWidth=1.8;fontColor=#FFFFFF;fontFamily=Helvetica;fontSize=12;fontStyle=1;swimlaneFillColor=#F0FDFA;collapsible=0;" value="Scheduling &amp;amp; GiST Engine" vertex="1">
+          <mxGeometry height="285" width="2060" x="40" y="415" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f2_booking_n_gist_q" parent="p2_f2_booking_lane_system" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.8;fontColor=#78350F;fontFamily=Helvetica;fontSize=10.5;fontStyle=1;" value="GiST Slot &amp;amp;&lt;br/&gt;Room Free?" vertex="1">
+          <mxGeometry height="78" width="115" x="488" y="45" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f2_booking_n_conflict" parent="p2_f2_booking_lane_system" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=1.8;fontColor=#7F1D1D;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="409 Conflict:&lt;br/&gt;Refresh Open Slots" vertex="1">
+          <mxGeometry height="54" width="170" x="460" y="190" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f2_booking_n_waitlist" parent="p2_f2_booking_lane_system" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#F0FDFA;strokeColor=#0D9488;strokeWidth=1.8;fontColor=#134E4A;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Create WaitlistEntry&lt;br/&gt;(Doctor &amp;amp; Dates)" vertex="1">
+          <mxGeometry height="54" width="170" x="718" y="190" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f2_booking_n_lock" parent="p2_f2_booking_lane_system" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#F0FDFA;strokeColor=#0D9488;strokeWidth=1.8;fontColor=#134E4A;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Lock Appointment&lt;br/&gt;(PendingPayment)" vertex="1">
+          <mxGeometry height="54" width="170" x="895" y="57" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f2_booking_n_confirm" parent="p2_f2_booking_lane_system" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#F0FDFA;strokeColor=#0D9488;strokeWidth=1.8;fontColor=#134E4A;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Set Scheduled &amp;amp; Queue&lt;br/&gt;24h/15m Reminders" vertex="1">
+          <mxGeometry height="54" width="170" x="1415" y="57" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f2_booking_n_release" parent="p2_f2_booking_lane_system" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#F0FDFA;strokeColor=#0D9488;strokeWidth=1.8;fontColor=#134E4A;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Release Slot/Room &amp;amp;&lt;br/&gt;Notify WaitlistEntry" vertex="1">
+          <mxGeometry height="54" width="175" x="1642" y="185" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f2_booking_lane_billing" parent="1" style="swimlane;horizontal=0;whiteSpace=wrap;html=1;rounded=1;arcSize=4;startSize=42;fillColor=#CA8A04;strokeColor=#A16207;strokeWidth=1.8;fontColor=#FFFFFF;fontFamily=Helvetica;fontSize=12;fontStyle=1;swimlaneFillColor=#FEFCE8;collapsible=0;" value="Payment &amp;amp; Policy Engine" vertex="1">
+          <mxGeometry height="255" width="2060" x="40" y="720" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f2_booking_n_gen_inv" parent="p2_f2_booking_lane_billing" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#F0FDFA;strokeColor=#0D9488;strokeWidth=1.8;fontColor=#134E4A;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Create Idempotent&lt;br/&gt;Invoice (Issued)" vertex="1">
+          <mxGeometry height="54" width="175" x="1045" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f2_booking_n_pay_q" parent="p2_f2_booking_lane_billing" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.8;fontColor=#78350F;fontFamily=Helvetica;fontSize=10.5;fontStyle=1;" value="Payment /&lt;br/&gt;Hold OK?" vertex="1">
+          <mxGeometry height="76" width="115" x="1275" y="29" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f2_booking_n_timeout" parent="p2_f2_booking_lane_billing" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=1.8;fontColor=#7F1D1D;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Timeout / Failed:&lt;br/&gt;Void Invoice" vertex="1">
+          <mxGeometry height="54" width="170" x="1248" y="165" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f2_booking_n_policy_q" parent="p2_f2_booking_lane_billing" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.8;fontColor=#78350F;fontFamily=Helvetica;fontSize=10.5;fontStyle=1;" value="Free Cancel&lt;br/&gt;Window?" vertex="1">
+          <mxGeometry height="76" width="115" x="1672" y="29" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f2_booking_n_full_ref" parent="p2_f2_booking_lane_billing" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#F0FDFA;strokeColor=#0D9488;strokeWidth=1.8;fontColor=#134E4A;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Full Refund /&lt;br/&gt;Void Invoice" vertex="1">
+          <mxGeometry height="54" width="150" x="1495" y="165" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f2_booking_n_late_fee" parent="p2_f2_booking_lane_billing" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFEDD5;strokeColor=#EA580C;strokeWidth=1.8;fontColor=#7C2D12;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Apply Late-Cancel /&lt;br/&gt;NoShow Fee + Refund" vertex="1">
+          <mxGeometry height="54" width="175" x="1845" y="165" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f2_booking_legend_3" parent="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#F8FAFC;strokeColor=#CBD5E1;strokeWidth=1.2;fontFamily=Helvetica;fontSize=11;fontColor=#334155;" value="&lt;b&gt;Legend:&lt;/b&gt; &amp;nbsp;&amp;nbsp;&lt;b&gt;Dark Pill&lt;/b&gt; = Start &amp;nbsp;|&amp;nbsp; &lt;span style=&#39;color:#16A34A;&#39;&gt;&lt;b&gt;Green Pill&lt;/b&gt;&lt;/span&gt; = Completed / Success End &amp;nbsp;|&amp;nbsp; &lt;span style=&#39;color:#DC2626;&#39;&gt;&lt;b&gt;Red Box/Pill&lt;/b&gt;&lt;/span&gt; = Error / Edge-Case Recovery &amp;nbsp;|&amp;nbsp; &lt;span style=&#39;color:#D97706;&#39;&gt;&lt;b&gt;Amber Diamond&lt;/b&gt;&lt;/span&gt; = Decision &amp;nbsp;|&amp;nbsp; &lt;span style=&#39;color:#0D9488;&#39;&gt;&lt;b&gt;Teal Box&lt;/b&gt;&lt;/span&gt; = System / State / Audit Action &amp;nbsp;|&amp;nbsp; &lt;b&gt;Dashed Arrow&lt;/b&gt; = Async / Fallback / Notification" vertex="1">
+          <mxGeometry height="40" width="2060" x="40" y="998" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f2_booking_e_4" edge="1" parent="1" source="p2_f2_booking_n_start" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#334155;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f2_booking_n_search" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f2_booking_e_5" edge="1" parent="1" source="p2_f2_booking_n_search" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#334155;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f2_booking_n_pick" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f2_booking_e_6" edge="1" parent="1" source="p2_f2_booking_n_walkin" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.25;entryY=1.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#059669;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=6 4;" target="p2_f2_booking_n_pick" value="Assist">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="540" y="317" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2_f2_booking_e_7" edge="1" parent="1" source="p2_f2_booking_n_pick" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#334155;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f2_booking_n_gist_q" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f2_booking_e_8" edge="1" parent="1" source="p2_f2_booking_n_gist_q" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#DC2626;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f2_booking_n_conflict" value="No (Race)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f2_booking_e_9" edge="1" parent="1" source="p2_f2_booking_n_conflict" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#DC2626;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f2_booking_n_alt_q" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="695" y="632" />
+              <mxPoint x="695" y="313" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2_f2_booking_e_10" edge="1" parent="1" source="p2_f2_booking_n_alt_q" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#0D9488;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f2_booking_n_waitlist" value="Yes">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f2_booking_e_11" edge="1" parent="1" source="p2_f2_booking_n_alt_q" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0.0;exitDx=0;exitDy=0;entryX=0.75;entryY=1.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#2563EB;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=6 4;" target="p2_f2_booking_n_pick" value="Pick Another">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="842" y="240" />
+              <mxPoint x="630" y="240" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2_f2_booking_e_12" edge="1" parent="1" source="p2_f2_booking_n_gist_q" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#16A34A;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f2_booking_n_lock" value="Yes">
+          <mxGeometry relative="1" x="0.25" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f2_booking_e_13" edge="1" parent="1" source="p2_f2_booking_n_lock" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0.0;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#0D9488;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f2_booking_n_pay_ui" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1020" y="182" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2_f2_booking_e_14" edge="1" parent="1" source="p2_f2_booking_n_pay_ui" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#CA8A04;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f2_booking_n_gen_inv" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f2_booking_e_15" edge="1" parent="1" source="p2_f2_booking_n_gen_inv" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#334155;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f2_booking_n_pay_q" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f2_booking_e_16" edge="1" parent="1" source="p2_f2_booking_n_pay_q" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#DC2626;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f2_booking_n_timeout" value="No / Timeout">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f2_booking_e_17" edge="1" parent="1" source="p2_f2_booking_n_timeout" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#DC2626;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f2_booking_n_release" value="Cancel Slot">
+          <mxGeometry relative="1" x="-0.3" as="geometry">
+            <Array as="points">
+              <mxPoint x="1470" y="912" />
+              <mxPoint x="1470" y="627" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2_f2_booking_e_18" edge="1" parent="1" source="p2_f2_booking_n_pay_q" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=1.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#16A34A;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f2_booking_n_confirm" value="Paid / Held">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1540" y="787" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2_f2_booking_e_19" edge="1" parent="1" source="p2_f2_booking_n_confirm" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0.0;exitDx=0;exitDy=0;entryX=0.5;entryY=1.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#16A34A;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f2_booking_n_sched_end" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f2_booking_e_20" edge="1" parent="1" source="p2_f2_booking_n_sched_end" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#EA580C;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=6 4;" target="p2_f2_booking_n_cancel_req" value="Optional">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f2_booking_e_21" edge="1" parent="1" source="p2_f2_booking_n_cancel_req" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#EA580C;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f2_booking_n_release" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f2_booking_e_22" edge="1" parent="1" source="p2_f2_booking_n_release" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#EA580C;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f2_booking_n_policy_q" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f2_booking_e_23" edge="1" parent="1" source="p2_f2_booking_n_policy_q" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#0D9488;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f2_booking_n_full_ref" value="Yes">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1610" y="787" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2_f2_booking_e_24" edge="1" parent="1" source="p2_f2_booking_n_policy_q" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#EA580C;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f2_booking_n_late_fee" value="No / NoShow">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1972" y="787" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2_f2_booking_e_25" edge="1" parent="1" source="p2_f2_booking_n_late_fee" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0.0;exitDx=0;exitDy=0;entryX=0.5;entryY=1.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#DC2626;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f2_booking_n_done_can" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f2_booking_e_26" edge="1" parent="1" source="p2_f2_booking_n_full_ref" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=1.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#DC2626;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=6 4;" target="p2_f2_booking_n_done_can" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1610" y="958" />
+              <mxPoint x="2082" y="958" />
+              <mxPoint x="2082" y="308" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="p2_f3_consultations" name="Flow 3 — Triage, Waiting Room &amp; Video">
+    <mxGraphModel dx="2172" dy="1355" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2200" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="p2_f3_consultations_banner_2" parent="1" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;fillColor=#F8FAFC;strokeColor=#CBD5E1;strokeWidth=1.5;fontFamily=Helvetica;" value="&lt;div style=&#39;text-align:left;padding-left:14px;&#39;&gt;&lt;span style=&#39;font-size:17px;font-weight:bold;color:#0F172A;&#39;&gt;Flow 3: Pre-Visit Triage, Virtual Waiting Room, Live Video &amp;amp; Async E-Visits&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;color:#475569;&#39;&gt;Roles: Patient, Nurse / MA, Doctor &amp;amp; LiveKit Media  |  SRS: FR-1.5, FR-3.1–3.6, NFR-3.3  |  Entities: TriageIntake, WaitingRoomEntry, VideoSession, AsyncConsultation&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="64" width="2120" x="40" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f3_consultations_lane_patient" parent="1" style="swimlane;horizontal=0;whiteSpace=wrap;html=1;rounded=1;arcSize=4;startSize=42;fillColor=#2563EB;strokeColor=#1D4ED8;strokeWidth=1.8;fontColor=#FFFFFF;fontFamily=Helvetica;fontSize=12;fontStyle=1;swimlaneFillColor=#EFF6FF;collapsible=0;" value="Patient" vertex="1">
+          <mxGeometry height="250" width="2120" x="40" y="105" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f3_consultations_n_start" parent="p2_f3_consultations_lane_patient" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#0F172A;strokeWidth=1.8;fontColor=#FFFFFF;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Scheduled&lt;br/&gt;Visit / E-Visit" vertex="1">
+          <mxGeometry height="48" width="110" x="55" y="95" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f3_consultations_n_mode_q" parent="p2_f3_consultations_lane_patient" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.8;fontColor=#78350F;fontFamily=Helvetica;fontSize=10.5;fontStyle=1;" value="Live or&lt;br/&gt;Async?" vertex="1">
+          <mxGeometry height="76" width="105" x="215" y="81" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f3_consultations_n_triage" parent="p2_f3_consultations_lane_patient" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#3B82F6;strokeWidth=1.8;fontColor=#0F172A;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Submit TriageIntake&lt;br/&gt;&amp;amp; Device Check" vertex="1">
+          <mxGeometry height="54" width="165" x="390" y="42" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f3_consultations_n_async_sub" parent="p2_f3_consultations_lane_patient" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#F3E8FF;strokeColor=#7C3AED;strokeWidth=1.8;fontColor=#4C1D95;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Submit AsyncConsultation&lt;br/&gt;(Symptoms &amp;amp; Photos)" vertex="1">
+          <mxGeometry height="54" width="185" x="380" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f3_consultations_n_media_q" parent="p2_f3_consultations_lane_patient" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.8;fontColor=#78350F;fontFamily=Helvetica;fontSize=10.5;fontStyle=1;" value="Cam/Mic&lt;br/&gt;Allowed?" vertex="1">
+          <mxGeometry height="76" width="110" x="625" y="31" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f3_consultations_n_media_fix" parent="p2_f3_consultations_lane_patient" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFEDD5;strokeColor=#EA580C;strokeWidth=1.8;fontColor=#7C2D12;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Unblock Guide or&lt;br/&gt;Audio-Only Mode" vertex="1">
+          <mxGeometry height="54" width="150" x="605" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f3_consultations_n_wait_rm" parent="p2_f3_consultations_lane_patient" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#3B82F6;strokeWidth=1.8;fontColor=#0F172A;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Wait in Queue&lt;br/&gt;(CheckedIn + ETA)" vertex="1">
+          <mxGeometry height="54" width="165" x="825" y="42" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f3_consultations_n_leave_err" parent="p2_f3_consultations_lane_patient" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=1.8;fontColor=#7F1D1D;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Left Queue /&lt;br/&gt;NoShow" vertex="1">
+          <mxGeometry height="46" width="130" x="1095" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f3_consultations_n_join_call" parent="p2_f3_consultations_lane_patient" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#3B82F6;strokeWidth=1.8;fontColor=#0F172A;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Join Live Video/Audio,&lt;br/&gt;Chat &amp;amp; Screen Share" vertex="1">
+          <mxGeometry height="54" width="175" x="1300" y="42" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f3_consultations_n_rec_q" parent="p2_f3_consultations_lane_patient" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.8;fontColor=#78350F;fontFamily=Helvetica;fontSize=10.5;fontStyle=1;" value="Two-Party Rec&lt;br/&gt;Consent?" vertex="1">
+          <mxGeometry height="76" width="115" x="1550" y="31" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f3_consultations_n_flow4" parent="p2_f3_consultations_lane_patient" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=1.8;fontColor=#14532D;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Proceed to Flow 4&lt;br/&gt;(EHR Sign-Off)" vertex="1">
+          <mxGeometry height="46" width="155" x="1885" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f3_consultations_lane_nurse" parent="1" style="swimlane;horizontal=0;whiteSpace=wrap;html=1;rounded=1;arcSize=4;startSize=42;fillColor=#7C3AED;strokeColor=#6D28D9;strokeWidth=1.8;fontColor=#FFFFFF;fontFamily=Helvetica;fontSize=12;fontStyle=1;swimlaneFillColor=#F5F3FF;collapsible=0;" value="Nurse / Medical Assistant" vertex="1">
+          <mxGeometry height="185" width="2120" x="40" y="375" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f3_consultations_n_nurse_rev" parent="p2_f3_consultations_lane_nurse" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#3B82F6;strokeWidth=1.8;fontColor=#0F172A;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Review TriageIntake,&lt;br/&gt;Record Vitals &amp;amp; Ready" vertex="1">
+          <mxGeometry height="56" width="175" x="825" y="65" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f3_consultations_lane_doctor" parent="1" style="swimlane;horizontal=0;whiteSpace=wrap;html=1;rounded=1;arcSize=4;startSize=42;fillColor=#DC2626;strokeColor=#B91C1C;strokeWidth=1.8;fontColor=#FFFFFF;fontFamily=Helvetica;fontSize=12;fontStyle=1;swimlaneFillColor=#FEF2F2;collapsible=0;" value="Doctor" vertex="1">
+          <mxGeometry height="210" width="2120" x="40" y="580" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f3_consultations_n_async_rev" parent="p2_f3_consultations_lane_doctor" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#F3E8FF;strokeColor=#7C3AED;strokeWidth=1.8;fontColor=#4C1D95;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Review AsyncConsult &amp;amp;&lt;br/&gt;Create Encounter" vertex="1">
+          <mxGeometry height="54" width="175" x="385" y="78" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f3_consultations_n_admit" parent="p2_f3_consultations_lane_doctor" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#3B82F6;strokeWidth=1.8;fontColor=#0F172A;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Admit Patient from&lt;br/&gt;WaitingRoomEntry" vertex="1">
+          <mxGeometry height="54" width="175" x="1055" y="78" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f3_consultations_n_multi" parent="p2_f3_consultations_lane_doctor" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#3B82F6;strokeWidth=1.8;fontColor=#0F172A;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Invite Specialist /&lt;br/&gt;Interpreter (Optional)" vertex="1">
+          <mxGeometry height="54" width="175" x="1300" y="78" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f3_consultations_n_end_call" parent="p2_f3_consultations_lane_doctor" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#3B82F6;strokeWidth=1.8;fontColor=#0F172A;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="End Session &amp;amp;&lt;br/&gt;Revoke Tokens" vertex="1">
+          <mxGeometry height="54" width="175" x="1875" y="78" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f3_consultations_lane_system" parent="1" style="swimlane;horizontal=0;whiteSpace=wrap;html=1;rounded=1;arcSize=4;startSize=42;fillColor=#0D9488;strokeColor=#0F766E;strokeWidth=1.8;fontColor=#FFFFFF;fontFamily=Helvetica;fontSize=12;fontStyle=1;swimlaneFillColor=#F0FDFA;collapsible=0;" value="LiveKit SFU &amp;amp; Resilience Engine" vertex="1">
+          <mxGeometry height="210" width="2120" x="40" y="810" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f3_consultations_n_mint" parent="p2_f3_consultations_lane_system" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#F0FDFA;strokeColor=#0D9488;strokeWidth=1.8;fontColor=#134E4A;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Set InProgress; Mint&lt;br/&gt;LiveKit Tokens" vertex="1">
+          <mxGeometry height="54" width="175" x="1055" y="75" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f3_consultations_n_net_q" parent="p2_f3_consultations_lane_system" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.8;fontColor=#78350F;fontFamily=Helvetica;fontSize=10.5;fontStyle=1;" value="Network&lt;br/&gt;Healthy?" vertex="1">
+          <mxGeometry height="76" width="115" x="1330" y="64" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f3_consultations_n_fallback" parent="p2_f3_consultations_lane_system" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFEDD5;strokeColor=#EA580C;strokeWidth=1.8;fontColor=#7C2D12;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Audio-Only Fallback &amp;amp;&lt;br/&gt;Auto-Reconnect Token" vertex="1">
+          <mxGeometry height="54" width="175" x="1510" y="22" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f3_consultations_n_abort" parent="p2_f3_consultations_lane_system" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=1.8;fontColor=#7F1D1D;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Unrecoverable Drop:&lt;br/&gt;Abort -&gt; Refund/Rebook" vertex="1">
+          <mxGeometry height="54" width="175" x="1510" y="128" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f3_consultations_n_scribe" parent="p2_f3_consultations_lane_system" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#F0FDFA;strokeColor=#0D9488;strokeWidth=1.8;fontColor=#134E4A;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Record &amp;amp; Generate&lt;br/&gt;AITranscript" vertex="1">
+          <mxGeometry height="54" width="165" x="1740" y="22" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f3_consultations_legend_3" parent="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#F8FAFC;strokeColor=#CBD5E1;strokeWidth=1.2;fontFamily=Helvetica;fontSize=11;fontColor=#334155;" value="&lt;b&gt;Legend:&lt;/b&gt; &amp;nbsp;&amp;nbsp;&lt;b&gt;Dark Pill&lt;/b&gt; = Start &amp;nbsp;|&amp;nbsp; &lt;span style=&#39;color:#16A34A;&#39;&gt;&lt;b&gt;Green Pill&lt;/b&gt;&lt;/span&gt; = Completed / Success End &amp;nbsp;|&amp;nbsp; &lt;span style=&#39;color:#DC2626;&#39;&gt;&lt;b&gt;Red Box/Pill&lt;/b&gt;&lt;/span&gt; = Error / Edge-Case Recovery &amp;nbsp;|&amp;nbsp; &lt;span style=&#39;color:#D97706;&#39;&gt;&lt;b&gt;Amber Diamond&lt;/b&gt;&lt;/span&gt; = Decision &amp;nbsp;|&amp;nbsp; &lt;span style=&#39;color:#0D9488;&#39;&gt;&lt;b&gt;Teal Box&lt;/b&gt;&lt;/span&gt; = System / State / Audit Action &amp;nbsp;|&amp;nbsp; &lt;b&gt;Dashed Arrow&lt;/b&gt; = Async / Fallback / Notification" vertex="1">
+          <mxGeometry height="40" width="2120" x="40" y="1040" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f3_consultations_e_4" edge="1" parent="1" source="p2_f3_consultations_n_start" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#334155;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f3_consultations_n_mode_q" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f3_consultations_e_5" edge="1" parent="1" source="p2_f3_consultations_n_mode_q" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.25;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#2563EB;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f3_consultations_n_triage" value="Live">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="370" y="205" />
+              <mxPoint x="370" y="174" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2_f3_consultations_e_6" edge="1" parent="1" source="p2_f3_consultations_n_mode_q" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#7C3AED;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f3_consultations_n_async_sub" value="Async">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="307" y="292" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2_f3_consultations_e_7" edge="1" parent="1" source="p2_f3_consultations_n_async_sub" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#7C3AED;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f3_consultations_n_async_rev" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f3_consultations_e_8" edge="1" parent="1" source="p2_f3_consultations_n_async_rev" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=1.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#7C3AED;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=6 4;" target="p2_f3_consultations_n_flow4" value="To EHR">
+          <mxGeometry relative="1" x="-0.35" as="geometry">
+            <Array as="points">
+              <mxPoint x="512" y="765" />
+              <mxPoint x="2125" y="765" />
+              <mxPoint x="2125" y="174" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2_f3_consultations_e_9" edge="1" parent="1" source="p2_f3_consultations_n_triage" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#334155;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f3_consultations_n_media_q" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f3_consultations_e_10" edge="1" parent="1" source="p2_f3_consultations_n_media_q" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#EA580C;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f3_consultations_n_media_fix" value="Denied">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f3_consultations_e_11" edge="1" parent="1" source="p2_f3_consultations_n_media_fix" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.25;entryY=1.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#EA580C;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f3_consultations_n_wait_rm" value="Fallback OK">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="906" y="292" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2_f3_consultations_e_12" edge="1" parent="1" source="p2_f3_consultations_n_media_q" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#16A34A;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f3_consultations_n_wait_rm" value="OK">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f3_consultations_e_13" edge="1" parent="1" source="p2_f3_consultations_n_wait_rm" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#DC2626;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f3_consultations_n_leave_err" value="Abandons /&lt;br/&gt;NoShow">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f3_consultations_e_14" edge="1" parent="1" source="p2_f3_consultations_n_wait_rm" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#7C3AED;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f3_consultations_n_nurse_rev" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f3_consultations_e_15" edge="1" parent="1" source="p2_f3_consultations_n_nurse_rev" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#7C3AED;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f3_consultations_n_admit" value="Ready">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1055" y="468" />
+              <mxPoint x="1055" y="685" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2_f3_consultations_e_16" edge="1" parent="1" source="p2_f3_consultations_n_admit" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#0D9488;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f3_consultations_n_mint" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f3_consultations_e_17" edge="1" parent="1" source="p2_f3_consultations_n_mint" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.25;exitDx=0;exitDy=0;entryX=0.25;entryY=1.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#0D9488;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f3_consultations_n_join_call" value="Tokens Ready">
+          <mxGeometry relative="1" x="-0.15" as="geometry">
+            <Array as="points">
+              <mxPoint x="1285" y="898" />
+              <mxPoint x="1285" y="295" />
+              <mxPoint x="1384" y="295" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2_f3_consultations_e_18" edge="1" parent="1" source="p2_f3_consultations_n_join_call" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.75;exitY=1.0;exitDx=0;exitDy=0;entryX=0.75;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#6D28D9;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=6 4;" target="p2_f3_consultations_n_multi" value="Add Party">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f3_consultations_e_19" edge="1" parent="1" source="p2_f3_consultations_n_join_call" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#334155;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f3_consultations_n_rec_q" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f3_consultations_e_20" edge="1" parent="1" source="p2_f3_consultations_n_rec_q" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#0D9488;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=6 4;" target="p2_f3_consultations_n_scribe" value="Both Consent">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1647" y="470" />
+              <mxPoint x="1862" y="470" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2_f3_consultations_e_21" edge="1" parent="1" source="p2_f3_consultations_n_rec_q" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#334155;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f3_consultations_n_end_call" value="Declined (No Rec)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f3_consultations_e_22" edge="1" parent="1" source="p2_f3_consultations_n_mint" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.7;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#0D9488;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f3_consultations_n_net_q" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1315" y="923" />
+              <mxPoint x="1315" y="912" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2_f3_consultations_e_23" edge="1" parent="1" source="p2_f3_consultations_n_net_q" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.25;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#EA580C;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f3_consultations_n_fallback" value="Poor / Drop">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1515" y="893" />
+              <mxPoint x="1515" y="859" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2_f3_consultations_e_24" edge="1" parent="1" source="p2_f3_consultations_n_fallback" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#DC2626;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f3_consultations_n_abort" value="Unrecoverable">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f3_consultations_e_25" edge="1" parent="1" source="p2_f3_consultations_n_fallback" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.25;entryY=1.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#16A34A;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=6 4;" target="p2_f3_consultations_n_end_call" value="Reconnected">
+          <mxGeometry relative="1" x="-0.35" as="geometry">
+            <Array as="points">
+              <mxPoint x="1755" y="859" />
+              <mxPoint x="1755" y="745" />
+              <mxPoint x="1959" y="745" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2_f3_consultations_e_26" edge="1" parent="1" source="p2_f3_consultations_n_scribe" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.75;entryY=1.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#0D9488;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=6 4;" target="p2_f3_consultations_n_end_call" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2046" y="859" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2_f3_consultations_e_27" edge="1" parent="1" source="p2_f3_consultations_n_end_call" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0.0;exitDx=0;exitDy=0;entryX=0.5;entryY=1.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#16A34A;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f3_consultations_n_flow4" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="p2_f4_clinical" name="Flow 4 — EHR, eRx &amp; Lab Orders">
+    <mxGraphModel dx="2203" dy="1374" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2240" pageHeight="1060" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="p2_f4_clinical_banner_2" parent="1" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;fillColor=#F8FAFC;strokeColor=#CBD5E1;strokeWidth=1.5;fontFamily=Helvetica;" value="&lt;div style=&#39;text-align:left;padding-left:14px;&#39;&gt;&lt;span style=&#39;font-size:17px;font-weight:bold;color:#0F172A;&#39;&gt;Flow 4: Clinical Documentation (EHR), E-Prescriptions &amp;amp; Diagnostic Orders&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;color:#475569;&#39;&gt;Roles: Doctor, Patient &amp;amp; Clinical Decision Support  |  SRS: FR-4.1–4.5, FR-5.1–5.4, FR-7.2  |  Entities: Encounter, ClinicalNote, NoteAmendment, Prescription, LabOrder&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="64" width="2160" x="40" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f4_clinical_lane_doctor" parent="1" style="swimlane;horizontal=0;whiteSpace=wrap;html=1;rounded=1;arcSize=4;startSize=42;fillColor=#DC2626;strokeColor=#B91C1C;strokeWidth=1.8;fontColor=#FFFFFF;fontFamily=Helvetica;fontSize=12;fontStyle=1;swimlaneFillColor=#FEF2F2;collapsible=0;" value="Doctor" vertex="1">
+          <mxGeometry height="315" width="2160" x="40" y="105" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f4_clinical_n_start" parent="p2_f4_clinical_lane_doctor" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#0F172A;strokeWidth=1.8;fontColor=#FFFFFF;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Open Encounter&lt;br/&gt;&amp;amp; Timeline" vertex="1">
+          <mxGeometry height="48" width="125" x="55" y="65" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f4_clinical_n_soap" parent="p2_f4_clinical_lane_doctor" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#3B82F6;strokeWidth=1.8;fontColor=#0F172A;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Draft SOAP Note&lt;br/&gt;(AI Draft + ICD-10)" vertex="1">
+          <mxGeometry height="54" width="170" x="230" y="62" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f4_clinical_n_sign_note" parent="p2_f4_clinical_lane_doctor" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#3B82F6;strokeWidth=1.8;fontColor=#0F172A;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Sign ClinicalNote&lt;br/&gt;(Immutable Lock)" vertex="1">
+          <mxGeometry height="54" width="165" x="465" y="62" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f4_clinical_n_amend" parent="p2_f4_clinical_lane_doctor" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFEDD5;strokeColor=#EA580C;strokeWidth=1.8;fontColor=#7C2D12;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Append Versioned&lt;br/&gt;NoteAmendment" vertex="1">
+          <mxGeometry height="54" width="165" x="465" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f4_clinical_n_rx_draft" parent="p2_f4_clinical_lane_doctor" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#3B82F6;strokeWidth=1.8;fontColor=#0F172A;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Author Prescription&lt;br/&gt;(FormularyDrug)" vertex="1">
+          <mxGeometry height="54" width="165" x="720" y="62" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f4_clinical_n_override" parent="p2_f4_clinical_lane_doctor" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFEDD5;strokeColor=#EA580C;strokeWidth=1.8;fontColor=#7C2D12;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Edit Drug or Enter&lt;br/&gt;Override Justification" vertex="1">
+          <mxGeometry height="54" width="175" x="925" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f4_clinical_n_rx_sign" parent="p2_f4_clinical_lane_doctor" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#3B82F6;strokeWidth=1.8;fontColor=#0F172A;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Sign Prescription&lt;br/&gt;(Draft -&gt; Signed)" vertex="1">
+          <mxGeometry height="54" width="165" x="1195" y="62" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f4_clinical_n_rx_rev" parent="p2_f4_clinical_lane_doctor" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=1.8;fontColor=#7F1D1D;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Revoke Rx + Issue&lt;br/&gt;Linked Replacement" vertex="1">
+          <mxGeometry height="54" width="165" x="1195" y="200" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f4_clinical_n_lab_ord" parent="p2_f4_clinical_lane_doctor" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#3B82F6;strokeWidth=1.8;fontColor=#0F172A;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Place LabOrder&lt;br/&gt;(Ordered)" vertex="1">
+          <mxGeometry height="54" width="155" x="1465" y="62" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f4_clinical_n_lab_rev" parent="p2_f4_clinical_lane_doctor" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#3B82F6;strokeWidth=1.8;fontColor=#0F172A;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Review LabResult&lt;br/&gt;(ReviewedByDoctor)" vertex="1">
+          <mxGeometry height="54" width="165" x="1715" y="62" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f4_clinical_n_complete" parent="p2_f4_clinical_lane_doctor" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=1.8;fontColor=#14532D;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Complete Visit&lt;br/&gt;(Completed)" vertex="1">
+          <mxGeometry height="46" width="140" x="1945" y="66" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f4_clinical_lane_system" parent="1" style="swimlane;horizontal=0;whiteSpace=wrap;html=1;rounded=1;arcSize=4;startSize=42;fillColor=#0D9488;strokeColor=#0F766E;strokeWidth=1.8;fontColor=#FFFFFF;fontFamily=Helvetica;fontSize=12;fontStyle=1;swimlaneFillColor=#F0FDFA;collapsible=0;" value="Clinical Decision Support, eRx &amp;amp; Lab OCR" vertex="1">
+          <mxGeometry height="290" width="2160" x="40" y="440" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f4_clinical_n_alert_q" parent="p2_f4_clinical_lane_system" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.8;fontColor=#78350F;fontFamily=Helvetica;fontSize=10.5;fontStyle=1;" value="Allergy / Drug&lt;br/&gt;Conflict?" vertex="1">
+          <mxGeometry height="78" width="115" x="745" y="48" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f4_clinical_n_qr_gen" parent="p2_f4_clinical_lane_system" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#F0FDFA;strokeColor=#0D9488;strokeWidth=1.8;fontColor=#134E4A;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Generate Signed PDF&lt;br/&gt;+ QR Hash &amp;amp; AuditLog" vertex="1">
+          <mxGeometry height="54" width="175" x="1190" y="58" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f4_clinical_n_lab_can" parent="p2_f4_clinical_lane_system" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=1.8;fontColor=#7F1D1D;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Cancel LabOrder&lt;br/&gt;(Ordered -&gt; Cancelled)" vertex="1">
+          <mxGeometry height="54" width="175" x="1425" y="190" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f4_clinical_n_ocr" parent="p2_f4_clinical_lane_system" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#F0FDFA;strokeColor=#0D9488;strokeWidth=1.8;fontColor=#134E4A;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Ingest LabResult +&lt;br/&gt;AI OCR &amp;amp; Abnormal Flag" vertex="1">
+          <mxGeometry height="54" width="175" x="1710" y="58" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f4_clinical_n_abn_q" parent="p2_f4_clinical_lane_system" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.8;fontColor=#78350F;fontFamily=Helvetica;fontSize=10.5;fontStyle=1;" value="Abnormal&lt;br/&gt;Values?" vertex="1">
+          <mxGeometry height="76" width="115" x="1740" y="180" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f4_clinical_n_urgent" parent="p2_f4_clinical_lane_system" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFEDD5;strokeColor=#EA580C;strokeWidth=1.8;fontColor=#7C2D12;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Urgent Alert &amp;amp;&lt;br/&gt;Follow-up Prompt" vertex="1">
+          <mxGeometry height="54" width="165" x="1930" y="190" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f4_clinical_lane_patient" parent="1" style="swimlane;horizontal=0;whiteSpace=wrap;html=1;rounded=1;arcSize=4;startSize=42;fillColor=#2563EB;strokeColor=#1D4ED8;strokeWidth=1.8;fontColor=#FFFFFF;fontFamily=Helvetica;fontSize=12;fontStyle=1;swimlaneFillColor=#EFF6FF;collapsible=0;" value="Patient &amp;amp; Pharmacy / Lab" vertex="1">
+          <mxGeometry height="225" width="2160" x="40" y="750" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f4_clinical_n_dispense" parent="p2_f4_clinical_lane_patient" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#3B82F6;strokeWidth=1.8;fontColor=#0F172A;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Pharmacy Verifies QR&lt;br/&gt;&amp;amp; Dispenses (Dispensed)" vertex="1">
+          <mxGeometry height="54" width="185" x="1185" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f4_clinical_n_sample" parent="p2_f4_clinical_lane_patient" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#3B82F6;strokeWidth=1.8;fontColor=#0F172A;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Lab Collects Sample&lt;br/&gt;(SampleCollected)" vertex="1">
+          <mxGeometry height="54" width="175" x="1465" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f4_clinical_n_summary" parent="p2_f4_clinical_lane_patient" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=1.8;fontColor=#14532D;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Receive Summary, Rx,&lt;br/&gt;Chat &amp;amp; Post-Visit Review" vertex="1">
+          <mxGeometry height="50" width="180" x="1915" y="72" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f4_clinical_legend_3" parent="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#F8FAFC;strokeColor=#CBD5E1;strokeWidth=1.2;fontFamily=Helvetica;fontSize=11;fontColor=#334155;" value="&lt;b&gt;Legend:&lt;/b&gt; &amp;nbsp;&amp;nbsp;&lt;b&gt;Dark Pill&lt;/b&gt; = Start &amp;nbsp;|&amp;nbsp; &lt;span style=&#39;color:#16A34A;&#39;&gt;&lt;b&gt;Green Pill&lt;/b&gt;&lt;/span&gt; = Completed / Success End &amp;nbsp;|&amp;nbsp; &lt;span style=&#39;color:#DC2626;&#39;&gt;&lt;b&gt;Red Box/Pill&lt;/b&gt;&lt;/span&gt; = Error / Edge-Case Recovery &amp;nbsp;|&amp;nbsp; &lt;span style=&#39;color:#D97706;&#39;&gt;&lt;b&gt;Amber Diamond&lt;/b&gt;&lt;/span&gt; = Decision &amp;nbsp;|&amp;nbsp; &lt;span style=&#39;color:#0D9488;&#39;&gt;&lt;b&gt;Teal Box&lt;/b&gt;&lt;/span&gt; = System / State / Audit Action &amp;nbsp;|&amp;nbsp; &lt;b&gt;Dashed Arrow&lt;/b&gt; = Async / Fallback / Notification" vertex="1">
+          <mxGeometry height="40" width="2160" x="40" y="998" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f4_clinical_e_4" edge="1" parent="1" source="p2_f4_clinical_n_start" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#334155;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f4_clinical_n_soap" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f4_clinical_e_5" edge="1" parent="1" source="p2_f4_clinical_n_soap" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#334155;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f4_clinical_n_sign_note" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f4_clinical_e_6" edge="1" parent="1" source="p2_f4_clinical_n_sign_note" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#EA580C;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=6 4;" target="p2_f4_clinical_n_amend" value="Later Correction">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f4_clinical_e_7" edge="1" parent="1" source="p2_f4_clinical_n_sign_note" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#334155;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f4_clinical_n_rx_draft" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f4_clinical_e_8" edge="1" parent="1" source="p2_f4_clinical_n_rx_draft" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#334155;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f4_clinical_n_alert_q" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f4_clinical_e_9" edge="1" parent="1" source="p2_f4_clinical_n_alert_q" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=1.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#DC2626;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f4_clinical_n_override" value="Conflict!">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1052" y="527" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2_f4_clinical_e_10" edge="1" parent="1" source="p2_f4_clinical_n_override" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.75;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#EA580C;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f4_clinical_n_rx_sign" value="Logged&lt;br/&gt;Override">
+          <mxGeometry relative="1" x="0.05" as="geometry">
+            <Array as="points">
+              <mxPoint x="1185" y="332" />
+              <mxPoint x="1185" y="208" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2_f4_clinical_e_11" edge="1" parent="1" source="p2_f4_clinical_n_alert_q" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.0;entryY=0.35;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#16A34A;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f4_clinical_n_rx_sign" value="Clear">
+          <mxGeometry relative="1" x="-0.35" as="geometry">
+            <Array as="points">
+              <mxPoint x="842" y="600" />
+              <mxPoint x="1165" y="600" />
+              <mxPoint x="1165" y="186" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2_f4_clinical_e_12" edge="1" parent="1" source="p2_f4_clinical_n_rx_sign" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#DC2626;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=6 4;" target="p2_f4_clinical_n_rx_rev" value="Error Found">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f4_clinical_e_13" edge="1" parent="1" source="p2_f4_clinical_n_rx_sign" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.75;exitDx=0;exitDy=0;entryX=1.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#0D9488;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f4_clinical_n_qr_gen" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1430" y="208" />
+              <mxPoint x="1430" y="525" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2_f4_clinical_e_14" edge="1" parent="1" source="p2_f4_clinical_n_qr_gen" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#2563EB;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f4_clinical_n_dispense" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f4_clinical_e_15" edge="1" parent="1" source="p2_f4_clinical_n_rx_sign" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.35;exitDx=0;exitDy=0;entryX=0.0;entryY=0.35;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#334155;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f4_clinical_n_lab_ord" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f4_clinical_e_16" edge="1" parent="1" source="p2_f4_clinical_n_lab_ord" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.3;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#DC2626;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=6 4;" target="p2_f4_clinical_n_lab_can" value="Cancel Early">
+          <mxGeometry relative="1" x="0.35" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f4_clinical_e_17" edge="1" parent="1" source="p2_f4_clinical_n_lab_ord" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.85;exitY=1.0;exitDx=0;exitDy=0;entryX=0.85;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#2563EB;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f4_clinical_n_sample" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1655" y="221" />
+              <mxPoint x="1655" y="820" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2_f4_clinical_e_18" edge="1" parent="1" source="p2_f4_clinical_n_sample" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#0D9488;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f4_clinical_n_ocr" value="Result Sent">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1715" y="847" />
+              <mxPoint x="1715" y="525" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2_f4_clinical_e_19" edge="1" parent="1" source="p2_f4_clinical_n_ocr" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#334155;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f4_clinical_n_abn_q" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f4_clinical_e_20" edge="1" parent="1" source="p2_f4_clinical_n_abn_q" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#EA580C;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f4_clinical_n_urgent" value="Yes">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f4_clinical_e_21" edge="1" parent="1" source="p2_f4_clinical_n_urgent" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0.0;exitDx=0;exitDy=0;entryX=0.85;entryY=1.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#EA580C;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f4_clinical_n_lab_rev" value="Priority Review">
+          <mxGeometry relative="1" x="-0.25" as="geometry">
+            <Array as="points">
+              <mxPoint x="2052" y="350" />
+              <mxPoint x="1895" y="350" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2_f4_clinical_e_22" edge="1" parent="1" source="p2_f4_clinical_n_abn_q" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0.0;exitDx=0;exitDy=0;entryX=0.5;entryY=1.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#0D9488;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f4_clinical_n_lab_rev" value="No">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f4_clinical_e_23" edge="1" parent="1" source="p2_f4_clinical_n_lab_rev" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#16A34A;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f4_clinical_n_complete" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f4_clinical_e_24" edge="1" parent="1" source="p2_f4_clinical_n_complete" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=1.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#16A34A;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=6 4;" target="p2_f4_clinical_n_summary" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2165" y="194" />
+              <mxPoint x="2165" y="847" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="p2_f5_billing" name="Flow 5 — Billing, Claims &amp; Payouts">
+    <mxGraphModel dx="2056" dy="1283" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2100" pageHeight="1040" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="p2_f5_billing_banner_2" parent="1" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;fillColor=#F8FAFC;strokeColor=#CBD5E1;strokeWidth=1.5;fontFamily=Helvetica;" value="&lt;div style=&#39;text-align:left;padding-left:14px;&#39;&gt;&lt;span style=&#39;font-size:17px;font-weight:bold;color:#0F172A;&#39;&gt;Flow 5: Billing, Insurance Claims, Refunds &amp;amp; VAT &amp; Optional Consultant Payouts (Hybrid)&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;color:#475569;&#39;&gt;Roles: Billing Specialist, Patient, Doctor &amp;amp; Payment Engine  |  SRS: FR-6.1–6.5, NFR-3.2  |  Entities: Invoice, Payment, InsuranceClaim, DoctorPayout&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="64" width="2020" x="40" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f5_billing_lane_patient" parent="1" style="swimlane;horizontal=0;whiteSpace=wrap;html=1;rounded=1;arcSize=4;startSize=42;fillColor=#2563EB;strokeColor=#1D4ED8;strokeWidth=1.8;fontColor=#FFFFFF;fontFamily=Helvetica;fontSize=12;fontStyle=1;swimlaneFillColor=#EFF6FF;collapsible=0;" value="Patient / Insurer" vertex="1">
+          <mxGeometry height="235" width="2020" x="40" y="105" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f5_billing_n_pay_full" parent="p2_f5_billing_lane_patient" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#3B82F6;strokeWidth=1.8;fontColor=#0F172A;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Pay Full Balance&lt;br/&gt;(Self-Pay)" vertex="1">
+          <mxGeometry height="54" width="165" x="740" y="42" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f5_billing_n_pay_copay" parent="p2_f5_billing_lane_patient" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#3B82F6;strokeWidth=1.8;fontColor=#0F172A;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Pay Copay&lt;br/&gt;(PartiallyPaid)" vertex="1">
+          <mxGeometry height="54" width="165" x="740" y="145" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f5_billing_n_ins_q" parent="p2_f5_billing_lane_patient" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.8;fontColor=#78350F;fontFamily=Helvetica;fontSize=10.5;fontStyle=1;" value="Insurer&lt;br/&gt;Approves?" vertex="1">
+          <mxGeometry height="76" width="115" x="1185" y="125" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f5_billing_n_receipt" parent="p2_f5_billing_lane_patient" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=1.8;fontColor=#14532D;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Receive VAT Receipt&lt;br/&gt;&amp;amp; EOB Summary" vertex="1">
+          <mxGeometry height="48" width="175" x="1560" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f5_billing_lane_billing" parent="1" style="swimlane;horizontal=0;whiteSpace=wrap;html=1;rounded=1;arcSize=4;startSize=42;fillColor=#CA8A04;strokeColor=#A16207;strokeWidth=1.8;fontColor=#FFFFFF;fontFamily=Helvetica;fontSize=12;fontStyle=1;swimlaneFillColor=#FEFCE8;collapsible=0;" value="Billing Specialist" vertex="1">
+          <mxGeometry height="290" width="2020" x="40" y="360" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f5_billing_n_elig_q" parent="p2_f5_billing_lane_billing" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.8;fontColor=#78350F;fontFamily=Helvetica;fontSize=10.5;fontStyle=1;" value="Active&lt;br/&gt;Insurance?" vertex="1">
+          <mxGeometry height="78" width="115" x="520" y="45" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f5_billing_n_sub_claim" parent="p2_f5_billing_lane_billing" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#3B82F6;strokeWidth=1.8;fontColor=#0F172A;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Submit CPT/ICD-10&lt;br/&gt;InsuranceClaim" vertex="1">
+          <mxGeometry height="54" width="170" x="975" y="55" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f5_billing_n_appeal" parent="p2_f5_billing_lane_billing" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFEDD5;strokeColor=#EA580C;strokeWidth=1.8;fontColor=#7C2D12;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Appeal Claim or&lt;br/&gt;Re-Bill Patient Balance" vertex="1">
+          <mxGeometry height="54" width="170" x="1158" y="185" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f5_billing_n_refund_req" parent="p2_f5_billing_lane_billing" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=1.8;fontColor=#7F1D1D;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Process Full/Partial&lt;br/&gt;Refund or Void" vertex="1">
+          <mxGeometry height="54" width="165" x="1415" y="185" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f5_billing_n_payout_run" parent="p2_f5_billing_lane_billing" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=1.8;fontColor=#14532D;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Export ZATCA VAT (0%/15%)&lt;br/&gt;&amp;amp; Approve Consultant Payouts" vertex="1">
+          <mxGeometry height="50" width="175" x="1785" y="58" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f5_billing_lane_system" parent="1" style="swimlane;horizontal=0;whiteSpace=wrap;html=1;rounded=1;arcSize=4;startSize=42;fillColor=#0D9488;strokeColor=#0F766E;strokeWidth=1.8;fontColor=#FFFFFF;fontFamily=Helvetica;fontSize=12;fontStyle=1;swimlaneFillColor=#F0FDFA;collapsible=0;" value="Payment Gateway, Idempotency &amp;amp; Payout Engine" vertex="1">
+          <mxGeometry height="285" width="2020" x="40" y="670" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f5_billing_n_trigger" parent="p2_f5_billing_lane_system" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#0F172A;strokeWidth=1.8;fontColor=#FFFFFF;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Visit Completed /&lt;br/&gt;Package Purchased" vertex="1">
+          <mxGeometry height="48" width="145" x="55" y="55" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f5_billing_n_idem_q" parent="p2_f5_billing_lane_system" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.8;fontColor=#78350F;fontFamily=Helvetica;fontSize=10.5;fontStyle=1;" value="Idempotency&lt;br/&gt;Key New?" vertex="1">
+          <mxGeometry height="76" width="115" x="245" y="41" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f5_billing_n_dup_ret" parent="p2_f5_billing_lane_system" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFEDD5;strokeColor=#EA580C;strokeWidth=1.8;fontColor=#7C2D12;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Return Existing&lt;br/&gt;Invoice (No Duplicate)" vertex="1">
+          <mxGeometry height="54" width="165" x="220" y="185" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f5_billing_n_issue_inv" parent="p2_f5_billing_lane_system" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#F0FDFA;strokeColor=#0D9488;strokeWidth=1.8;fontColor=#134E4A;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Apply ServicePricing &amp;amp;&lt;br/&gt;Issue Invoice (VAT)" vertex="1">
+          <mxGeometry height="54" width="170" x="495" y="52" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f5_billing_n_gw_q" parent="p2_f5_billing_lane_system" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.8;fontColor=#78350F;fontFamily=Helvetica;fontSize=10.5;fontStyle=1;" value="Gateway&lt;br/&gt;Capture OK?" vertex="1">
+          <mxGeometry height="76" width="115" x="995" y="41" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f5_billing_n_gw_err" parent="p2_f5_billing_lane_system" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=1.8;fontColor=#7F1D1D;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Log Failed Payment &amp;amp;&lt;br/&gt;Prompt Retry" vertex="1">
+          <mxGeometry height="54" width="165" x="970" y="185" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f5_billing_n_mark_paid" parent="p2_f5_billing_lane_system" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#F0FDFA;strokeColor=#0D9488;strokeWidth=1.8;fontColor=#134E4A;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Set Invoice = Paid &amp;amp;&lt;br/&gt;Append AuditLog" vertex="1">
+          <mxGeometry height="54" width="175" x="1560" y="52" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f5_billing_n_mark_ref" parent="p2_f5_billing_lane_system" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=1.8;fontColor=#7F1D1D;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Set Refunded / Voided&lt;br/&gt;&amp;amp; Issue Credit Note" vertex="1">
+          <mxGeometry height="52" width="175" x="1410" y="185" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f5_billing_n_calc_pay" parent="p2_f5_billing_lane_system" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#F0FDFA;strokeColor=#0D9488;strokeWidth=1.8;fontColor=#134E4A;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Commission Contract?&lt;br/&gt;Compute Consultant DoctorPayout&lt;br/&gt;(Else Salaried -&gt; Clinic VAT Ledger)" vertex="1">
+          <mxGeometry height="54" width="175" x="1785" y="52" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f5_billing_legend_3" parent="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#F8FAFC;strokeColor=#CBD5E1;strokeWidth=1.2;fontFamily=Helvetica;fontSize=11;fontColor=#334155;" value="&lt;b&gt;Legend:&lt;/b&gt; &amp;nbsp;&amp;nbsp;&lt;b&gt;Dark Pill&lt;/b&gt; = Start &amp;nbsp;|&amp;nbsp; &lt;span style=&#39;color:#16A34A;&#39;&gt;&lt;b&gt;Green Pill&lt;/b&gt;&lt;/span&gt; = Completed / Success End &amp;nbsp;|&amp;nbsp; &lt;span style=&#39;color:#DC2626;&#39;&gt;&lt;b&gt;Red Box/Pill&lt;/b&gt;&lt;/span&gt; = Error / Edge-Case Recovery &amp;nbsp;|&amp;nbsp; &lt;span style=&#39;color:#D97706;&#39;&gt;&lt;b&gt;Amber Diamond&lt;/b&gt;&lt;/span&gt; = Decision &amp;nbsp;|&amp;nbsp; &lt;span style=&#39;color:#0D9488;&#39;&gt;&lt;b&gt;Teal Box&lt;/b&gt;&lt;/span&gt; = System / State / Audit Action &amp;nbsp;|&amp;nbsp; &lt;b&gt;Dashed Arrow&lt;/b&gt; = Async / Fallback / Notification" vertex="1">
+          <mxGeometry height="40" width="2020" x="40" y="978" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f5_billing_e_4" edge="1" parent="1" source="p2_f5_billing_n_trigger" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#334155;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f5_billing_n_idem_q" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f5_billing_e_5" edge="1" parent="1" source="p2_f5_billing_n_idem_q" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#EA580C;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f5_billing_n_dup_ret" value="Duplicate">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f5_billing_e_6" edge="1" parent="1" source="p2_f5_billing_n_idem_q" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#16A34A;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f5_billing_n_issue_inv" value="New">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f5_billing_e_7" edge="1" parent="1" source="p2_f5_billing_n_issue_inv" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0.0;exitDx=0;exitDy=0;entryX=0.5;entryY=1.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#0D9488;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f5_billing_n_elig_q" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f5_billing_e_8" edge="1" parent="1" source="p2_f5_billing_n_elig_q" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0.0;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#2563EB;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f5_billing_n_pay_full" value="Self-Pay">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="617" y="174" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2_f5_billing_e_9" edge="1" parent="1" source="p2_f5_billing_n_elig_q" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#CA8A04;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f5_billing_n_pay_copay" value="Insured">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="710" y="444" />
+              <mxPoint x="710" y="277" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2_f5_billing_e_10" edge="1" parent="1" source="p2_f5_billing_n_pay_full" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#2563EB;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f5_billing_n_gw_q" value="">
+          <mxGeometry relative="1" x="-0.35" as="geometry">
+            <Array as="points">
+              <mxPoint x="970" y="174" />
+              <mxPoint x="970" y="688" />
+              <mxPoint x="1092" y="688" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2_f5_billing_e_11" edge="1" parent="1" source="p2_f5_billing_n_pay_copay" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#CA8A04;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f5_billing_n_sub_claim" value="Copay Paid">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="955" y="277" />
+              <mxPoint x="955" y="442" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2_f5_billing_e_12" edge="1" parent="1" source="p2_f5_billing_n_sub_claim" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#CA8A04;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f5_billing_n_ins_q" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1205" y="442" />
+              <mxPoint x="1205" y="268" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2_f5_billing_e_13" edge="1" parent="1" source="p2_f5_billing_n_ins_q" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#EA580C;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f5_billing_n_appeal" value="Denied / Partial">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f5_billing_e_14" edge="1" parent="1" source="p2_f5_billing_n_ins_q" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.25;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#16A34A;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f5_billing_n_mark_paid" value="Approved (EOB)">
+          <mxGeometry relative="1" x="-0.25" as="geometry">
+            <Array as="points">
+              <mxPoint x="1644" y="268" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2_f5_billing_e_15" edge="1" parent="1" source="p2_f5_billing_n_gw_q" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#DC2626;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f5_billing_n_gw_err" value="Declined">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f5_billing_e_16" edge="1" parent="1" source="p2_f5_billing_n_gw_err" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#DC2626;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=6 4;" target="p2_f5_billing_n_pay_full" value="Retry">
+          <mxGeometry relative="1" x="-0.15" as="geometry">
+            <Array as="points">
+              <mxPoint x="742" y="882" />
+              <mxPoint x="742" y="126" />
+              <mxPoint x="862" y="126" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2_f5_billing_e_17" edge="1" parent="1" source="p2_f5_billing_n_gw_q" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#16A34A;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f5_billing_n_mark_paid" value="Captured">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f5_billing_e_18" edge="1" parent="1" source="p2_f5_billing_n_mark_paid" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0.0;exitDx=0;exitDy=0;entryX=0.5;entryY=1.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#16A34A;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=6 4;" target="p2_f5_billing_n_receipt" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f5_billing_e_19" edge="1" parent="1" source="p2_f5_billing_n_mark_paid" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#0D9488;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f5_billing_n_calc_pay" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f5_billing_e_20" edge="1" parent="1" source="p2_f5_billing_n_calc_pay" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0.0;exitDx=0;exitDy=0;entryX=0.5;entryY=1.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#16A34A;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f5_billing_n_payout_run" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f5_billing_e_21" edge="1" parent="1" source="p2_f5_billing_n_refund_req" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#DC2626;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f5_billing_n_mark_ref" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f5_billing_e_22" edge="1" parent="1" source="p2_f5_billing_n_appeal" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#DC2626;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=6 4;" target="p2_f5_billing_n_refund_req" value="Cancel /&lt;br/&gt;Adjust">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="p2_f6_governance" name="Flow 6 — Governance, RBAC &amp; Break-Glass">
+    <mxGraphModel dx="2112" dy="1318" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2140" pageHeight="1040" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="p2_f6_governance_banner_2" parent="1" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;align=left;verticalAlign=middle;fillColor=#F8FAFC;strokeColor=#CBD5E1;strokeWidth=1.5;fontFamily=Helvetica;" value="&lt;div style=&#39;text-align:left;padding-left:14px;&#39;&gt;&lt;span style=&#39;font-size:17px;font-weight:bold;color:#0F172A;&#39;&gt;Flow 6: Clinic Governance, Doctor Verification, RBAC/ReBAC &amp;amp; Break-Glass Emergency Access&lt;/span&gt;&lt;br/&gt;&lt;span style=&#39;font-size:11px;color:#475569;&#39;&gt;Roles: Admin, Doctor / Clinician &amp;amp; Security Engine  |  SRS: FR-2.6–2.7, NFR-1.2–1.3, NFR-2.2  |  Entities: Clinic, Doctor, AuditLog, BreakGlassEvent&lt;/span&gt;&lt;/div&gt;" vertex="1">
+          <mxGeometry height="64" width="2060" x="40" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f6_governance_lane_admin" parent="1" style="swimlane;horizontal=0;whiteSpace=wrap;html=1;rounded=1;arcSize=4;startSize=42;fillColor=#EA580C;strokeColor=#C2410C;strokeWidth=1.8;fontColor=#FFFFFF;fontFamily=Helvetica;fontSize=12;fontStyle=1;swimlaneFillColor=#FFF7ED;collapsible=0;" value="Admin (Governance &amp;amp; Compliance)" vertex="1">
+          <mxGeometry height="275" width="2060" x="40" y="105" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f6_governance_n_setup" parent="p2_f6_governance_lane_admin" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#3B82F6;strokeWidth=1.8;fontColor=#0F172A;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Provision Clinic, Branch,&lt;br/&gt;Dept, Room &amp;amp; Pricing" vertex="1">
+          <mxGeometry height="56" width="175" x="60" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f6_governance_n_ver_q" parent="p2_f6_governance_lane_admin" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.8;fontColor=#78350F;fontFamily=Helvetica;fontSize=10.5;fontStyle=1;" value="Credentials&lt;br/&gt;Valid?" vertex="1">
+          <mxGeometry height="76" width="115" x="460" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f6_governance_n_reject" parent="p2_f6_governance_lane_admin" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=1.8;fontColor=#7F1D1D;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Reject w/ Reason &amp;amp;&lt;br/&gt;Notify Doctor" vertex="1">
+          <mxGeometry height="54" width="165" x="435" y="185" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f6_governance_n_approve" parent="p2_f6_governance_lane_admin" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#3B82F6;strokeWidth=1.8;fontColor=#0F172A;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Approve Doctor &amp;amp;&lt;br/&gt;Set License Expiry" vertex="1">
+          <mxGeometry height="56" width="165" x="670" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f6_governance_n_exp_alert" parent="p2_f6_governance_lane_admin" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFEDD5;strokeColor=#EA580C;strokeWidth=1.8;fontColor=#7C2D12;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Receive Expiry Alert &amp;amp;&lt;br/&gt;Re-Verify License" vertex="1">
+          <mxGeometry height="54" width="170" x="925" y="185" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f6_governance_n_bg_review" parent="p2_f6_governance_lane_admin" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=1.8;fontColor=#14532D;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Mandatory Post-Incident&lt;br/&gt;Break-Glass Audit Review" vertex="1">
+          <mxGeometry height="50" width="180" x="1815" y="64" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f6_governance_lane_doctor" parent="1" style="swimlane;horizontal=0;whiteSpace=wrap;html=1;rounded=1;arcSize=4;startSize=42;fillColor=#DC2626;strokeColor=#B91C1C;strokeWidth=1.8;fontColor=#FFFFFF;fontFamily=Helvetica;fontSize=12;fontStyle=1;swimlaneFillColor=#FEF2F2;collapsible=0;" value="Doctor / Clinician" vertex="1">
+          <mxGeometry height="265" width="2060" x="40" y="400" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f6_governance_n_apply" parent="p2_f6_governance_lane_doctor" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#3B82F6;strokeWidth=1.8;fontColor=#0F172A;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Submit Medical License&lt;br/&gt;&amp;amp; Specialty Docs" vertex="1">
+          <mxGeometry height="56" width="170" x="245" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f6_governance_n_active" parent="p2_f6_governance_lane_doctor" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=1.8;fontColor=#14532D;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Discoverable &amp;amp;&lt;br/&gt;Bookable Doctor" vertex="1">
+          <mxGeometry height="48" width="155" x="675" y="74" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f6_governance_n_phi_req" parent="p2_f6_governance_lane_doctor" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#3B82F6;strokeWidth=1.8;fontColor=#0F172A;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Request Patient&lt;br/&gt;PHI Record" vertex="1">
+          <mxGeometry height="56" width="155" x="1145" y="70" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f6_governance_n_phi_ok" parent="p2_f6_governance_lane_doctor" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=1.8;fontColor=#14532D;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Authorized PHI&lt;br/&gt;Read / Write" vertex="1">
+          <mxGeometry height="48" width="155" x="1595" y="185" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f6_governance_n_bg_q" parent="p2_f6_governance_lane_doctor" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.8;fontColor=#78350F;fontFamily=Helvetica;fontSize=10.5;fontStyle=1;" value="Emergency&lt;br/&gt;Override?" vertex="1">
+          <mxGeometry height="76" width="115" x="1365" y="42" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f6_governance_n_bg_just" parent="p2_f6_governance_lane_doctor" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FFEDD5;strokeColor=#EA580C;strokeWidth=1.8;fontColor=#7C2D12;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Enter Mandatory Written&lt;br/&gt;Clinical Justification" vertex="1">
+          <mxGeometry height="56" width="175" x="1585" y="52" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f6_governance_lane_system" parent="1" style="swimlane;horizontal=0;whiteSpace=wrap;html=1;rounded=1;arcSize=4;startSize=42;fillColor=#0D9488;strokeColor=#0F766E;strokeWidth=1.8;fontColor=#FFFFFF;fontFamily=Helvetica;fontSize=12;fontStyle=1;swimlaneFillColor=#F0FDFA;collapsible=0;" value="AuthZ (RBAC/ReBAC) &amp;amp; Immutable Audit Engine" vertex="1">
+          <mxGeometry height="270" width="2060" x="40" y="685" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f6_governance_n_exp_check" parent="p2_f6_governance_lane_system" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#F0FDFA;strokeColor=#0D9488;strokeWidth=1.8;fontColor=#134E4A;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Daily License Expiry&lt;br/&gt;Check (Auto-Suspend)" vertex="1">
+          <mxGeometry height="56" width="170" x="925" y="65" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f6_governance_n_rebac_q" parent="p2_f6_governance_lane_system" style="rhombus;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.8;fontColor=#78350F;fontFamily=Helvetica;fontSize=10.5;fontStyle=1;" value="RBAC + ReBAC&lt;br/&gt;Care Link?" vertex="1">
+          <mxGeometry height="76" width="115" x="1165" y="55" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f6_governance_n_deny" parent="p2_f6_governance_lane_system" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=1.8;fontColor=#7F1D1D;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="403 Forbidden +&lt;br/&gt;Security AuditLog" vertex="1">
+          <mxGeometry height="50" width="165" x="1140" y="188" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f6_governance_n_audit_ok" parent="p2_f6_governance_lane_system" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#F0FDFA;strokeColor=#0D9488;strokeWidth=1.8;fontColor=#134E4A;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Append Immutable&lt;br/&gt;PHI AuditLog" vertex="1">
+          <mxGeometry height="52" width="155" x="1595" y="185" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f6_governance_n_bg_exec" parent="p2_f6_governance_lane_system" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#FEE2E2;strokeColor=#DC2626;strokeWidth=1.8;fontColor=#7F1D1D;fontFamily=Helvetica;fontSize=11;fontStyle=1;" value="Open SCR-037B Chart (Red Banner),&lt;br/&gt;Log BreakGlassEvent +&lt;br/&gt;1:1 High-Priority AuditLog" vertex="1">
+          <mxGeometry height="72" width="190" x="1810" y="55" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f6_governance_legend_3" parent="1" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;align=center;verticalAlign=middle;fillColor=#F8FAFC;strokeColor=#CBD5E1;strokeWidth=1.2;fontFamily=Helvetica;fontSize=11;fontColor=#334155;" value="&lt;b&gt;Legend:&lt;/b&gt; &amp;nbsp;&amp;nbsp;&lt;b&gt;Dark Pill&lt;/b&gt; = Start &amp;nbsp;|&amp;nbsp; &lt;span style=&#39;color:#16A34A;&#39;&gt;&lt;b&gt;Green Pill&lt;/b&gt;&lt;/span&gt; = Completed / Success End &amp;nbsp;|&amp;nbsp; &lt;span style=&#39;color:#DC2626;&#39;&gt;&lt;b&gt;Red Box/Pill&lt;/b&gt;&lt;/span&gt; = Error / Edge-Case Recovery &amp;nbsp;|&amp;nbsp; &lt;span style=&#39;color:#D97706;&#39;&gt;&lt;b&gt;Amber Diamond&lt;/b&gt;&lt;/span&gt; = Decision &amp;nbsp;|&amp;nbsp; &lt;span style=&#39;color:#0D9488;&#39;&gt;&lt;b&gt;Teal Box&lt;/b&gt;&lt;/span&gt; = System / State / Audit Action &amp;nbsp;|&amp;nbsp; &lt;b&gt;Dashed Arrow&lt;/b&gt; = Async / Fallback / Notification" vertex="1">
+          <mxGeometry height="40" width="2060" x="40" y="978" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f6_governance_e_4" edge="1" parent="1" source="p2_f6_governance_n_setup" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#EA580C;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f6_governance_n_apply" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="187" y="498" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2_f6_governance_e_5" edge="1" parent="1" source="p2_f6_governance_n_apply" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0.0;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#DC2626;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f6_governance_n_ver_q" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="370" y="193" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2_f6_governance_e_6" edge="1" parent="1" source="p2_f6_governance_n_ver_q" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#DC2626;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f6_governance_n_reject" value="No">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f6_governance_e_7" edge="1" parent="1" source="p2_f6_governance_n_reject" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.8;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#DC2626;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=6 4;" target="p2_f6_governance_n_apply" value="Resubmit">
+          <mxGeometry relative="1" x="-0.35" as="geometry">
+            <Array as="points">
+              <mxPoint x="420" y="317" />
+              <mxPoint x="420" y="445" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2_f6_governance_e_8" edge="1" parent="1" source="p2_f6_governance_n_ver_q" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#16A34A;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f6_governance_n_approve" value="Yes">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f6_governance_e_9" edge="1" parent="1" source="p2_f6_governance_n_approve" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#16A34A;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f6_governance_n_active" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f6_governance_e_10" edge="1" parent="1" source="p2_f6_governance_n_approve" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#0D9488;strokeWidth=1.5;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;dashed=1;dashPattern=6 4;" target="p2_f6_governance_n_exp_check" value="Track Expiry">
+          <mxGeometry relative="1" x="-0.3" as="geometry">
+            <Array as="points">
+              <mxPoint x="915" y="193" />
+              <mxPoint x="915" y="778" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2_f6_governance_e_11" edge="1" parent="1" source="p2_f6_governance_n_exp_check" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0.0;exitDx=0;exitDy=0;entryX=0.5;entryY=1.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#EA580C;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f6_governance_n_exp_alert" value="Expired">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f6_governance_e_12" edge="1" parent="1" source="p2_f6_governance_n_phi_req" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=0.5;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#334155;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f6_governance_n_rebac_q" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f6_governance_e_13" edge="1" parent="1" source="p2_f6_governance_n_rebac_q" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.75;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#16A34A;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f6_governance_n_audit_ok" value="Allowed">
+          <mxGeometry relative="1" x="-0.25" as="geometry">
+            <Array as="points">
+              <mxPoint x="1545" y="797" />
+              <mxPoint x="1545" y="896" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2_f6_governance_e_14" edge="1" parent="1" source="p2_f6_governance_n_audit_ok" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0.0;exitDx=0;exitDy=0;entryX=0.5;entryY=1.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#16A34A;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f6_governance_n_phi_ok" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f6_governance_e_15" edge="1" parent="1" source="p2_f6_governance_n_rebac_q" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.25;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#EA580C;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f6_governance_n_bg_q" value="No Care Link">
+          <mxGeometry relative="1" x="-0.2" as="geometry">
+            <Array as="points">
+              <mxPoint x="1360" y="759" />
+              <mxPoint x="1360" y="480" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2_f6_governance_e_16" edge="1" parent="1" source="p2_f6_governance_n_bg_q" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1.0;exitDx=0;exitDy=0;entryX=1.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#DC2626;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f6_governance_n_deny" value="No">
+          <mxGeometry relative="1" x="-0.25" as="geometry">
+            <Array as="points">
+              <mxPoint x="1462" y="898" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2_f6_governance_e_17" edge="1" parent="1" source="p2_f6_governance_n_bg_q" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.0;entryY=0.5;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#DC2626;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f6_governance_n_bg_just" value="Yes&lt;br/&gt;(Break-Glass)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_f6_governance_e_18" edge="1" parent="1" source="p2_f6_governance_n_bg_just" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=1.0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.2;entryY=0.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#DC2626;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f6_governance_n_bg_exec" value="Non-Empty&lt;br/&gt;Reason">
+          <mxGeometry relative="1" x="-0.2" as="geometry">
+            <Array as="points">
+              <mxPoint x="1888" y="480" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2_f6_governance_e_19" edge="1" parent="1" source="p2_f6_governance_n_bg_exec" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.65;exitY=0.0;exitDx=0;exitDy=0;entryX=0.65;entryY=1.0;entryDx=0;entryDy=0;endArrow=block;endFill=1;endSize=9;strokeColor=#DC2626;strokeWidth=1.6;fontFamily=Helvetica;fontSize=9.5;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;labelBorderColor=none;jumpStyle=arc;jumpSize=6;" target="p2_f6_governance_n_bg_review" value="Real-Time Alert">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
