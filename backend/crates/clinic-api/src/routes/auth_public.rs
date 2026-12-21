@@ -1,10 +1,23 @@
-//! Route skeleton for `auth_public` — generated 1:1 from `api/openapi.yaml`.
-//! Every OpenAPI operation is pre-registered so no endpoint is missed across Milestones 1–4.
+//! Thin HTTP route adapters for `auth_public` — aligned 1:1 with `api/openapi.yaml`.
+//! Strictly adheres to SRP: extracts inputs, delegates to `services::auth::*`, and maps `DomainError`.
 
-use crate::{error::ApiError, state::AppState};
+use crate::{
+    error::ApiError,
+    middleware::auth::{AuthContext, PublicContext},
+    services::auth,
+    state::AppState,
+};
 use axum::{
+    extract::State,
+    http::StatusCode,
     routing::{delete, get, post},
-    Router,
+    Json, Router,
+};
+use clinic_domain::identity_tenancy::auth_models::{
+    AuthTokenResponse, LoginRequest, MfaConfirmRequest, MfaConfirmResponse, MfaDisableRequest,
+    MfaSetupResponse, MfaVerifyRequest, PasswordResetAcceptedResponse, PasswordResetConfirmRequest,
+    PasswordResetRequestPayload, RefreshTokenRequest, RegisterRequest, RegisterResponse,
+    ResendOtpRequest, ResendOtpResponse, SsoExchangeRequest, VerifyOtpRequest,
 };
 use clinic_domain::shared::error::DomainError;
 
@@ -43,115 +56,167 @@ pub fn router() -> Router<AppState> {
         )
 }
 
-/// POST /auth/login [Milestone 1] — Sign in with email/phone + password (SCR-001)
-async fn auth_login() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
-        endpoint: "POST /auth/login",
-    }))
+async fn auth_register(
+    State(state): State<AppState>,
+    PublicContext(ctx): PublicContext,
+    Json(req): Json<RegisterRequest>,
+) -> Result<(StatusCode, Json<RegisterResponse>), ApiError> {
+    let resp = auth::registration::register(&state, &ctx, req)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok((StatusCode::CREATED, Json(resp)))
 }
-/// POST /auth/logout [Milestone 1] — Revoke current user session (SCR-008)
-async fn auth_logout() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
-        endpoint: "POST /auth/logout",
-    }))
+
+async fn auth_login(
+    State(state): State<AppState>,
+    PublicContext(ctx): PublicContext,
+    Json(req): Json<LoginRequest>,
+) -> Result<Json<AuthTokenResponse>, ApiError> {
+    let resp = auth::login::login(&state, &ctx, req)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(resp))
 }
-/// DELETE /auth/mfa [Milestone 1] — Disable MFA after password/TOTP re-verification (SCR-008; blocked for Admin/Doctor if policy mandates MFA)
-async fn auth_mfa_disable() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
-        endpoint: "DELETE /auth/mfa",
-    }))
+
+async fn auth_sso_exchange(
+    State(state): State<AppState>,
+    PublicContext(ctx): PublicContext,
+    Json(req): Json<SsoExchangeRequest>,
+) -> Result<Json<AuthTokenResponse>, ApiError> {
+    let resp = auth::login::sso_exchange(&state, &ctx, req)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(resp))
 }
-/// POST /auth/mfa/confirm [Milestone 1] — Confirm initial TOTP code to activate MFA (SCR-002, SCR-008)
-async fn auth_mfa_confirm() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
-        endpoint: "POST /auth/mfa/confirm",
-    }))
+
+async fn auth_verify_otp(
+    State(state): State<AppState>,
+    PublicContext(ctx): PublicContext,
+    Json(req): Json<VerifyOtpRequest>,
+) -> Result<Json<AuthTokenResponse>, ApiError> {
+    let resp = auth::registration::verify_otp(&state, &ctx, req)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(resp))
 }
-/// POST /auth/mfa/setup [Milestone 1] — Initialize TOTP MFA enrollment and return provisioning URI + backup codes (SCR-002, SCR-008)
-async fn auth_mfa_setup() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
-        endpoint: "POST /auth/mfa/setup",
-    }))
+
+async fn auth_resend_otp(
+    State(state): State<AppState>,
+    PublicContext(ctx): PublicContext,
+    Json(req): Json<ResendOtpRequest>,
+) -> Result<Json<ResendOtpResponse>, ApiError> {
+    let resp = auth::registration::resend_otp(&state, &ctx, req)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(resp))
 }
-/// POST /auth/mfa/verify [Milestone 1] — Complete login MFA challenge using TOTP or backup code (SCR-001)
-async fn auth_mfa_verify() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
-        endpoint: "POST /auth/mfa/verify",
-    }))
+
+async fn auth_mfa_setup(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+) -> Result<Json<MfaSetupResponse>, ApiError> {
+    let resp = auth::mfa::setup(&state, &ctx)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(resp))
 }
-/// POST /auth/otp/resend [Milestone 1] — Throttled OTP resend (SCR-002)
-async fn auth_resend_otp() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
-        endpoint: "POST /auth/otp/resend",
-    }))
+
+async fn auth_mfa_confirm(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Json(req): Json<MfaConfirmRequest>,
+) -> Result<Json<MfaConfirmResponse>, ApiError> {
+    let resp = auth::mfa::confirm(&state, &ctx, req)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(resp))
 }
-/// POST /auth/otp/verify [Milestone 1] — Verify 6-digit signup/contact OTP (SCR-002)
-async fn auth_verify_otp() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
-        endpoint: "POST /auth/otp/verify",
-    }))
+
+async fn auth_mfa_verify(
+    State(state): State<AppState>,
+    PublicContext(ctx): PublicContext,
+    Json(req): Json<MfaVerifyRequest>,
+) -> Result<Json<AuthTokenResponse>, ApiError> {
+    let resp = auth::mfa::verify(&state, &ctx, req)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(resp))
 }
-/// POST /auth/password-reset/confirm [Milestone 1] — Confirm password reset token and set new Argon2id password (SCR-003)
-async fn auth_password_reset_confirm() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
-        endpoint: "POST /auth/password-reset/confirm",
-    }))
+
+async fn auth_mfa_disable(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Json(req): Json<MfaDisableRequest>,
+) -> Result<StatusCode, ApiError> {
+    auth::mfa::disable(&state, &ctx, req)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(StatusCode::NO_CONTENT)
 }
-/// POST /auth/password-reset/request [Milestone 1] — Request password reset OTP/link without account enumeration (SCR-003)
-async fn auth_password_reset_request() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
-        endpoint: "POST /auth/password-reset/request",
-    }))
+
+async fn auth_refresh(
+    State(state): State<AppState>,
+    PublicContext(ctx): PublicContext,
+    Json(req): Json<RefreshTokenRequest>,
+) -> Result<Json<AuthTokenResponse>, ApiError> {
+    let resp = auth::session::refresh(&state, &ctx, req)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(resp))
 }
-/// POST /auth/refresh [Milestone 1] — Rotate refresh token and issue fresh 15-min access JWT (SCR-001)
-async fn auth_refresh() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
-        endpoint: "POST /auth/refresh",
-    }))
+
+async fn auth_logout(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+) -> Result<StatusCode, ApiError> {
+    auth::session::logout(&state, &ctx)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(StatusCode::NO_CONTENT)
 }
-/// POST /auth/register [Milestone 1] — Register a new Patient user account & send OTP (SCR-002)
-async fn auth_register() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
-        endpoint: "POST /auth/register",
-    }))
+
+async fn auth_password_reset_request(
+    State(state): State<AppState>,
+    PublicContext(ctx): PublicContext,
+    Json(req): Json<PasswordResetRequestPayload>,
+) -> Result<(StatusCode, Json<PasswordResetAcceptedResponse>), ApiError> {
+    let resp = auth::password_reset::request_reset(&state, &ctx, req)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok((StatusCode::ACCEPTED, Json(resp)))
 }
-/// POST /auth/sso/exchange [Milestone 1] — Exchange Apple / Google / Microsoft / ClinicSSO OIDC code (PKCE) for platform tokens (SCR-001)
-async fn auth_sso_exchange() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
-        endpoint: "POST /auth/sso/exchange",
-    }))
+
+async fn auth_password_reset_confirm(
+    State(state): State<AppState>,
+    PublicContext(ctx): PublicContext,
+    Json(req): Json<PasswordResetConfirmRequest>,
+) -> Result<StatusCode, ApiError> {
+    auth::password_reset::confirm_reset(&state, &ctx, req)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(StatusCode::NO_CONTENT)
 }
-/// GET /public/guest-invites/{token} [Milestone 1] — Validate scoped multi-party video invite token before joining (SCR-006)
+
+/// GET /public/guest-invites/{token} [Milestone 2]
 async fn public_inspect_guest_invite() -> Result<(), ApiError> {
     Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
+        milestone: 2,
         endpoint: "GET /public/guest-invites/{token}",
     }))
 }
-/// POST /public/guest-invites/{token}/join [Milestone 1] — Accept guest privacy notice and mint scoped LiveKit + WebSocket guest tokens (SCR-006)
+
+/// POST /public/guest-invites/{token}/join [Milestone 2]
 async fn public_accept_guest_invite() -> Result<(), ApiError> {
     Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
+        milestone: 2,
         endpoint: "POST /public/guest-invites/{token}/join",
     }))
 }
-/// GET /public/prescriptions/verify/{qrHash} [Milestone 1] — Public minimal-PHI eRx QR verification backed by verify_prescription_by_qr() (SCR-005)
+
+/// GET /public/prescriptions/verify/{qrHash} [Milestone 3]
 async fn public_verify_prescription_by_qr() -> Result<(), ApiError> {
     Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
+        milestone: 3,
         endpoint: "GET /public/prescriptions/verify/{qrHash}",
     }))
 }

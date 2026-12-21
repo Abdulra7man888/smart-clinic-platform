@@ -43,12 +43,18 @@ impl IntoResponse for ApiError {
         }
 
         let status = self.inner.status_code();
+        let retry_after = self.inner.retry_after_seconds();
         let problem = self.inner.to_problem(self.request_id);
         let mut resp = (status, Json(problem)).into_response();
         resp.headers_mut().insert(
             header::CONTENT_TYPE,
             HeaderValue::from_static("application/problem+json"),
         );
+        if let Some(secs) = retry_after {
+            if let Ok(hv) = HeaderValue::from_str(&secs.to_string()) {
+                resp.headers_mut().insert(header::RETRY_AFTER, hv);
+            }
+        }
         resp
     }
 }

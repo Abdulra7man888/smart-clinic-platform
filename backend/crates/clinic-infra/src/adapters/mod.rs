@@ -2,6 +2,10 @@
 //! Every external provider sits behind an async trait so `clinic-domain` & `clinic-api`
 //! stay 100% decoupled from vendor SDKs and run deterministically with local dev mocks.
 
+pub mod mocks;
+
+use crate::config::AppConfig;
+use crate::security::cipher::LocalDevFieldCipher;
 use clinic_domain::shared::error::DomainError;
 use std::future::Future;
 use std::pin::Pin;
@@ -116,4 +120,28 @@ pub struct AdapterRegistry {
     pub zatca: Arc<dyn ZatcaAdapter>,
     pub nphies: Arc<dyn NphiesAdapter>,
     pub ai_clinical: Arc<dyn AiClinicalAdapter>,
+}
+
+impl AdapterRegistry {
+    pub fn from_config(cfg: &AppConfig) -> Result<Self, DomainError> {
+        let cipher = Arc::new(LocalDevFieldCipher::from_hex(
+            &cfg.kms_local_master_key_hex,
+            &cfg.hmac_blind_index_key_hex,
+        )?);
+        Ok(Self {
+            cipher,
+            payment: Arc::new(mocks::MockPaymentGatewayAdapter::new(
+                &cfg.payment_primary_provider,
+            )),
+            storage: Arc::new(mocks::MockObjectStorageAdapter),
+            livekit: Arc::new(mocks::MockLiveKitAdapter),
+            notifications: Arc::new(mocks::MailpitNotificationAdapter::new(
+                cfg.smtp_host.clone(),
+                cfg.smtp_port,
+            )),
+            zatca: Arc::new(mocks::MockZatcaAdapter),
+            nphies: Arc::new(mocks::MockNphiesAdapter),
+            ai_clinical: Arc::new(mocks::MockAiClinicalAdapter),
+        })
+    }
 }

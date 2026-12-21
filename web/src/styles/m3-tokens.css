@@ -1,5 +1,5 @@
 /* ============================================================================
- * Material Design 3 Design Tokens (Material Design 3 — docs/06b-design-system-material3.md)
+ * Material Design 3 Design Tokens (docs/06b-design-system-material3.md)
  * Al-Shifa Medical Group Clinical Teal · Native Light & Dark · LTR & Arabic RTL
  * ============================================================================ */
 
@@ -76,15 +76,177 @@
   --clinical-critical-container: #690005;
 }
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 html,
 body {
   margin: 0;
   padding: 0;
+  min-height: 100%;
   background: var(--m3-surface);
   color: var(--m3-on-surface);
   font-family: var(--font-latin);
+  -webkit-font-smoothing: antialiased;
 }
 
 html[dir="rtl"] body {
   font-family: var(--font-arabic);
+}
+
+a {
+  color: var(--m3-primary);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* M3 Shell Layout */
+.m3-shell {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  min-height: 100vh;
+}
+
+.m3-nav-drawer {
+  background: var(--m3-surface-container-low);
+  border-inline-end: 1px solid var(--m3-outline-variant);
+  padding: 1.25rem 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.m3-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 1rem;
+  border-radius: var(--m3-radius-full);
+  color: var(--m3-on-surface-variant);
+  font-weight: 500;
+  font-size: 0.925rem;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.m3-nav-item:hover {
+  background: var(--m3-surface-container-high);
+  color: var(--m3-on-surface);
+  text-decoration: none;
+}
+
+.m3-nav-item[data-active="true"] {
+  background: var(--m3-secondary-container);
+  color: var(--m3-on-secondary-container);
+  font-weight: 600;
+}
+
+.m3-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.875rem 1.5rem;
+  background: var(--m3-surface-container-lowest);
+  border-bottom: 1px solid var(--m3-outline-variant);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.m3-content {
+  padding: 1.5rem;
+  max-width: 1180px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.m3-card {
+  background: var(--m3-surface-container-lowest);
+  border: 1px solid var(--m3-outline-variant);
+  border-radius: var(--m3-radius-lg);
+  padding: 1.5rem;
+}
+
+.m3-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1.25rem;
+  border-radius: var(--m3-radius-full);
+  border: 1px solid transparent;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: opacity 0.15s ease, background 0.15s ease;
+}
+
+.m3-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.m3-btn-filled {
+  background: var(--m3-primary);
+  color: var(--m3-on-primary);
+}
+
+.m3-btn-tonal {
+  background: var(--m3-secondary-container);
+  color: var(--m3-on-secondary-container);
+}
+
+.m3-btn-outlined {
+  background: transparent;
+  border-color: var(--m3-outline);
+  color: var(--m3-primary);
+}
+
+.m3-btn-critical {
+  background: var(--clinical-critical);
+  color: #ffffff;
+}
+
+.m3-input {
+  width: 100%;
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--m3-radius-sm);
+  border: 1px solid var(--m3-outline);
+  background: var(--m3-surface-container-lowest);
+  color: var(--m3-on-surface);
+  font-size: 0.95rem;
+}
+
+.m3-input:focus {
+  outline: 2px solid var(--m3-primary);
+  outline-offset: 1px;
+}
+
+.m3-banner {
+  padding: 0.875rem 1.1rem;
+  border-radius: var(--m3-radius-md);
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+@media (max-width: 860px) {
+  .m3-shell {
+    grid-template-columns: 1fr;
+  }
+  .m3-nav-drawer {
+    flex-direction: row;
+    overflow-x: auto;
+    border-inline-end: none;
+    border-bottom: 1px solid var(--m3-outline-variant);
+    padding: 0.5rem;
+  }
 }

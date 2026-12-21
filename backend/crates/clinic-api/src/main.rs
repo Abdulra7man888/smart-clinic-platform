@@ -17,11 +17,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let config = AppConfig::from_env()?;
     let pg_pool = create_pg_pool(&config.database_url, 20).await?;
     let addr: SocketAddr = config.api_bind_addr.parse()?;
-
-    let app = build_router(AppState {
-        db: RlsDb::new(pg_pool),
-        config,
-    });
+    let state = AppState::from_config(RlsDb::new(pg_pool), config).await?;
+    let app = build_router(state);
 
     info!(
         %addr,

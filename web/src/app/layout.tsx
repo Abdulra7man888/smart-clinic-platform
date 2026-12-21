@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "@/styles/m3-tokens.css";
+import { Providers } from "@/ui/Providers";
 
 export const metadata: Metadata = {
   title: "Al-Shifa Smart Clinic & Telemedicine Platform",
@@ -8,8 +9,10 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" dir="ltr" data-theme="light">
-      <body>{children}</body>
+    <html lang="en" dir="ltr" data-theme="light" suppressHydrationWarning>
+      <body>
+        <Providers>{children}</Providers>
+      </body>
     </html>
   );
 }
