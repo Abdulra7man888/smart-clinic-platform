@@ -1,6 +1,10 @@
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
+pub fn clamp_cursor_limit(limit: i64) -> i64 {
+    limit.clamp(1, 100)
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CursorPageMeta {
     pub limit: i64,

@@ -108,6 +108,27 @@ impl RlsDb {
     pub async fn begin_public_tx<'a>(&'a self) -> Result<Transaction<'a, Postgres>, DomainError> {
         self.begin_tx(&RequestContext::default()).await
     }
+
+    /// Strictly read-only (`SET TRANSACTION READ ONLY`) allowlisted transaction for non-PHI public
+    /// availability & published catalog lookups that cross tenant/patient boundaries:
+    /// - Doctor busy slot intervals `(scheduled_start_at, buffer_end_at)` for `SCR-012` / `SCR-045`
+    /// - Published doctor reviews (`is_published = TRUE`) with privacy-masked names
+    /// - Checkout promo-code rule previews (`POST /promo-codes/validate`, `POST /appointments/checkout`)
+    pub async fn begin_public_read_only_tx<'a>(
+        &'a self,
+    ) -> Result<Transaction<'a, Postgres>, DomainError> {
+        let mut tx = self
+            .begin_tx(&RequestContext {
+                is_platform_admin: true,
+                ..Default::default()
+            })
+            .await?;
+        sqlx::query("SET TRANSACTION READ ONLY")
+            .execute(&mut *tx)
+            .await
+            .map_err(map_sqlx_error)?;
+        Ok(tx)
+    }
 }
 
 /// Appends an event into `outbox_events` inside the caller's active ACID transaction.

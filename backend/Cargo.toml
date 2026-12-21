@@ -19,6 +19,7 @@ aes-gcm = "0.10"
 argon2 = "0.5"
 axum = { version = "0.7", features = ["ws", "macros"] }
 chrono = { version = "0.4", features = ["serde"] }
+chrono-tz = "0.10"
 data-encoding = "2"
 dotenvy = "0.15"
 ed25519-dalek = { version = "2", features = ["pkcs8", "rand_core"] }

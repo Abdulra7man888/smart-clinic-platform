@@ -1,6 +1,9 @@
 mod jobs;
 
-use clinic_infra::{adapters::AdapterRegistry, config::AppConfig, db::create_pg_pool};
+use clinic_infra::{
+    adapters::AdapterRegistry, config::AppConfig, db::create_pg_pool,
+    redis_store::ResilientRedisStore,
+};
 use sqlx::postgres::PgListener;
 use std::time::Duration;
 use tracing::{info, warn};
@@ -20,6 +23,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let cfg = AppConfig::from_env()?;
     let adapters = AdapterRegistry::from_config(&cfg)?;
+    let cache = ResilientRedisStore::connect(&cfg.redis_url).await;
     let pool = create_pg_pool(&cfg.worker_database_url, 10).await?;
 
     // Dedicated direct PostgreSQL connection for instant LISTEN/NOTIFY wake-up (AD-10)
@@ -54,6 +58,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             _ = reaper_tick.tick() => {
                 jobs::reap_stale_locks(&pool).await;
                 jobs::prune_processed_outbox(&pool).await;
+                jobs::sweep_expired_payment_holds(&pool, &cache).await;
+                jobs::sweep_expired_waitlist_offers(&pool).await;
             }
             _ = license_sweep_tick.tick() => {
                 jobs::sweep_expired_doctor_licenses(&pool, &adapters).await;
