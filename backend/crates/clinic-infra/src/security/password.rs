@@ -104,5 +104,13 @@ mod tests {
             .verify_password("WrongPassword!2026", &hash)
             .await
             .expect("verify bad"));
+
+        // Verify the Argon2id hash embedded in db/seeds/dev_seed.sql matches ClinicDemo!2026
+        const DEV_SEED_HASH: &str =
+            "$argon2id$v=19$m=65536,t=3,p=4$U21hcnRDbGluaWNEZXYyNg$VnWHPG0oc+4uwKWHSvLlqxHkPOhj8pz8jC5hNDig3HQ";
+        assert!(hasher
+            .verify_password("ClinicDemo!2026", DEV_SEED_HASH)
+            .await
+            .expect("verify dev seed hash"));
     }
 }

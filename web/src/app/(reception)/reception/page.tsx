@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { apiRequest, ApiClientError } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth-context";
+import { useI18n } from "@/lib/i18n";
 import { AppShell } from "@/ui/AppShell";
 import { Banner, Button, Card, StateView, StatusBadge } from "@/ui/primitives";
 import { WorkspaceGuard } from "@/ui/WorkspaceGuard";
@@ -21,6 +22,7 @@ import {
 
 export default function ReceptionMasterCalendarPage() {
   const { user, activeClinicId, headersCtx, applyAuthResponse, isHydrating } = useAuth();
+  const { t } = useI18n();
   const [branches, setBranches] = useState<BranchDto[]>([]);
   const [branchId, setBranchId] = useState("");
   const [baseDate, setBaseDate] = useState(() => toIsoDate(new Date()));
@@ -103,7 +105,7 @@ export default function ReceptionMasterCalendarPage() {
   };
 
   return (
-    <AppShell title="Reception Master Calendar" screenId="SCR-044">
+    <AppShell title={t("scr.044.title")} screenId="SCR-044">
       <WorkspaceGuard requireClinic>
         <div style={{ display: "grid", gap: "1.25rem" }}>
           {error && <Banner tone="critical">{error}</Banner>}

@@ -262,7 +262,7 @@ pub async fn create_appointment_and_invoice(
     let appt_id = Uuid::now_v7();
     let appt_number = format!(
         "APT-{}",
-        appt_id.simple().to_string()[..10].to_ascii_uppercase()
+        appt_id.simple().to_string()[20..].to_ascii_uppercase()
     );
     let hold_expires_at = Utc::now() + Duration::minutes(PAYMENT_HOLD_MINUTES);
 
@@ -314,7 +314,7 @@ pub async fn create_appointment_and_invoice(
     let inv_id = Uuid::now_v7();
     let inv_number = format!(
         "INV-{}",
-        inv_id.simple().to_string()[..10].to_ascii_uppercase()
+        inv_id.simple().to_string()[20..].to_ascii_uppercase()
     );
 
     // Draft -> insert items -> Issued (satisfies rls_insert_invoice_items & trg_01_invoice_items_lock)

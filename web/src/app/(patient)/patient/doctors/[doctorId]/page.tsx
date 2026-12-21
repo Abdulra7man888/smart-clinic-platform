@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { apiRequest, ApiClientError } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth-context";
+import { useI18n } from "@/lib/i18n";
 import { AppShell } from "@/ui/AppShell";
 import { Banner, Button, Card, StateView, StatusBadge } from "@/ui/primitives";
 import {
@@ -23,6 +24,7 @@ export default function DoctorProfileAndSlotsPage() {
   const router = useRouter();
   const doctorId = params?.doctorId ?? "";
   const { headersCtx, applyAuthResponse } = useAuth();
+  const { t } = useI18n();
 
   const [doctor, setDoctor] = useState<DoctorDetailDiscoveryDto | null>(null);
   const [reviews, setReviews] = useState<ReviewDto[]>([]);
@@ -85,7 +87,7 @@ export default function DoctorProfileAndSlotsPage() {
   };
 
   return (
-    <AppShell title="Doctor Profile & Real-Time Slots" screenId="SCR-012">
+    <AppShell title={t("scr.012.title")} screenId="SCR-012">
       <div style={{ display: "grid", gap: "1.25rem" }}>
         <div>
           <Link href="/patient/doctors">

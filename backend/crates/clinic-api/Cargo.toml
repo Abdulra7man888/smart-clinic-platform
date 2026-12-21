@@ -20,3 +20,8 @@ tower-http.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true
 uuid.workspace = true
+
+[dev-dependencies]
+clinic-worker = { path = "../clinic-worker" }
+data-encoding.workspace = true
+redis.workspace = true

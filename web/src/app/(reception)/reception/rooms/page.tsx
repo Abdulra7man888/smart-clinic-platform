@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { apiRequest, ApiClientError } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth-context";
+import { useI18n } from "@/lib/i18n";
 import { AppShell } from "@/ui/AppShell";
 import { Banner, Button, Card, StateView, StatusBadge } from "@/ui/primitives";
 import { WorkspaceGuard } from "@/ui/WorkspaceGuard";
@@ -19,6 +20,7 @@ const ROOM_STATUSES: RoomStatus[] = ["Available", "Occupied", "Cleaning", "Maint
 
 export default function ReceptionRoomBoardPage() {
   const { user, activeClinicId, headersCtx, applyAuthResponse, isHydrating } = useAuth();
+  const { t } = useI18n();
   const [branches, setBranches] = useState<BranchDto[]>([]);
   const [branchId, setBranchId] = useState("");
   const [board, setBoard] = useState<RoomBoardResponseDto | null>(null);
@@ -90,7 +92,7 @@ export default function ReceptionRoomBoardPage() {
   const availableRooms = board?.rooms.filter((c) => c.room.operational_status === "Available") ?? [];
 
   return (
-    <AppShell title="In-Clinic Room Assignment Board" screenId="SCR-046">
+    <AppShell title={t("scr.046.title")} screenId="SCR-046">
       <WorkspaceGuard requireClinic>
         <div style={{ display: "grid", gap: "1.25rem" }}>
           {error && <Banner tone="critical">{error}</Banner>}

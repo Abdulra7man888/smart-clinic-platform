@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { apiRequest, ApiClientError } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth-context";
+import { useI18n } from "@/lib/i18n";
 import { AppShell } from "@/ui/AppShell";
 import { Banner, Button, Card, StateView, StatusBadge } from "@/ui/primitives";
 import { WorkspaceGuard } from "@/ui/WorkspaceGuard";
@@ -16,6 +17,7 @@ import type { BranchDto, ClinicDto, DepartmentDto, RoomDto } from "@/features/id
 
 export default function AdminOrganizationPage() {
   const { user, activeClinicId, setActiveClinicId, headersCtx, applyAuthResponse, isHydrating } = useAuth();
+  const { t } = useI18n();
   const [clinics, setClinics] = useState<ClinicDto[]>([]);
   const [branches, setBranches] = useState<BranchDto[]>([]);
   const [departments, setDepartments] = useState<DepartmentDto[]>([]);
@@ -76,7 +78,7 @@ export default function AdminOrganizationPage() {
   };
 
   return (
-    <AppShell title="Organization, Branches, Departments & Rooms" screenId="SCR-056">
+    <AppShell title={t("scr.056.title")} screenId="SCR-056">
       <WorkspaceGuard>
       <div style={{ display: "grid", gap: "1.25rem" }}>
         {error && <Banner tone="critical">{error}</Banner>}

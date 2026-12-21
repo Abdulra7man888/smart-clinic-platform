@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { apiRequest, ApiClientError } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth-context";
+import { useI18n } from "@/lib/i18n";
 import { AppShell } from "@/ui/AppShell";
 import { Banner, Button, Card, StateView, StatusBadge, TextField } from "@/ui/primitives";
 import { WorkspaceGuard } from "@/ui/WorkspaceGuard";
@@ -10,6 +11,7 @@ import type { DoctorDetailDto, OffsetPageMeta } from "@/features/identity-tenanc
 
 export default function DoctorVerificationQueuePage() {
   const { user, activeClinicId, headersCtx, applyAuthResponse, isHydrating } = useAuth();
+  const { t } = useI18n();
   const [statusFilter, setStatusFilter] = useState<string>("Pending");
   const [doctors, setDoctors] = useState<DoctorDetailDto[]>([]);
   const [meta, setMeta] = useState<OffsetPageMeta | null>(null);
@@ -87,7 +89,7 @@ export default function DoctorVerificationQueuePage() {
   };
 
   return (
-    <AppShell title="Doctor Verification & License Queue" screenId="SCR-057">
+    <AppShell title={t("scr.057.title")} screenId="SCR-057">
       <WorkspaceGuard requireClinic>
       <div style={{ display: "grid", gap: "1rem" }}>
         {error && <Banner tone="critical">{error}</Banner>}

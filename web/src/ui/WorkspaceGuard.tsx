@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { useAuth } from "@/lib/auth-context";
+import { useI18n } from "@/lib/i18n";
 import { Button, StateView } from "./primitives";
 
 /**
@@ -17,20 +18,21 @@ export function WorkspaceGuard({
   children: React.ReactNode;
 }) {
   const { user, activeClinicId, isHydrating } = useAuth();
+  const { t } = useI18n();
 
   if (isHydrating) {
-    return <StateView state="loading" title="Restoring secure session..." />;
+    return <StateView state="loading" title={t("guard.restoring")} />;
   }
 
   if (!user) {
     return (
       <StateView
         state="empty"
-        title="Sign in required"
-        description="Please sign in to access this workspace."
+        title={t("guard.signInRequired")}
+        description={t("guard.signInDesc")}
         action={
           <Link href="/login">
-            <Button>Go to Sign In</Button>
+            <Button>{t("guard.goToSignIn")}</Button>
           </Link>
         }
       />
@@ -41,11 +43,11 @@ export function WorkspaceGuard({
     return (
       <StateView
         state="empty"
-        title="Select an active clinic workspace"
-        description="Choose a clinic from the top switcher or Organization Setup to continue."
+        title={t("guard.selectClinicTitle")}
+        description={t("guard.selectClinicDesc")}
         action={
           <Link href="/admin/organization">
-            <Button variant="tonal">Open Organization Setup</Button>
+            <Button variant="tonal">{t("guard.openOrgSetup")}</Button>
           </Link>
         }
       />

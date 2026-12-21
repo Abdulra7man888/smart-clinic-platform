@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { apiRequest, ApiClientError } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth-context";
+import { useI18n } from "@/lib/i18n";
 import { AppShell } from "@/ui/AppShell";
 import { Banner, Button, Card, StateView, StatusBadge, TextField } from "@/ui/primitives";
 import { WorkspaceGuard } from "@/ui/WorkspaceGuard";
@@ -11,6 +12,7 @@ import type { CursorPageMeta, PatientSummaryDto } from "@/features/identity-tena
 
 export default function DoctorRebacPatientsPage() {
   const { user, activeClinicId, headersCtx, applyAuthResponse, isHydrating } = useAuth();
+  const { t } = useI18n();
   const [query, setQuery] = useState("");
   const [patients, setPatients] = useState<PatientSummaryDto[]>([]);
   const [meta, setMeta] = useState<CursorPageMeta | null>(null);
@@ -47,7 +49,7 @@ export default function DoctorRebacPatientsPage() {
   }, [activeClinicId, isHydrating, loadPatients, user]);
 
   return (
-    <AppShell title="My Patients Directory (Strict ReBAC)" screenId="SCR-037">
+    <AppShell title={t("scr.037.title")} screenId="SCR-037">
       <WorkspaceGuard requireClinic>
       <div style={{ display: "grid", gap: "1rem" }}>
         {error && <Banner tone="critical">{error}</Banner>}

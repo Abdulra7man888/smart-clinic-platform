@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { apiRequest, ApiClientError } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth-context";
+import { useI18n } from "@/lib/i18n";
 import { AppShell } from "@/ui/AppShell";
 import { Banner, Button, Card, StateView, StatusBadge } from "@/ui/primitives";
 import { WorkspaceGuard } from "@/ui/WorkspaceGuard";
@@ -17,6 +18,7 @@ import {
 
 export default function DoctorSchedulePage() {
   const { user, activeClinicId, headersCtx, applyAuthResponse, isHydrating } = useAuth();
+  const { t } = useI18n();
   const [branches, setBranches] = useState<BranchDto[]>([]);
   const [templates, setTemplates] = useState<ScheduleTemplateDto[]>([]);
   const [overrides, setOverrides] = useState<ScheduleOverrideDto[]>([]);
@@ -78,7 +80,7 @@ export default function DoctorSchedulePage() {
     id ? branches.find((b) => b.id === id)?.name ?? id.slice(0, 8) : "All Branches";
 
   return (
-    <AppShell title="Doctor Schedule Templates & Overrides" screenId="SCR-029">
+    <AppShell title={t("scr.029.title")} screenId="SCR-029">
       <WorkspaceGuard requireClinic>
         <div style={{ display: "grid", gap: "1.25rem" }}>
           {error && <Banner tone="critical">{error}</Banner>}

@@ -1,9 +1,8 @@
-mod jobs;
-
 use clinic_infra::{
     adapters::AdapterRegistry, config::AppConfig, db::create_pg_pool,
     redis_store::ResilientRedisStore,
 };
+use clinic_worker::jobs;
 use sqlx::postgres::PgListener;
 use std::time::Duration;
 use tracing::{info, warn};

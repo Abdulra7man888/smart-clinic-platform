@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { apiRequest, ApiClientError } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth-context";
+import { useI18n } from "@/lib/i18n";
 import { AppShell } from "@/ui/AppShell";
 import { Banner, Button, Card, StatusBadge, TextField } from "@/ui/primitives";
 import { WorkspaceGuard } from "@/ui/WorkspaceGuard";
@@ -21,6 +22,7 @@ import {
 
 export default function ReceptionAssistedBookPage() {
   const { user, activeClinicId, headersCtx, applyAuthResponse, isHydrating } = useAuth();
+  const { t } = useI18n();
   const [branches, setBranches] = useState<BranchDto[]>([]);
   const [doctors, setDoctors] = useState<DoctorDiscoveryCardDto[]>([]);
   const [rooms, setRooms] = useState<RoomDto[]>([]);
@@ -168,7 +170,7 @@ export default function ReceptionAssistedBookPage() {
   };
 
   return (
-    <AppShell title="Assisted Phone & Walk-In Booking" screenId="SCR-045">
+    <AppShell title={t("scr.045.title")} screenId="SCR-045">
       <WorkspaceGuard requireClinic>
         <div style={{ display: "grid", gap: "1.25rem" }}>
           {error && <Banner tone="critical">{error}</Banner>}
