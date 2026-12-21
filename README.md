@@ -2,7 +2,7 @@
 
 **Al-Shifa Medical Group** — An enterprise-grade, multi-clinic outpatient operations and telemedicine platform built for **strict clinical data integrity, zero double-booking, HIPAA/GDPR/PDPL compliance, bilingual EN/AR (RTL) UX, and high-concurrency real-time care delivery**.
 
-[![CI](https://github.com/Abdulra7man888/smart-clinic-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/Abdulra7man888/smart-clinic-platform/actions/workflows/ci.yml)
+[![CI](https://github.com/Abdulra7man888/smart-clinic-platform/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Abdulra7man888/smart-clinic-platform/actions/workflows/ci.yml)
 
 ---
 
@@ -242,3 +242,4 @@ npm run lint
 - [Information Architecture & 63-Screen Inventory](docs/05-information-architecture-screen-inventory.md)
 - [Database Design Specification (PostgreSQL 16+)](docs/07-database-design.md)
 - [System Architecture, RBAC/ReBAC & API Specification](docs/08-system-architecture.md)
+- [Engineering Standards, Design Patterns & Algorithmic Trade-Offs](docs/09-engineering-standards.md)
