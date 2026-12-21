@@ -1,4 +1,6 @@
-//! Bounded Context 4: EHR & Clinical Documentation (12 tables)
-//! Owns writes to: clinical_note_templates, triage_questionnaires, encounters, triage_intakes,
-//! clinical_notes, note_amendments, diagnoses, allergies, medical_attachments, referrals,
-//! care_plans, care_plan_tasks.
+//! Bounded Context 4: EHR & Clinical Documentation (12 tables).
+//! Pure domain models, validation policies, clinical red-flag assessment,
+//! and explicit attachment quarantine finite state machine (zero SQL/HTTP deps).
+
+pub mod attachments;
+pub mod triage;

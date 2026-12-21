@@ -60,7 +60,12 @@ export default function PatientDashboardPage() {
                         {new Date(data.next_appointment.scheduled_start_at).toLocaleString()}
                       </div>
                     </div>
-                    <StatusBadge label={data.next_appointment.status} tone="success" />
+                    <div style={{ display: "flex", gap: "0.5rem", alignItems: "center", flexWrap: "wrap" }}>
+                      <StatusBadge label={data.next_appointment.status} tone="success" />
+                      <Link href={`/patient/appointments/${data.next_appointment.id}/triage`}>
+                        <Button variant="tonal">{t("scr.014.preVisitTriage")}</Button>
+                      </Link>
+                    </div>
                   </div>
                 ) : (
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "0.75rem" }}>

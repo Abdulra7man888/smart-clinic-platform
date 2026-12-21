@@ -19,6 +19,11 @@ pub struct AppConfig {
     pub sso_adapter_mode: String,
     pub smtp_host: String,
     pub smtp_port: u16,
+    pub clamav_mode: String,
+    pub clamav_host: String,
+    pub clamav_port: u16,
+    pub s3_endpoint: String,
+    pub s3_bucket: String,
     pub cors_allowed_origins: Vec<String>,
 }
 
@@ -45,6 +50,10 @@ impl fmt::Debug for AppConfig {
             .field("sso_adapter_mode", &self.sso_adapter_mode)
             .field("smtp_host", &self.smtp_host)
             .field("smtp_port", &self.smtp_port)
+            .field("clamav_mode", &self.clamav_mode)
+            .field("clamav_host", &self.clamav_host)
+            .field("clamav_port", &self.clamav_port)
+            .field("s3_bucket", &self.s3_bucket)
             .finish()
     }
 }
@@ -91,6 +100,15 @@ impl AppConfig {
                 .ok()
                 .and_then(|v| v.parse().ok())
                 .unwrap_or(1025),
+            clamav_mode: env::var("CLAMAV_MODE").unwrap_or_else(|_| "mock".to_string()),
+            clamav_host: env::var("CLAMAV_HOST").unwrap_or_else(|_| "localhost".to_string()),
+            clamav_port: env::var("CLAMAV_PORT")
+                .ok()
+                .and_then(|v| v.parse().ok())
+                .unwrap_or(3310),
+            s3_endpoint: env::var("S3_ENDPOINT")
+                .unwrap_or_else(|_| "http://localhost:9000".to_string()),
+            s3_bucket: env::var("S3_BUCKET").unwrap_or_else(|_| "smart-clinic-private".to_string()),
             cors_allowed_origins: cors_raw
                 .split(',')
                 .map(|s| s.trim().to_string())
@@ -120,6 +138,11 @@ impl AppConfig {
             sso_adapter_mode: "mock".to_string(),
             smtp_host: "localhost".to_string(),
             smtp_port: 1025,
+            clamav_mode: "mock".to_string(),
+            clamav_host: "localhost".to_string(),
+            clamav_port: 3310,
+            s3_endpoint: "http://localhost:9000".to_string(),
+            s3_bucket: "smart-clinic-private".to_string(),
             cors_allowed_origins: vec!["http://localhost:3000".to_string()],
         }
     }

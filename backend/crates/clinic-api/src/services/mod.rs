@@ -1,4 +1,5 @@
 pub mod appointments;
+pub mod attachments;
 pub mod auth;
 pub mod booking;
 pub mod checkout_payments;
@@ -7,4 +8,5 @@ pub mod doctor_staff;
 pub mod org;
 pub mod patients;
 pub mod schedules;
+pub mod triage;
 pub mod waitlist;

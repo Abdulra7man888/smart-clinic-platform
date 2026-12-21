@@ -244,6 +244,11 @@ export default function PatientAppointmentsPage() {
                     </div>
                     <div style={{ display: "flex", gap: "0.5rem", alignItems: "center", flexWrap: "wrap" }}>
                       <StatusBadge label={a.status} tone={appointmentStatusTone(a.status)} />
+                      {(a.status === "Scheduled" || a.status === "CheckedIn") && (
+                        <Link href={`/patient/appointments/${a.id}/triage`}>
+                          <Button variant="tonal">{t("scr.014.preVisitTriage")}</Button>
+                        </Link>
+                      )}
                       {a.status === "Scheduled" && (
                         <Button variant="filled" disabled={busy} onClick={() => void handleCheckIn(a)}>
                           Check In
