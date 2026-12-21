@@ -322,7 +322,7 @@ pub async fn ensure_or_claim_patient_profile(
     };
     let mrn = format!(
         "MRN-{}",
-        Uuid::now_v7().simple().to_string()[..12].to_ascii_uppercase()
+        Uuid::now_v7().simple().to_string()[20..].to_ascii_uppercase()
     );
 
     sqlx::query_scalar::<_, Uuid>(

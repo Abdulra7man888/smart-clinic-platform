@@ -2,12 +2,12 @@ mod common;
 
 use axum::http::{Method, StatusCode};
 use chrono::{Duration, NaiveDate, Utc};
-use common::{ClinicFixture, TestHarness};
+use common::{unique_suffix, ClinicFixture, TestHarness};
 use serde_json::json;
 use uuid::Uuid;
 
 async fn setup_booked_patient(h: &TestHarness, tag: &str) -> (String, Uuid) {
-    let suffix = &Uuid::now_v7().simple().to_string()[..8];
+    let suffix = unique_suffix();
     let auth = h
         .register_and_verify_patient(
             Some(&format!("{tag}.{suffix}@test.local")),

@@ -80,7 +80,7 @@ pub async fn create_follow_up_appointment(
     let appt_id = Uuid::now_v7();
     let appt_number = format!(
         "FUP-{}",
-        appt_id.simple().to_string()[..10].to_ascii_uppercase()
+        appt_id.simple().to_string()[20..].to_ascii_uppercase()
     );
 
     let sql = format!(

@@ -402,7 +402,7 @@ async fn enqueue_worker_slot_released(
         r#"
         INSERT INTO outbox_events (clinic_id, topic, payload, idempotency_key)
         VALUES ($1, $2, $3, $4)
-        ON CONFLICT (idempotency_key) DO NOTHING
+        ON CONFLICT DO NOTHING
         "#,
     )
     .bind(clinic_id)

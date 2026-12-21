@@ -2,7 +2,7 @@ mod common;
 
 use axum::http::{Method, StatusCode};
 use chrono::{Duration, Utc};
-use common::{TestHarness, TEST_PASSWORD};
+use common::{unique_suffix, TestHarness, TEST_PASSWORD};
 use serde_json::json;
 use uuid::Uuid;
 
@@ -76,7 +76,7 @@ async fn doctor_verification_approval_and_license_expiry_sweeper() {
     };
 
     let fix = h.create_clinic_fixture("docver").await;
-    let suffix = &Uuid::now_v7().simple().to_string()[..8];
+    let suffix = unique_suffix();
     let pw_hash = h
         .state
         .passwords
@@ -203,7 +203,7 @@ async fn dependent_profile_header_scoping_and_patient_isolation() {
         return;
     };
 
-    let suffix = &Uuid::now_v7().simple().to_string()[..8];
+    let suffix = unique_suffix();
     let guardian_auth = h
         .register_and_verify_patient(
             Some(&format!("guardian.{suffix}@test.local")),

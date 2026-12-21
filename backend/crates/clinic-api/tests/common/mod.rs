@@ -35,6 +35,12 @@ use uuid::Uuid;
 
 pub const TEST_PASSWORD: &str = "ClinicTest!2026#Safe";
 
+/// Returns the 48-bit random tail of a UUIDv7 (never the timestamp prefix) so sequential
+/// and concurrent tests in the same millisecond never collide on unique constraints.
+pub fn unique_suffix() -> String {
+    Uuid::now_v7().simple().to_string()[20..].to_string()
+}
+
 pub struct TestResponse {
     pub status: StatusCode,
     pub headers: HeaderMap,

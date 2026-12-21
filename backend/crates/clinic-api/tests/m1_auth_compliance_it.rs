@@ -2,7 +2,7 @@ mod common;
 
 use axum::http::{Method, StatusCode};
 use chrono::{Duration, Utc};
-use common::{TestHarness, TEST_PASSWORD};
+use common::{unique_suffix, TestHarness, TEST_PASSWORD};
 use serde_json::json;
 use uuid::Uuid;
 
@@ -12,7 +12,7 @@ async fn auth_signup_mfa_and_refresh_reuse_revokes_session_family() {
         return;
     };
 
-    let suffix = &Uuid::now_v7().simple().to_string()[..8];
+    let suffix = unique_suffix();
     let email = format!("auth.it.{suffix}@test.local");
 
     // 1. Register -> OTP outbox -> verify OTP -> active tokens
@@ -128,7 +128,7 @@ async fn mandatory_consent_gate_blocks_until_signed() {
 
     h.ensure_global_mandatory_consent().await;
     let fix = h.create_clinic_fixture("consent").await;
-    let suffix = &Uuid::now_v7().simple().to_string()[..8];
+    let suffix = unique_suffix();
     let email = format!("consent.{suffix}@test.local");
     let auth = h
         .register_and_verify_patient(Some(&email), None, "Consent Gate Patient")
@@ -148,7 +148,7 @@ async fn mandatory_consent_gate_blocks_until_signed() {
         "preferred_date_to": d2
     });
 
-    // Blocked with 403 CONSENT_REQUIRED + pending_templates before signing
+    // Blocked with 428 CONSENT_UPDATE_REQUIRED + pending_templates before signing
     let blocked = h
         .request(
             Method::POST,
@@ -158,8 +158,8 @@ async fn mandatory_consent_gate_blocks_until_signed() {
             Some(waitlist_payload.clone()),
         )
         .await;
-    assert_eq!(blocked.status, StatusCode::FORBIDDEN);
-    assert_eq!(blocked.body["code"], json!("CONSENT_REQUIRED"));
+    assert_eq!(blocked.status, StatusCode::PRECONDITION_REQUIRED);
+    assert_eq!(blocked.body["code"], json!("CONSENT_UPDATE_REQUIRED"));
     assert!(
         blocked.body["pending_templates"]
             .as_array()
@@ -245,7 +245,7 @@ async fn break_glass_permits_audited_read_blocks_writes_and_honors_early_revoke(
     };
 
     let fix = h.create_clinic_fixture("bg").await;
-    let suffix = &Uuid::now_v7().simple().to_string()[..8];
+    let suffix = unique_suffix();
     let patient_auth = h
         .register_and_verify_patient(
             Some(&format!("bg.patient.{suffix}@test.local")),

@@ -1,7 +1,7 @@
 //! Isolated Database Fixture Factory for live PG16 integration tests.
 //! Every fixture uses randomized UUIDv7 suffixes so tests run concurrently without collisions.
 
-use super::{TestHarness, TEST_PASSWORD};
+use super::{unique_suffix, TestHarness, TEST_PASSWORD};
 use chrono::{Datelike, Duration, NaiveDate, NaiveTime, Utc};
 use uuid::Uuid;
 
@@ -57,7 +57,7 @@ impl TestHarness {
     }
 
     pub async fn create_clinic_fixture(&self, tag: &str) -> ClinicFixture {
-        let suffix = &Uuid::now_v7().simple().to_string()[..8];
+        let suffix = unique_suffix();
         let pw_hash = self
             .state
             .passwords

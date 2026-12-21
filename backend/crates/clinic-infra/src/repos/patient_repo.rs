@@ -178,7 +178,7 @@ pub async fn create_dependent(
 ) -> Result<PatientProfileView, DomainError> {
     let mrn = format!(
         "MRN-{}",
-        Uuid::now_v7().simple().to_string()[..12].to_ascii_uppercase()
+        Uuid::now_v7().simple().to_string()[20..].to_ascii_uppercase()
     );
     let (nid_enc, nid_hash) = match req.national_id_value.as_deref() {
         Some(v) if !v.trim().is_empty() => (
@@ -233,7 +233,7 @@ pub async fn create_walk_in_patient(
 ) -> Result<PatientProfileView, DomainError> {
     let mrn = format!(
         "MRN-{}",
-        Uuid::now_v7().simple().to_string()[..12].to_ascii_uppercase()
+        Uuid::now_v7().simple().to_string()[20..].to_ascii_uppercase()
     );
     let (nid_enc, nid_hash) = match req.national_id_value.as_deref() {
         Some(v) if !v.trim().is_empty() => (

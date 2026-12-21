@@ -137,11 +137,14 @@ pub async fn enqueue_outbox(
     tx: &mut Transaction<'_, Postgres>,
     event: &NewOutboxEvent,
 ) -> Result<(), DomainError> {
+    // Bare `ON CONFLICT DO NOTHING` (no named arbiter column) avoids PostgreSQL 16 evaluating
+    // SELECT RLS policies on write-only `outbox_events` for `app_runtime` while preserving
+    // idempotency on `UNIQUE (idempotency_key)`.
     sqlx::query(
         r#"
         INSERT INTO outbox_events (clinic_id, topic, payload, idempotency_key)
         VALUES ($1, $2, $3, $4)
-        ON CONFLICT (idempotency_key) DO NOTHING
+        ON CONFLICT DO NOTHING
         "#,
     )
     .bind(event.clinic_id)
