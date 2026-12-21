@@ -3133,8 +3133,7 @@ paths:
   /video-sessions/{id}/ai-scribe/start:
     post:
       tags:
-      - Engagement
-      - AI & Compliance
+      - Engagement, AI & Compliance
       operationId: startAiAmbientScribe
       summary: Activate AI Ambient Scribe (strictly blocked unless two active AIScribe ConsentRecords exist) (SCR-031)
       parameters:
@@ -3165,8 +3164,7 @@ paths:
   /video-sessions/{id}/ai-transcript:
     get:
       tags:
-      - Engagement
-      - AI & Compliance
+      - Engagement, AI & Compliance
       operationId: getAiTranscript
       summary: Retrieve AI Scribe status and draft SOAP JSON for doctor review (SCR-031)
       parameters:
@@ -7274,8 +7272,7 @@ paths:
   /notifications:
     get:
       tags:
-      - Engagement
-      - AI & Compliance
+      - Engagement, AI & Compliance
       operationId: listNotifications
       summary: Global Notification Center feed across all 6 roles (SCR-009)
       parameters:
@@ -7320,8 +7317,7 @@ paths:
   /notifications/{id}/read:
     post:
       tags:
-      - Engagement
-      - AI & Compliance
+      - Engagement, AI & Compliance
       operationId: markNotificationRead
       summary: Mark single notification read (SCR-009)
       parameters:
@@ -7345,8 +7341,7 @@ paths:
   /notifications/read-all:
     post:
       tags:
-      - Engagement
-      - AI & Compliance
+      - Engagement, AI & Compliance
       operationId: markAllNotificationsRead
       summary: Mark all notifications read for authenticated user (SCR-009)
       responses:
@@ -7361,8 +7356,7 @@ paths:
   /encounters/{id}/review:
     post:
       tags:
-      - Engagement
-      - AI & Compliance
+      - Engagement, AI & Compliance
       operationId: submitEncounterReview
       summary: Patient submits post-visit 1-5 star rating & feedback (triggers live Doctor rating roll-up) (SCR-019)
       parameters:
@@ -7412,8 +7406,7 @@ paths:
   /compliance/break-glass:
     post:
       tags:
-      - Engagement
-      - AI & Compliance
+      - Engagement, AI & Compliance
       operationId: activateBreakGlassOverride
       summary: Clinician-only (Doctor/Nurse) Break-Glass emergency override writing 1:1 Critical AuditLog + 30m default Read-Only
         EHR window & immediate Admin alert (SCR-007 -> SCR-037B)
@@ -7454,8 +7447,7 @@ paths:
   /compliance/break-glass/{id}/revoke:
     post:
       tags:
-      - Engagement
-      - AI & Compliance
+      - Engagement, AI & Compliance
       operationId: revokeBreakGlassEarly
       summary: Clinician ends active Break-Glass session early from SCR-037B red banner (AD-12)
       parameters:
@@ -7484,8 +7476,7 @@ paths:
   /compliance/break-glass/{id}/review:
     post:
       tags:
-      - Engagement
-      - AI & Compliance
+      - Engagement, AI & Compliance
       operationId: reviewBreakGlassEvent
       summary: Admin completes mandatory post-incident audit review of a BreakGlassEvent (SCR-061)
       parameters:

@@ -1,0 +1,75 @@
+name: Smart Clinic CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  database-migrations-and-rls:
+    name: PostgreSQL 16 Migrations (0001-0012) & RLS/Trigger Suite
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: smart_clinic
+          POSTGRES_USER: app_owner
+          POSTGRES_PASSWORD: ci_owner_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply SQL migrations 0001..0012
+        env:
+          PGPASSWORD: ci_owner_password
+        run: |
+          for f in $(ls db/migrations/*.sql | sort); do
+            echo "Applying $f..."
+            psql -v ON_ERROR_STOP=1 -h localhost -U app_owner -d smart_clinic -f "$f"
+          done
+      - name: Provision NOBYPASSRLS runtime & worker roles
+        env:
+          PGPASSWORD: ci_owner_password
+        run: |
+          psql -v ON_ERROR_STOP=1 -h localhost -U app_owner -d smart_clinic -c "
+            CREATE ROLE clinic_api_user LOGIN PASSWORD 'ci_api_pw' NOBYPASSRLS NOSUPERUSER NOCREATEDB NOCREATEROLE;
+            GRANT app_runtime TO clinic_api_user;
+            CREATE ROLE clinic_worker_user LOGIN PASSWORD 'ci_worker_pw' NOBYPASSRLS NOSUPERUSER NOCREATEDB NOCREATEROLE;
+            GRANT app_worker TO clinic_worker_user;
+          "
+      - name: Run automated PG16 RLS & trigger verification suite
+        env:
+          PGPASSWORD: ci_owner_password
+        run: |
+          psql -v ON_ERROR_STOP=1 -h localhost -U app_owner -d smart_clinic -f db/tests/verify_migrations_and_rls.sql
+
+  contracts-validation:
+    name: OpenAPI 3.1.1 & AsyncAPI 3.0.1 Integrity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml
+      - name: Validate OpenAPI/AsyncAPI refs, paths & envelopes
+        run: python scripts/validate_contracts.py
+
+  rust-backend:
+    name: Rust 4-Crate Workspace (fmt, clippy, test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - run: cargo fmt --manifest-path backend/Cargo.toml --all -- --check
+      - run: cargo clippy --manifest-path backend/Cargo.toml --workspace --all-targets -- -D warnings
+      - run: cargo test --manifest-path backend/Cargo.toml --workspace

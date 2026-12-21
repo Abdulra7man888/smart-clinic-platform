@@ -1,0 +1,90 @@
+/* ============================================================================
+ * Material Design 3 Design Tokens (Phase 4B — docs/06b-phase4-design-system-m3.md)
+ * Al-Shifa Medical Group Clinical Teal · Native Light & Dark · LTR & Arabic RTL
+ * ============================================================================ */
+
+:root,
+[data-theme="light"] {
+  --m3-primary: #007a78;
+  --m3-on-primary: #ffffff;
+  --m3-primary-container: #b7f0ec;
+  --m3-on-primary-container: #00201f;
+
+  --m3-secondary: #4a6362;
+  --m3-on-secondary: #ffffff;
+  --m3-secondary-container: #cce8e6;
+  --m3-on-secondary-container: #051f1f;
+
+  --m3-surface: #f7fafa;
+  --m3-surface-container-lowest: #ffffff;
+  --m3-surface-container-low: #f1f5f5;
+  --m3-surface-container: #ebf0f0;
+  --m3-surface-container-high: #e5eaea;
+  --m3-surface-container-highest: #dfe4e4;
+  --m3-on-surface: #181c1c;
+  --m3-on-surface-variant: #3f4948;
+  --m3-outline: #6f7978;
+  --m3-outline-variant: #bec8c7;
+
+  /* Clinical Safety Semantic Tokens */
+  --clinical-success: #1b6d32;
+  --clinical-success-container: #d8f5df;
+  --clinical-warning: #9a5200;
+  --clinical-warning-container: #ffebcf;
+  --clinical-critical: #ba1a1a;
+  --clinical-critical-container: #ffdad6;
+
+  /* M3 Shape & Spacing */
+  --m3-radius-xs: 4px;
+  --m3-radius-sm: 8px;
+  --m3-radius-md: 12px;
+  --m3-radius-lg: 16px;
+  --m3-radius-xl: 28px;
+  --m3-radius-full: 999px;
+
+  --font-latin: "Roboto", system-ui, -apple-system, sans-serif;
+  --font-arabic: "Cairo", system-ui, sans-serif;
+}
+
+[data-theme="dark"] {
+  --m3-primary: #4dd8d0;
+  --m3-on-primary: #003735;
+  --m3-primary-container: #00504e;
+  --m3-on-primary-container: #b7f0ec;
+
+  --m3-secondary: #b0ccca;
+  --m3-on-secondary: #1b3534;
+  --m3-secondary-container: #324b4a;
+  --m3-on-secondary-container: #cce8e6;
+
+  --m3-surface: #0e1414;
+  --m3-surface-container-lowest: #090f0f;
+  --m3-surface-container-low: #171d1d;
+  --m3-surface-container: #1b2121;
+  --m3-surface-container-high: #252b2b;
+  --m3-surface-container-highest: #303636;
+  --m3-on-surface: #dfe4e4;
+  --m3-on-surface-variant: #bec8c7;
+  --m3-outline: #889392;
+  --m3-outline-variant: #3f4948;
+
+  --clinical-success: #66d983;
+  --clinical-success-container: #0d3a19;
+  --clinical-warning: #ffb866;
+  --clinical-warning-container: #4a2900;
+  --clinical-critical: #ffb4ab;
+  --clinical-critical-container: #690005;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--m3-surface);
+  color: var(--m3-on-surface);
+  font-family: var(--font-latin);
+}
+
+html[dir="rtl"] body {
+  font-family: var(--font-arabic);
+}

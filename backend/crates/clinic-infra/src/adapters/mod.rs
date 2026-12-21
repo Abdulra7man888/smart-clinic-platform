@@ -1,15 +1,119 @@
-//! Trait-based external integration boundaries (AD-14).
-//! Primary v1.0 payment gateway: Moyasar (KSA Mada/ApplePay/STCPay/Cards).
-//! Local dev/CI uses deterministic mocks/emulators for KMS, ZATCA, NPHIES, Pharmacy, Comms & AI.
+//! Complete 8-Adapter External Integration Boundary (AD-14).
+//! Every external provider sits behind an async trait so `clinic-domain` & `clinic-api`
+//! stay 100% decoupled from vendor SDKs and run deterministically with local dev mocks.
 
 use clinic_domain::shared::error::DomainError;
+use std::future::Future;
+use std::pin::Pin;
+use std::sync::Arc;
+use uuid::Uuid;
 
+pub type BoxFuture<'a, T> = Pin<Box<dyn Future<Output = T> + Send + 'a>>;
+
+/// 1. Cloud KMS AEAD Envelope Encryption + HMAC-SHA256 Blind Indexing (AD-4, AD-11).
 pub trait FieldCipher: Send + Sync {
     fn encrypt(&self, plaintext: &[u8], key_version: i16) -> Result<Vec<u8>, DomainError>;
     fn decrypt(&self, ciphertext: &[u8], key_version: i16) -> Result<Vec<u8>, DomainError>;
     fn blind_index_hmac(&self, normalized_value: &str) -> Result<String, DomainError>;
 }
 
+/// 2. Payment Gateway Adapter — Primary v1.0: Moyasar (KSA Mada/ApplePay/STCPay/Cards).
 pub trait PaymentGatewayAdapter: Send + Sync {
     fn provider_name(&self) -> &'static str;
+    fn capture_or_hold<'a>(
+        &'a self,
+        idempotency_key: &'a str,
+        amount_minor_units: i64,
+        currency: &'a str,
+        source_token: &'a str,
+    ) -> BoxFuture<'a, Result<String, DomainError>>;
+    fn refund<'a>(
+        &'a self,
+        idempotency_key: &'a str,
+        gateway_tx_id: &'a str,
+        amount_minor_units: i64,
+    ) -> BoxFuture<'a, Result<String, DomainError>>;
+}
+
+/// 3. Private S3-Compatible Object Storage (MinIO locally / KSA S3 in prod).
+pub trait ObjectStorageAdapter: Send + Sync {
+    fn presign_put<'a>(
+        &'a self,
+        storage_key: &'a str,
+        content_type: &'a str,
+        ttl_seconds: u64,
+    ) -> BoxFuture<'a, Result<String, DomainError>>;
+    fn presign_get<'a>(
+        &'a self,
+        storage_key: &'a str,
+        ttl_seconds: u64,
+    ) -> BoxFuture<'a, Result<String, DomainError>>;
+    fn promote_from_quarantine<'a>(
+        &'a self,
+        quarantine_key: &'a str,
+        clinical_key: &'a str,
+    ) -> BoxFuture<'a, Result<(), DomainError>>;
+}
+
+/// 4. LiveKit WebRTC SFU Adapter (DTLS-SRTP rooms, scoped <=15m JWTs, Egress).
+pub trait LiveKitAdapter: Send + Sync {
+    fn mint_room_token(
+        &self,
+        room_name: &str,
+        identity: &str,
+        display_name: &str,
+        can_publish: bool,
+        ttl_seconds: u64,
+    ) -> Result<String, DomainError>;
+}
+
+/// 5. Multi-Channel Notification Adapter (Email/Mailpit, SMS, Push, WhatsApp).
+pub trait NotificationAdapter: Send + Sync {
+    fn dispatch<'a>(
+        &'a self,
+        channel: &'a str,
+        recipient: &'a str,
+        title: &'a str,
+        body: &'a str,
+    ) -> BoxFuture<'a, Result<String, DomainError>>;
+}
+
+/// 6. ZATCA Phase 2 (Fatoora) UBL 2.1 XML Clearance & Reporting Adapter.
+pub trait ZatcaAdapter: Send + Sync {
+    fn report_or_clear<'a>(
+        &'a self,
+        invoice_id: Uuid,
+        invoice_type: &'a str,
+    ) -> BoxFuture<'a, Result<String, DomainError>>;
+}
+
+/// 7. Saudi NPHIES / Insurance Eligibility & Claims Adapter.
+pub trait NphiesAdapter: Send + Sync {
+    fn verify_eligibility<'a>(
+        &'a self,
+        insurer_code: &'a str,
+        member_id: &'a str,
+    ) -> BoxFuture<'a, Result<bool, DomainError>>;
+}
+
+/// 8. AI Clinical Engine (Consented Ambient Scribe + Lab Report PDF OCR).
+pub trait AiClinicalAdapter: Send + Sync {
+    fn extract_lab_ocr<'a>(
+        &'a self,
+        attachment_id: Uuid,
+        storage_key: &'a str,
+    ) -> BoxFuture<'a, Result<serde_json::Value, DomainError>>;
+}
+
+/// Centralized DI container injected into `clinic-api` & `clinic-worker` state.
+#[derive(Clone)]
+pub struct AdapterRegistry {
+    pub cipher: Arc<dyn FieldCipher>,
+    pub payment: Arc<dyn PaymentGatewayAdapter>,
+    pub storage: Arc<dyn ObjectStorageAdapter>,
+    pub livekit: Arc<dyn LiveKitAdapter>,
+    pub notifications: Arc<dyn NotificationAdapter>,
+    pub zatca: Arc<dyn ZatcaAdapter>,
+    pub nphies: Arc<dyn NphiesAdapter>,
+    pub ai_clinical: Arc<dyn AiClinicalAdapter>,
 }

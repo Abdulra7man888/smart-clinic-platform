@@ -132,6 +132,10 @@ CREATE INDEX IF NOT EXISTS idx_outbox_events_poll_ready
     ON outbox_events (next_attempt_at ASC, created_at ASC)
     WHERE status IN ('Pending', 'Retry');
 
+CREATE INDEX IF NOT EXISTS idx_outbox_events_processing_stale
+    ON outbox_events (locked_at ASC)
+    WHERE status = 'Processing';
+
 CREATE INDEX IF NOT EXISTS idx_outbox_events_dead_letter
     ON outbox_events (created_at DESC)
     WHERE status = 'DeadLetter';
@@ -363,6 +367,9 @@ GRANT SELECT, INSERT, UPDATE ON
     invoices, invoice_items, payments, payment_webhook_events, notifications,
     ai_transcripts, data_privacy_requests, outbox_events
     TO app_worker;
+
+-- Ephemeral outbox retention pruning requires DELETE strictly on outbox_events (never on PHI/financial/audit)
+GRANT DELETE ON outbox_events TO app_worker;
 
 GRANT SELECT, INSERT ON audit_logs TO app_worker;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO app_worker;

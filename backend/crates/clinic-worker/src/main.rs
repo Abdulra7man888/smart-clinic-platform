@@ -1,3 +1,5 @@
+mod jobs;
+
 use clinic_infra::{config::AppConfig, db::create_pg_pool};
 use sqlx::postgres::PgListener;
 use std::time::Duration;
@@ -5,6 +7,7 @@ use tracing::{info, warn};
 
 const OUTBOX_CHANNEL: &str = "outbox_events_channel";
 const FALLBACK_POLL_INTERVAL: Duration = Duration::from_secs(20);
+const REAPER_INTERVAL: Duration = Duration::from_secs(60);
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -17,12 +20,17 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let cfg = AppConfig::from_env()?;
     let pool = create_pg_pool(&cfg.worker_database_url, 10).await?;
 
-    // Dedicated direct connection (bypassing PgBouncer transaction pool) for LISTEN/NOTIFY (AD-10)
+    // Dedicated direct PostgreSQL connection for instant LISTEN/NOTIFY wake-up (AD-10)
     let mut listener = PgListener::connect_with(&pool).await?;
     listener.listen(OUTBOX_CHANNEL).await?;
-    info!(channel = OUTBOX_CHANNEL, "clinic-worker started (LISTEN/NOTIFY + 20s SKIP LOCKED poll)");
+    info!(
+        channel = OUTBOX_CHANNEL,
+        registered_jobs = jobs::REGISTERED_WORKER_JOBS.len(),
+        "clinic-worker started (LISTEN/NOTIFY + 20s SKIP LOCKED + stale-lock reaper)"
+    );
 
     let mut fallback_tick = tokio::time::interval(FALLBACK_POLL_INTERVAL);
+    let mut reaper_tick = tokio::time::interval(REAPER_INTERVAL);
 
     loop {
         tokio::select! {
@@ -30,7 +38,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 match notif {
                     Ok(n) => {
                         info!(topic = n.payload(), "outbox notification received");
-                        drain_outbox_batch(&pool).await;
+                        jobs::drain_outbox_batch(&pool).await;
                     }
                     Err(err) => {
                         warn!(error = %err, "PgListener receive error; fallback poll remains active");
@@ -38,22 +46,12 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 }
             }
             _ = fallback_tick.tick() => {
-                drain_outbox_batch(&pool).await;
+                jobs::drain_outbox_batch(&pool).await;
+            }
+            _ = reaper_tick.tick() => {
+                jobs::reap_stale_locks(&pool).await;
+                jobs::prune_processed_outbox(&pool).await;
             }
         }
-    }
-}
-
-async fn drain_outbox_batch(pool: &sqlx::PgPool) {
-    let res = sqlx::query_scalar::<_, i64>(
-        "SELECT COUNT(*) FROM outbox_events WHERE status IN ('Pending', 'Retry') AND next_attempt_at <= now()",
-    )
-    .fetch_one(pool)
-    .await;
-
-    match res {
-        Ok(pending) if pending > 0 => info!(pending, "outbox events ready for Milestone 1 consumers"),
-        Ok(_) => {}
-        Err(err) => warn!(error = %err, "failed to poll outbox_events"),
     }
 }
