@@ -2,8 +2,10 @@
 //! Every external provider sits behind an async trait so `clinic-domain` & `clinic-api`
 //! stay 100% decoupled from vendor SDKs and run deterministically with local dev mocks.
 
+pub mod clamav;
 pub mod mocks;
 
+use crate::adapters::clamav::{ClamAvOrMockScannerAdapter, MalwareScannerAdapter};
 use crate::config::AppConfig;
 use crate::security::cipher::LocalDevFieldCipher;
 use clinic_domain::shared::error::DomainError;
@@ -57,6 +59,7 @@ pub trait ObjectStorageAdapter: Send + Sync {
         quarantine_key: &'a str,
         clinical_key: &'a str,
     ) -> BoxFuture<'a, Result<(), DomainError>>;
+    fn delete_object<'a>(&'a self, storage_key: &'a str) -> BoxFuture<'a, Result<(), DomainError>>;
 }
 
 /// 4. LiveKit WebRTC SFU Adapter (DTLS-SRTP rooms, scoped <=15m JWTs, Egress).
@@ -115,6 +118,7 @@ pub struct AdapterRegistry {
     pub cipher: Arc<dyn FieldCipher>,
     pub payment: Arc<dyn PaymentGatewayAdapter>,
     pub storage: Arc<dyn ObjectStorageAdapter>,
+    pub malware_scanner: Arc<dyn MalwareScannerAdapter>,
     pub livekit: Arc<dyn LiveKitAdapter>,
     pub notifications: Arc<dyn NotificationAdapter>,
     pub zatca: Arc<dyn ZatcaAdapter>,
@@ -133,7 +137,15 @@ impl AdapterRegistry {
             payment: Arc::new(mocks::MockPaymentGatewayAdapter::new(
                 &cfg.payment_primary_provider,
             )),
-            storage: Arc::new(mocks::MockObjectStorageAdapter),
+            storage: Arc::new(mocks::MockObjectStorageAdapter::new(
+                cfg.s3_endpoint.clone(),
+                cfg.s3_bucket.clone(),
+            )),
+            malware_scanner: Arc::new(ClamAvOrMockScannerAdapter::new(
+                cfg.clamav_mode.clone(),
+                cfg.clamav_host.clone(),
+                cfg.clamav_port,
+            )),
             livekit: Arc::new(mocks::MockLiveKitAdapter),
             notifications: Arc::new(mocks::MailpitNotificationAdapter::new(
                 cfg.smtp_host.clone(),

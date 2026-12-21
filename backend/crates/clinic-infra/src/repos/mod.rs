@@ -1,4 +1,5 @@
 pub mod appointment_repo;
+pub mod attachment_repo;
 pub mod break_glass_repo;
 pub mod checkout_repo;
 pub mod consent_repo;
@@ -13,6 +14,7 @@ pub mod schedule_template_repo;
 pub mod session_repo;
 pub mod slot_cache;
 pub mod staff_repo;
+pub mod triage_repo;
 pub mod user_repo;
 pub mod verification_repo;
 pub mod waitlist_repo;

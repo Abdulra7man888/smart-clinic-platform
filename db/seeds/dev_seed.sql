@@ -514,4 +514,39 @@ INSERT INTO promo_codes (
 ('01900000-0000-7000-8000-000000001303', '01900000-0000-7000-8000-000000000102', 'NOOR15', '15% Jeddah launch promo', 'Percentage', 15.00, 300, now() - INTERVAL '1 day', now() + INTERVAL '180 days', TRUE)
 ON CONFLICT (id) DO NOTHING;
 
+-- -----------------------------------------------------------------------------
+-- 12. Dynamic Pre-Visit Triage Questionnaires (Platform Default + Cardiology)
+-- -----------------------------------------------------------------------------
+INSERT INTO triage_questionnaires (
+    id, clinic_id, department_id, name, name_ar, version, questions_schema, is_active
+) VALUES
+(
+    '01900000-0000-7000-8000-000000001401',
+    NULL, NULL,
+    'General Pre-Visit Symptom Intake',
+    'استبيان الأعراض العام قبل الزيارة',
+    1,
+    '[
+      {"id":"symptom_duration_days","label":"Symptom duration (days)","label_ar":"مدة الأعراض (بالأيام)","type":"number","required":true},
+      {"id":"has_fever","label":"Fever or chills in the last 48 hours?","label_ar":"هل عانيت من حمى أو قشعريرة خلال آخر 48 ساعة؟","type":"boolean"},
+      {"id":"current_medications","label":"Current medications taken today","label_ar":"الأدوية الحالية المتناولة اليوم","type":"text"}
+    ]'::jsonb,
+    TRUE
+),
+(
+    '01900000-0000-7000-8000-000000001402',
+    '01900000-0000-7000-8000-000000000101',
+    '01900000-0000-7000-8000-000000000301',
+    'Cardiology Pre-Visit Risk Intake',
+    'استبيان تقييم أمراض القلب قبل الزيارة',
+    1,
+    '[
+      {"id":"chest_discomfort","label":"Chest pain, pressure, or tightness?","label_ar":"ألم أو ضغط أو ضيق في الصدر؟","type":"boolean"},
+      {"id":"shortness_of_breath","label":"Shortness of breath at rest or exertion?","label_ar":"ضيق في التنفس عند الراحة أو المجهود؟","type":"boolean"},
+      {"id":"palpitations_pattern","label":"Palpitations frequency","label_ar":"تكرار خفقان القلب","type":"select","options":["None","Occasional","Daily","Continuous"]}
+    ]'::jsonb,
+    TRUE
+)
+ON CONFLICT (id) DO NOTHING;
+
 COMMIT;

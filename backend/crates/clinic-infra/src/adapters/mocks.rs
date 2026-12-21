@@ -220,18 +220,31 @@ impl PaymentGatewayAdapter for MockPaymentGatewayAdapter {
     }
 }
 
-pub struct MockObjectStorageAdapter;
+pub struct MockObjectStorageAdapter {
+    endpoint: String,
+    bucket: String,
+}
+
+impl MockObjectStorageAdapter {
+    pub fn new(endpoint: String, bucket: String) -> Self {
+        Self {
+            endpoint: endpoint.trim_end_matches('/').to_string(),
+            bucket,
+        }
+    }
+}
 
 impl ObjectStorageAdapter for MockObjectStorageAdapter {
     fn presign_put<'a>(
         &'a self,
         storage_key: &'a str,
         _content_type: &'a str,
-        _ttl_seconds: u64,
+        ttl_seconds: u64,
     ) -> BoxFuture<'a, Result<String, DomainError>> {
         Box::pin(async move {
             Ok(format!(
-                "http://localhost:9000/smart-clinic-private/{storage_key}?sig=mock"
+                "{}/{}/{}?X-Amz-Expires={ttl_seconds}&sig=mock",
+                self.endpoint, self.bucket, storage_key
             ))
         })
     }
@@ -239,21 +252,32 @@ impl ObjectStorageAdapter for MockObjectStorageAdapter {
     fn presign_get<'a>(
         &'a self,
         storage_key: &'a str,
-        _ttl_seconds: u64,
+        ttl_seconds: u64,
     ) -> BoxFuture<'a, Result<String, DomainError>> {
         Box::pin(async move {
             Ok(format!(
-                "http://localhost:9000/smart-clinic-private/{storage_key}?sig=mock"
+                "{}/{}/{}?X-Amz-Expires={ttl_seconds}&sig=mock",
+                self.endpoint, self.bucket, storage_key
             ))
         })
     }
 
     fn promote_from_quarantine<'a>(
         &'a self,
-        _quarantine_key: &'a str,
-        _clinical_key: &'a str,
+        quarantine_key: &'a str,
+        clinical_key: &'a str,
     ) -> BoxFuture<'a, Result<(), DomainError>> {
-        Box::pin(async move { Ok(()) })
+        Box::pin(async move {
+            info!(%quarantine_key, %clinical_key, "promoted clean object from quarantine/ to clinical/");
+            Ok(())
+        })
+    }
+
+    fn delete_object<'a>(&'a self, storage_key: &'a str) -> BoxFuture<'a, Result<(), DomainError>> {
+        Box::pin(async move {
+            info!(%storage_key, "deleted quarantined object from storage");
+            Ok(())
+        })
     }
 }
 

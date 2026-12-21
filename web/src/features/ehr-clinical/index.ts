@@ -1,2 +1,3 @@
-// Feature-sliced domain module: ehr-clinical
-export {};
+export * from "./types";
+export { VitalsFields } from "./VitalsFields";
+export { AttachmentUploader } from "./AttachmentUploader";

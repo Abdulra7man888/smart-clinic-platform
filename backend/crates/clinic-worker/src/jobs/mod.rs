@@ -1,6 +1,7 @@
 //! Complete 10-Job Background Worker Registry aligned with System Architecture Section 6.1.
 //! Decomposed by bounded context: outbox infrastructure (`mod.rs`), auth/compliance, and scheduling.
 
+mod attachments;
 mod auth_compliance;
 mod scheduling;
 
@@ -114,12 +115,17 @@ async fn dispatch_topic(
             scheduling::handle_scheduling_slot_released(pool, adapters, event_id, clinic_id, data)
                 .await
         }
+        topics::ATTACHMENT_UPLOAD_CONFIRMED => {
+            attachments::handle_attachment_upload_confirmed(
+                pool, adapters, event_id, clinic_id, data,
+            )
+            .await
+        }
         topics::PRESCRIPTION_SIGNED_RENDER_PDF
         | topics::BILLING_INVOICE_ISSUED
         | topics::BILLING_CREDIT_NOTE_ISSUED
         | topics::BILLING_PAYMENT_WEBHOOK
         | topics::BILLING_PAYMENT_AUTO_REFUND_EXPIRED_HOLD
-        | topics::ATTACHMENT_UPLOAD_CONFIRMED
         | topics::AI_SCRIBE_TRANSCRIBE
         | topics::NOTIFICATION_DISPATCH => {
             info!(%event_id, %topic, "outbox topic acknowledged (handled in upcoming slice)");
