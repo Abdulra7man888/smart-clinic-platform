@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { apiRequest, ApiClientError } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth-context";
+import { useI18n } from "@/lib/i18n";
 import { AppShell } from "@/ui/AppShell";
 import { Banner, Button, Card, StateView, StatusBadge } from "@/ui/primitives";
 import { WorkspaceGuard } from "@/ui/WorkspaceGuard";
@@ -16,6 +17,7 @@ import type {
 
 export default function AdminStaffPage() {
   const { user, activeClinicId, headersCtx, applyAuthResponse, isHydrating } = useAuth();
+  const { t } = useI18n();
   const [staff, setStaff] = useState<StaffMemberDto[]>([]);
   const [assignments, setAssignments] = useState<ClinicDoctorAssignmentDto[]>([]);
   const [branches, setBranches] = useState<BranchDto[]>([]);
@@ -68,7 +70,7 @@ export default function AdminStaffPage() {
   };
 
   return (
-    <AppShell title="Staff RBAC & Doctor Branch Assignments" screenId="SCR-058">
+    <AppShell title={t("scr.058.title")} screenId="SCR-058">
       <WorkspaceGuard requireClinic>
       <div style={{ display: "grid", gap: "1.25rem" }}>
         {error && <Banner tone="critical">{error}</Banner>}

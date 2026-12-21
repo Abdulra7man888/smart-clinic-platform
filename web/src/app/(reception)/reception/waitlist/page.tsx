@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { apiRequest, ApiClientError } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth-context";
+import { useI18n } from "@/lib/i18n";
 import { AppShell } from "@/ui/AppShell";
 import { Banner, Button, Card, StateView, StatusBadge, TextField } from "@/ui/primitives";
 import { WorkspaceGuard } from "@/ui/WorkspaceGuard";
@@ -18,6 +19,7 @@ import {
 
 export default function ReceptionWaitlistPage() {
   const { user, activeClinicId, headersCtx, applyAuthResponse, isHydrating } = useAuth();
+  const { t } = useI18n();
   const [entries, setEntries] = useState<WaitlistEntryDto[]>([]);
   const [statusFilter, setStatusFilter] = useState<WaitlistStatus | "">("");
   const [offerStartByEntry, setOfferStartByEntry] = useState<Record<string, string>>({});
@@ -66,7 +68,7 @@ export default function ReceptionWaitlistPage() {
   };
 
   return (
-    <AppShell title="Waitlist Queue & Auto-Backfill" screenId="SCR-047">
+    <AppShell title={t("scr.047.title")} screenId="SCR-047">
       <WorkspaceGuard requireClinic>
         <div style={{ display: "grid", gap: "1.25rem" }}>
           {error && <Banner tone="critical">{error}</Banner>}

@@ -97,6 +97,17 @@ html[dir="rtl"] body {
   font-family: var(--font-arabic);
 }
 
+html[dir="rtl"] .rtl-flip {
+  transform: scaleX(-1);
+}
+
+.m3-inline-cluster {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
 a {
   color: var(--m3-primary);
   text-decoration: none;

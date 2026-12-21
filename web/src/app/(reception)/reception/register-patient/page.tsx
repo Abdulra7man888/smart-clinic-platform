@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { apiRequest, ApiClientError } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth-context";
+import { useI18n } from "@/lib/i18n";
 import { AppShell } from "@/ui/AppShell";
 import { Banner, Button, Card, StatusBadge, TextField } from "@/ui/primitives";
 import { WorkspaceGuard } from "@/ui/WorkspaceGuard";
@@ -10,6 +11,7 @@ import type { PatientProfileDto, PatientSummaryDto } from "@/features/identity-t
 
 export default function WalkInRegistrationPage() {
   const { headersCtx, applyAuthResponse } = useAuth();
+  const { t } = useI18n();
 
   const [searchQ, setSearchQ] = useState("");
   const [matches, setMatches] = useState<PatientSummaryDto[]>([]);
@@ -84,7 +86,7 @@ export default function WalkInRegistrationPage() {
   };
 
   return (
-    <AppShell title="Quick Walk-In Patient Registration" screenId="SCR-048">
+    <AppShell title={t("scr.048.title")} screenId="SCR-048">
       <WorkspaceGuard requireClinic>
       <div style={{ display: "grid", gap: "1.25rem" }}>
         {error && <Banner tone="critical">{error}</Banner>}

@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { apiRequest, ApiClientError, type ConsentTemplateDto } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth-context";
+import { useI18n } from "@/lib/i18n";
 import { AppShell } from "@/ui/AppShell";
 import { Banner, Card, StateView, StatusBadge } from "@/ui/primitives";
 import { WorkspaceGuard } from "@/ui/WorkspaceGuard";
@@ -11,6 +12,7 @@ import type { ClinicDto } from "@/features/identity-tenancy/types";
 
 export default function AdminSettingsPage() {
   const { user, activeClinicId, headersCtx, applyAuthResponse, isHydrating } = useAuth();
+  const { t } = useI18n();
   const [clinic, setClinic] = useState<ClinicDto | null>(null);
   const [templates, setTemplates] = useState<ConsentTemplateDto[]>([]);
   const [loading, setLoading] = useState(true);
@@ -48,7 +50,7 @@ export default function AdminSettingsPage() {
   }, [activeClinicId, isHydrating, loadAll, user]);
 
   return (
-    <AppShell title="Clinic Compliance Policies & Consent Templates" screenId="SCR-062">
+    <AppShell title={t("scr.062.title")} screenId="SCR-062">
       <WorkspaceGuard requireClinic>
       <div style={{ display: "grid", gap: "1.25rem" }}>
         {error && <Banner tone="critical">{error}</Banner>}

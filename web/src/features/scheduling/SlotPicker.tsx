@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { apiRequest, ApiClientError } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth-context";
+import { useI18n } from "@/lib/i18n";
 import { Banner, Button, StateView } from "@/ui/primitives";
 import {
   addDaysIso,
@@ -29,6 +31,7 @@ export function SlotPicker({
   daysAhead?: number;
 }) {
   const { headersCtx, applyAuthResponse } = useAuth();
+  const { locale, t } = useI18n();
   const [dateFrom, setDateFrom] = useState(() => toIsoDate(new Date()));
   const [branchTz, setBranchTz] = useState<string>("");
   const [slots, setSlots] = useState<AvailableSlotDto[]>([]);
@@ -55,12 +58,12 @@ export function SlotPicker({
       setBranchTz(res.data.branch_timezone);
       setSlots(res.data.slots);
     } catch (err) {
-      setError(err instanceof ApiClientError ? err.problem.detail : "Failed to load available slots");
+      setError(err instanceof ApiClientError ? err.problem.detail : t("slots.loadError"));
       setSlots([]);
     } finally {
       setLoading(false);
     }
-  }, [applyAuthResponse, branchId, dateFrom, dateTo, doctorId, headersCtx, visitType]);
+  }, [applyAuthResponse, branchId, dateFrom, dateTo, doctorId, headersCtx, t, visitType]);
 
   useEffect(() => {
     void loadSlots();
@@ -68,8 +71,9 @@ export function SlotPicker({
 
   const groupedByDay = useMemo(() => {
     const map = new Map<string, AvailableSlotDto[]>();
+    const fmtLocale = locale === "ar" ? "ar-SA" : "en-US";
     for (const s of slots) {
-      const dayKey = new Date(s.start_at).toLocaleDateString(undefined, {
+      const dayKey = new Date(s.start_at).toLocaleDateString(fmtLocale, {
         weekday: "short",
         month: "short",
         day: "numeric",
@@ -79,13 +83,15 @@ export function SlotPicker({
       map.set(dayKey, list);
     }
     return Array.from(map.entries());
-  }, [slots]);
+  }, [locale, slots]);
 
   return (
     <div style={{ display: "grid", gap: "0.85rem" }}>
       <div style={{ display: "flex", gap: "0.75rem", alignItems: "end", flexWrap: "wrap" }}>
         <label style={{ display: "flex", flexDirection: "column", gap: "0.3rem", fontSize: "0.85rem" }}>
-          <span style={{ fontWeight: 600, color: "var(--m3-on-surface-variant)" }}>Starting Date</span>
+          <span style={{ fontWeight: 600, color: "var(--m3-on-surface-variant)" }}>
+            {t("slots.startingDate")}
+          </span>
           <input
             type="date"
             className="m3-input"
@@ -94,30 +100,28 @@ export function SlotPicker({
           />
         </label>
         <Button type="button" variant="tonal" onClick={() => setDateFrom(addDaysIso(dateFrom, -daysAhead))}>
-          Prev {daysAhead}d
+          <ChevronLeft size={15} className="rtl-flip" /> {t("slots.prevDays")} {daysAhead}
+          {t("common.daysShort")}
         </Button>
         <Button type="button" variant="tonal" onClick={() => setDateFrom(addDaysIso(dateFrom, daysAhead))}>
-          Next {daysAhead}d
+          {t("slots.nextDays")} {daysAhead}
+          {t("common.daysShort")} <ChevronRight size={15} className="rtl-flip" />
         </Button>
         <Button type="button" variant="outlined" onClick={() => void loadSlots()} disabled={loading}>
-          Refresh
+          {t("slots.refresh")}
         </Button>
         {branchTz && (
           <span style={{ fontSize: "0.8rem", color: "var(--m3-on-surface-variant)" }}>
-            Branch TZ: {branchTz} (shown in your local time)
+            {t("slots.branchTz")}: {branchTz} ({t("slots.localHint")})
           </span>
         )}
       </div>
 
       {error && <Banner tone="critical">{error}</Banner>}
-      {loading && <StateView state="loading" title="Computing real-time available slots..." />}
+      {loading && <StateView state="loading" title={t("slots.loading")} />}
 
       {!loading && !error && groupedByDay.length === 0 && (
-        <StateView
-          state="empty"
-          title="No open slots in this date window"
-          description="Try shifting dates, switching visit type, or join the waitlist to get automatically notified if a slot opens."
-        />
+        <StateView state="empty" title={t("slots.emptyTitle")} description={t("slots.emptyDesc")} />
       )}
 
       {!loading &&

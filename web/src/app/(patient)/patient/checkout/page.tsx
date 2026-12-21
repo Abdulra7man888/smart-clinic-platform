@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { apiRequest, ApiClientError } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth-context";
+import { useI18n } from "@/lib/i18n";
 import { AppShell } from "@/ui/AppShell";
 import { Banner, Button, Card, StateView, StatusBadge, TextField } from "@/ui/primitives";
 import { WorkspaceGuard } from "@/ui/WorkspaceGuard";
@@ -328,10 +329,11 @@ function CheckoutContent() {
 }
 
 export default function PatientCheckoutPage() {
+  const { t } = useI18n();
   return (
-    <AppShell title="Appointment Booking Checkout" screenId="SCR-013">
+    <AppShell title={t("scr.013.title")} screenId="SCR-013">
       <WorkspaceGuard>
-        <Suspense fallback={<StateView state="loading" title="Preparing checkout..." />}>
+        <Suspense fallback={<StateView state="loading" title={t("common.loading")} />}>
           <CheckoutContent />
         </Suspense>
       </WorkspaceGuard>

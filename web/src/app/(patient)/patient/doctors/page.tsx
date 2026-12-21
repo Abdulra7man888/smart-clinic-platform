@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { apiRequest, ApiClientError } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth-context";
+import { useI18n } from "@/lib/i18n";
 import { AppShell } from "@/ui/AppShell";
 import { Banner, Button, Card, StateView, StatusBadge, TextField } from "@/ui/primitives";
 import type { BranchDto, DepartmentDto } from "@/features/identity-tenancy/types";
@@ -15,6 +16,7 @@ import type {
 
 export default function DoctorDiscoveryPage() {
   const { headersCtx, applyAuthResponse } = useAuth();
+  const { t } = useI18n();
   const [branches, setBranches] = useState<BranchDto[]>([]);
   const [departments, setDepartments] = useState<DepartmentDto[]>([]);
   const [doctors, setDoctors] = useState<DoctorDiscoveryCardDto[]>([]);
@@ -82,7 +84,7 @@ export default function DoctorDiscoveryPage() {
   }, [searchDoctors]);
 
   return (
-    <AppShell title="Find a Verified Doctor" screenId="SCR-011">
+    <AppShell title={t("scr.011.title")} screenId="SCR-011">
       <div style={{ display: "grid", gap: "1.25rem" }}>
         {error && <Banner tone="critical">{error}</Banner>}
 

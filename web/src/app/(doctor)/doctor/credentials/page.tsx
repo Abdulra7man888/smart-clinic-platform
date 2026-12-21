@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { apiRequest, ApiClientError } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth-context";
+import { useI18n } from "@/lib/i18n";
 import { AppShell } from "@/ui/AppShell";
 import { Banner, Button, Card, StateView, StatusBadge, TextField } from "@/ui/primitives";
 import { WorkspaceGuard } from "@/ui/WorkspaceGuard";
@@ -10,6 +11,7 @@ import type { DoctorDetailDto } from "@/features/identity-tenancy/types";
 
 export default function DoctorCredentialsPage() {
   const { user, headersCtx, applyAuthResponse, isHydrating } = useAuth();
+  const { t } = useI18n();
   const [doctor, setDoctor] = useState<DoctorDetailDto | null>(null);
   const [bio, setBio] = useState("");
   const [bioAr, setBioAr] = useState("");
@@ -57,7 +59,7 @@ export default function DoctorCredentialsPage() {
   }, [isHydrating, loadSelf, user]);
 
   return (
-    <AppShell title="Doctor Profile & License Verification" screenId="SCR-040">
+    <AppShell title={t("scr.040.title")} screenId="SCR-040">
       <WorkspaceGuard>
       <div style={{ display: "grid", gap: "1.25rem" }}>
         {error && <Banner tone="critical">{error}</Banner>}

@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { apiRequest, ApiClientError } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth-context";
+import { useI18n } from "@/lib/i18n";
 import { AppShell } from "@/ui/AppShell";
 import { Banner, Button, Card, StateView, StatusBadge, TextField } from "@/ui/primitives";
 import { WorkspaceGuard } from "@/ui/WorkspaceGuard";
@@ -25,6 +26,7 @@ import {
 
 export default function PatientAppointmentsPage() {
   const { user, headersCtx, applyAuthResponse, isHydrating } = useAuth();
+  const { t } = useI18n();
   const [appointments, setAppointments] = useState<AppointmentDto[]>([]);
   const [waitlist, setWaitlist] = useState<WaitlistEntryDto[]>([]);
   const [statusFilter, setStatusFilter] = useState<AppointmentStatus | "">("");
@@ -176,7 +178,7 @@ export default function PatientAppointmentsPage() {
   };
 
   return (
-    <AppShell title="My Appointments & Waitlist" screenId="SCR-014">
+    <AppShell title={t("scr.014.title")} screenId="SCR-014">
       <WorkspaceGuard>
         <div style={{ display: "grid", gap: "1.25rem" }}>
           {error && <Banner tone="critical">{error}</Banner>}

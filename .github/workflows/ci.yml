@@ -74,6 +74,63 @@ jobs:
       - run: cargo clippy --manifest-path backend/Cargo.toml --workspace --all-targets -- -D warnings
       - run: cargo test --manifest-path backend/Cargo.toml --workspace
 
+  backend-integration-tests:
+    name: Live PG16 (NOBYPASSRLS) + Redis 7 Integration & Dev Seed Suite
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: smart_clinic
+          POSTGRES_USER: app_owner
+          POSTGRES_PASSWORD: ci_owner_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Apply SQL migrations 0001..0012 & provision NOBYPASSRLS roles
+        env:
+          PGPASSWORD: ci_owner_password
+        run: |
+          for f in $(ls db/migrations/*.sql | sort); do
+            psql -v ON_ERROR_STOP=1 -h localhost -U app_owner -d smart_clinic -f "$f" >/dev/null
+          done
+          psql -v ON_ERROR_STOP=1 -h localhost -U app_owner -d smart_clinic -c "
+            CREATE ROLE clinic_api_user LOGIN PASSWORD 'ci_api_pw' NOBYPASSRLS NOSUPERUSER NOCREATEDB NOCREATEROLE;
+            GRANT app_runtime TO clinic_api_user;
+            CREATE ROLE clinic_worker_user LOGIN PASSWORD 'ci_worker_pw' NOBYPASSRLS NOSUPERUSER NOCREATEDB NOCREATEROLE;
+            GRANT app_worker TO clinic_worker_user;
+          "
+      - name: Verify idempotent dev seed script (2x execution)
+        env:
+          PGPASSWORD: ci_owner_password
+        run: |
+          psql -v ON_ERROR_STOP=1 -h localhost -U app_owner -d smart_clinic -f db/seeds/dev_seed.sql
+          psql -v ON_ERROR_STOP=1 -h localhost -U app_owner -d smart_clinic -f db/seeds/dev_seed.sql
+      - name: Run live PG16 + Redis 7 integration tests
+        env:
+          TEST_INTEGRATION_REQUIRED: "1"
+          TEST_DATABASE_URL: postgres://clinic_api_user:ci_api_pw@localhost:5432/smart_clinic
+          TEST_WORKER_DATABASE_URL: postgres://clinic_worker_user:ci_worker_pw@localhost:5432/smart_clinic
+          TEST_OWNER_DATABASE_URL: postgres://app_owner:ci_owner_password@localhost:5432/smart_clinic
+          TEST_REDIS_URL: redis://127.0.0.1:6379
+        run: cargo test --manifest-path backend/Cargo.toml -p clinic-api --tests -- --test-threads=1 --nocapture
+
   web-frontend:
     name: Next.js Web Frontend (pnpm gen:api, typecheck, build)
     runs-on: ubuntu-latest
@@ -93,5 +150,7 @@ jobs:
         run: pnpm --dir web run gen:api
       - name: Type-check Next.js app
         run: pnpm --dir web run typecheck
+      - name: Run Web Vitest component & smoke tests
+        run: pnpm --dir web run test
       - name: Build Next.js production bundle
         run: pnpm --dir web run build

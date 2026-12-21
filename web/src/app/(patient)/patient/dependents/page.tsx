@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { apiRequest, ApiClientError } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth-context";
+import { useI18n } from "@/lib/i18n";
 import { AppShell } from "@/ui/AppShell";
 import { Banner, Button, Card, StateView, StatusBadge, TextField } from "@/ui/primitives";
 import { WorkspaceGuard } from "@/ui/WorkspaceGuard";
@@ -11,6 +12,7 @@ import type { PatientProfileDto } from "@/features/identity-tenancy/types";
 export default function PatientDependentsPage() {
   const { user, activePatientProfileId, setActivePatientProfileId, headersCtx, applyAuthResponse, isHydrating } =
     useAuth();
+  const { t } = useI18n();
   const [dependents, setDependents] = useState<PatientProfileDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -46,7 +48,7 @@ export default function PatientDependentsPage() {
   }, [isHydrating, loadDependents, user]);
 
   return (
-    <AppShell title="Family & Dependent Profiles" screenId="SCR-027">
+    <AppShell title={t("scr.027.title")} screenId="SCR-027">
       <WorkspaceGuard>
       <div style={{ display: "grid", gap: "1.25rem" }}>
         {error && <Banner tone="critical">{error}</Banner>}
