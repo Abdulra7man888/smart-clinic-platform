@@ -1,6 +1,10 @@
 pub mod break_glass_repo;
 pub mod consent_repo;
+pub mod doctor_repo;
+pub mod org_repo;
+pub mod patient_repo;
 pub mod rebac_repo;
 pub mod session_repo;
+pub mod staff_repo;
 pub mod user_repo;
 pub mod verification_repo;

@@ -4,12 +4,17 @@
 
 use crate::{
     error::ApiError,
-    middleware::{auth::AuthContext, guards::enforce_patient_rebac},
+    middleware::{
+        auth::AuthContext,
+        guards::{attach_break_glass_header, enforce_patient_rebac},
+    },
+    services::{doctor_staff, patients},
     state::AppState,
 };
 use axum::{
     extract::{Path, Query, State},
-    http::StatusCode,
+    http::{header, HeaderMap, HeaderValue, StatusCode},
+    response::{IntoResponse, Response},
     routing::{delete, get, post},
     Json, Router,
 };
@@ -19,13 +24,21 @@ use clinic_domain::identity_tenancy::{
         ConsentRecordView, ConsentRecordsPageResponse, CreateConsentRecordRequest,
         PendingConsentsResponse,
     },
+    doctor_staff_models::{
+        DoctorDashboardView, DoctorDetailView, SubmitDoctorCredentialsRequest,
+        UpdateDoctorProfileRequest,
+    },
+    patient_models::{
+        CreateDependentRequest, PatientDashboardView, PatientProfileView, PatientSummaryView,
+        UpdatePatientRequest, WalkInPatientRequest,
+    },
 };
-use clinic_domain::shared::error::DomainError;
+use clinic_domain::shared::{error::DomainError, pagination::CursorPageMeta};
 use clinic_infra::{
     db::emit_audit_log,
     repos::{consent_repo, session_repo, user_repo},
 };
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::json;
 use uuid::Uuid;
 
@@ -385,89 +398,164 @@ async fn revoke_consent_record(
     Ok(Json(record))
 }
 
-/// GET /doctors/me [Milestone 1 — Slice 2]
-async fn get_doctor_self_profile() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
-        endpoint: "GET /doctors/me",
-    }))
+#[derive(Debug, Deserialize)]
+struct PatientSearchQuery {
+    q: Option<String>,
+    cursor: Option<Uuid>,
+    limit: Option<i64>,
 }
-/// PATCH /doctors/me [Milestone 1 — Slice 2]
-async fn update_doctor_self_profile() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
-        endpoint: "PATCH /doctors/me",
-    }))
+
+#[derive(Debug, Serialize)]
+struct PatientSearchPageResponse {
+    data: Vec<PatientSummaryView>,
+    meta: CursorPageMeta,
 }
-/// POST /doctors/me/credentials/submit [Milestone 1 — Slice 2]
-async fn submit_doctor_credentials() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
-        endpoint: "POST /doctors/me/credentials/submit",
-    }))
+
+#[derive(Debug, Serialize)]
+struct DependentsListResponse {
+    data: Vec<PatientProfileView>,
 }
-/// GET /doctors/me/dashboard [Milestone 1 — Slice 2]
-async fn get_doctor_dashboard() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
-        endpoint: "GET /doctors/me/dashboard",
-    }))
+
+async fn get_doctor_self_profile(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+) -> Result<Json<DoctorDetailView>, ApiError> {
+    let doc = doctor_staff::get_doctor_self(&state, &ctx)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(doc))
 }
-/// GET /doctors/me/patients [Milestone 1 — Slice 2]
-async fn list_doctor_rebac_patients() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
-        endpoint: "GET /doctors/me/patients",
-    }))
+
+async fn update_doctor_self_profile(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Json(req): Json<UpdateDoctorProfileRequest>,
+) -> Result<Json<DoctorDetailView>, ApiError> {
+    let doc = doctor_staff::update_doctor_self(&state, &ctx, req)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(doc))
 }
-/// GET /patients/{patientId} [Milestone 1 — Slice 2]
-async fn get_patient_profile() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
-        endpoint: "GET /patients/{patientId}",
-    }))
+
+async fn submit_doctor_credentials(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Json(req): Json<SubmitDoctorCredentialsRequest>,
+) -> Result<Json<DoctorDetailView>, ApiError> {
+    let doc = doctor_staff::submit_doctor_credentials(&state, &ctx, req)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(doc))
 }
-/// PATCH /patients/{patientId} [Milestone 1 — Slice 2]
-async fn update_patient_profile() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
-        endpoint: "PATCH /patients/{patientId}",
-    }))
+
+async fn get_doctor_dashboard(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+) -> Result<Json<DoctorDashboardView>, ApiError> {
+    let dash = doctor_staff::get_doctor_dashboard(&state, &ctx)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(dash))
 }
-/// GET /patients/me/dashboard [Milestone 1 — Slice 2]
-async fn get_patient_dashboard() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
-        endpoint: "GET /patients/me/dashboard",
-    }))
+
+async fn list_doctor_rebac_patients(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Query(q): Query<PatientSearchQuery>,
+) -> Result<Json<PatientSearchPageResponse>, ApiError> {
+    let (data, meta) =
+        patients::list_doctor_rebac_patients(&state, &ctx, q.q, q.cursor, q.limit.unwrap_or(20))
+            .await
+            .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(PatientSearchPageResponse { data, meta }))
 }
-/// GET /patients/me/dependents [Milestone 1 — Slice 2]
-async fn list_dependents() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
-        endpoint: "GET /patients/me/dependents",
-    }))
+
+async fn get_patient_profile(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Path(patient_id): Path<Uuid>,
+) -> Result<Response, ApiError> {
+    let (profile, etag) = patients::get_patient_profile(&state, &ctx, patient_id)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    let mut resp = Json(profile).into_response();
+    if let Ok(hv) = HeaderValue::from_str(&etag) {
+        resp.headers_mut().insert(header::ETAG, hv);
+    }
+    attach_break_glass_header(&ctx, &mut resp);
+    Ok(resp)
 }
-/// POST /patients/me/dependents [Milestone 1 — Slice 2]
-async fn create_dependent() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
-        endpoint: "POST /patients/me/dependents",
-    }))
+
+async fn update_patient_profile(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Path(patient_id): Path<Uuid>,
+    headers: HeaderMap,
+    Json(req): Json<UpdatePatientRequest>,
+) -> Result<Response, ApiError> {
+    let if_match = headers.get(header::IF_MATCH).and_then(|v| v.to_str().ok());
+    let (profile, etag) = patients::update_patient_profile(&state, &ctx, patient_id, if_match, req)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    let mut resp = Json(profile).into_response();
+    if let Ok(hv) = HeaderValue::from_str(&etag) {
+        resp.headers_mut().insert(header::ETAG, hv);
+    }
+    Ok(resp)
 }
-/// GET /patients/search [Milestone 1 — Slice 2]
-async fn search_clinic_patients() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
-        endpoint: "GET /patients/search",
-    }))
+
+async fn get_patient_dashboard(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+) -> Result<Json<PatientDashboardView>, ApiError> {
+    let dash = patients::get_patient_dashboard(&state, &ctx)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(dash))
 }
-/// POST /patients/walk-in [Milestone 1 — Slice 2]
-async fn register_walk_in_patient() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
-        endpoint: "POST /patients/walk-in",
-    }))
+
+async fn list_dependents(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+) -> Result<Json<DependentsListResponse>, ApiError> {
+    let data = patients::list_dependents(&state, &ctx)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(DependentsListResponse { data }))
+}
+
+async fn create_dependent(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Json(req): Json<CreateDependentRequest>,
+) -> Result<(StatusCode, Json<PatientProfileView>), ApiError> {
+    let dependent = patients::create_dependent(&state, &ctx, req)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok((StatusCode::CREATED, Json(dependent)))
+}
+
+async fn search_clinic_patients(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Query(q): Query<PatientSearchQuery>,
+) -> Result<Json<PatientSearchPageResponse>, ApiError> {
+    let (data, meta) =
+        patients::search_clinic_patients(&state, &ctx, q.q, q.cursor, q.limit.unwrap_or(20))
+            .await
+            .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(PatientSearchPageResponse { data, meta }))
+}
+
+async fn register_walk_in_patient(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Json(req): Json<WalkInPatientRequest>,
+) -> Result<(StatusCode, Json<PatientProfileView>), ApiError> {
+    let patient = patients::register_walk_in_patient(&state, &ctx, req)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok((StatusCode::CREATED, Json(patient)))
 }
 /// GET /privacy/requests [Milestone 4]
 async fn list_privacy_requests() -> Result<(), ApiError> {

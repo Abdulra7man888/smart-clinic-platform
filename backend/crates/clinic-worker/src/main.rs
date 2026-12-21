@@ -8,6 +8,7 @@ use tracing::{info, warn};
 const OUTBOX_CHANNEL: &str = "outbox_events_channel";
 const FALLBACK_POLL_INTERVAL: Duration = Duration::from_secs(20);
 const REAPER_INTERVAL: Duration = Duration::from_secs(60);
+const LICENSE_SWEEP_INTERVAL: Duration = Duration::from_secs(3600);
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
@@ -32,6 +33,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let mut fallback_tick = tokio::time::interval(FALLBACK_POLL_INTERVAL);
     let mut reaper_tick = tokio::time::interval(REAPER_INTERVAL);
+    let mut license_sweep_tick = tokio::time::interval(LICENSE_SWEEP_INTERVAL);
 
     loop {
         tokio::select! {
@@ -52,6 +54,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             _ = reaper_tick.tick() => {
                 jobs::reap_stale_locks(&pool).await;
                 jobs::prune_processed_outbox(&pool).await;
+            }
+            _ = license_sweep_tick.tick() => {
+                jobs::sweep_expired_doctor_licenses(&pool, &adapters).await;
             }
         }
     }
