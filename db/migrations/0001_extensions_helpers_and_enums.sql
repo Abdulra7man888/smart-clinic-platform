@@ -1,7 +1,7 @@
 -- =============================================================================
 -- Migration 0001: Extensions, Core Helpers & Domain Enums
--- Project: Smart Clinic & Telemedicine Platform (Phase 5 — PostgreSQL 16+)
--- Baseline: SRS v1.1 | Glossary v1.0 | Phase 1 v1.2 | Phase 2 v1.1 | Phase 3 v1.3
+-- Project: Smart Clinic & Telemedicine Platform (PostgreSQL 16+)
+-- Baseline: SRS v1.1 | Glossary v1.0 | Domain Model v1.2 | User Journeys v1.1 | Screen Inventory v1.3
 -- =============================================================================
 
 BEGIN;
@@ -89,7 +89,7 @@ AS $$
 $$ LANGUAGE sql STABLE PARALLEL SAFE SET search_path = pg_catalog, public;
 
 -- -----------------------------------------------------------------------------
--- 5. Domain ENUM Types (100% Aligned with Phase 1 State Machines & Phase 3/4 UI)
+-- 5. Domain ENUM Types (100% Aligned with Domain State Machines & UI Specification)
 -- -----------------------------------------------------------------------------
 
 -- Context 1: Identity & Tenancy

@@ -34,7 +34,9 @@ impl IntoResponse for ApiError {
             DomainError::Internal(detail) => {
                 error!(request_id = %self.request_id, internal_error = %detail, "internal server error");
             }
-            DomainError::StateMachineViolation { internal_detail, .. } => {
+            DomainError::StateMachineViolation {
+                internal_detail, ..
+            } => {
                 warn!(request_id = %self.request_id, db_violation = %internal_detail, "domain state machine violation");
             }
             _ => {}

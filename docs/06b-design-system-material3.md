@@ -1,11 +1,11 @@
-# Phase 4B: Material Design 3 Visual Design System & UI/UX Specification — Version 1.0 (Locked & Verified)
+# Material Design 3 Visual Design System & UI/UX Specification — Version 1.0 (Locked & Verified)
 
 **Project:** Smart Clinic & Telemedicine Platform  
 **Status:** Locked & Approved Baseline (December 21, 2026)  
-**Companion Spec:** [06-phase4-design-system-hig.md](06-phase4-design-system-hig.md) (Apple HIG Liquid Glass — iOS, iPadOS & macOS)  
+**Companion Spec:** [06-design-system-apple-hig.md](06-design-system-apple-hig.md) (Apple HIG Liquid Glass — iOS, iPadOS & macOS)  
 **Canonical Clinic Brand:** **Al-Shifa Medical Group** (*Riyadh Main Clinic*, *Riyadh North Branch*, *Jeddah Virtual Hub*)  
 **Design Language:** **Google Material Design 3 (Material You)** — Tonal Surface Elevation (`surfaceContainerLowest` → `surfaceContainerHighest`), Dynamic Clinical Teal Color Scheme, Navigation Bars (`80dp`), Navigation Rails (`84dp`), and Navigation Drawers (`256dp`) — Native **Light** & **Dark** Variable Modes  
-**Target Figma File:** `Smart Clinic & Telemedicine Platform — Phase 4 (Material Design 3)` (`https://www.figma.com/design/bFjgUC4qjt60gn9QDoKdyV`)  
+**Target Figma File:** `Smart Clinic & Telemedicine Platform — Material Design 3 Design System & UI` (`https://www.figma.com/design/bFjgUC4qjt60gn9QDoKdyV`)  
 **Screen Scope:** **100% 1:1 parity** with Apple HIG — all **63 canonical screens** (`SCR-001`–`SCR-062` + `SCR-037B` Standard & Emergency Access) + Auth Step-1/State screens (`SCR-002A`, `SCR-003A`, `SCR-005B`, `SCR-007B`) + **43 authentic M3 Dialogs, Modal Bottom Sheets, Popovers & Side Sheets** (including `Sheet — Join Waitlist`) + **10 Global UI States** (`01–06`, `08–10`, plus `07A`/`07B` Mirrored Arabic RTL in `Cairo`) across **Android Mobile (`412×915`)**, **Android Tablet with M3 Navigation Rail (`1024×768` — full 18/18 Patient Portal + 3 Nurse Bedside)**, and **Desktop Web / Windows (`1440×900`)**, in both **Light** & **Dark** modes (**334 screen/overlay/state frames** total across Pages 03–09), wired with **1,548 interactive Figma prototype links** across **34 Light/Dark prototype flows** (0 broken links, 0 cross-mode leaks).
 
 > **Canvas Spec Header Convention:** Matching Apple HIG, every M3 screen frame includes a slim `24dp` `SCR-xxx` spec label stacked cleanly above the device viewport bezel (outer wrapper heights `939`, `792`, and `924` around exact `915`, `768`, and `900` viewports) for consistent cross-platform engineering traceability.

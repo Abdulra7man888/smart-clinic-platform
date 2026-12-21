@@ -2,7 +2,10 @@
 //! Every OpenAPI operation is pre-registered so no endpoint is missed across Milestones 1–4.
 
 use crate::{error::ApiError, state::AppState};
-use axum::{routing::{delete, get, patch, post}, Router};
+use axum::{
+    routing::{delete, get, patch, post},
+    Router,
+};
 use clinic_domain::shared::error::DomainError;
 
 pub fn router() -> Router<AppState> {
@@ -10,32 +13,86 @@ pub fn router() -> Router<AppState> {
         .route("/admin/analytics/kpis", get(get_admin_kpis))
         .route("/admin/audit-logs", get(search_audit_logs))
         .route("/admin/audit-logs/export", get(export_audit_logs))
-        .route("/admin/branches", get(list_admin_branches).post(create_branch))
+        .route(
+            "/admin/branches",
+            get(list_admin_branches).post(create_branch),
+        )
         .route("/admin/branches/:id", patch(update_branch))
         .route("/admin/break-glass-events", get(list_break_glass_events))
-        .route("/admin/break-glass-events/:id", get(get_break_glass_event_detail))
-        .route("/admin/clinic-doctors", get(list_clinic_doctors).post(assign_doctor_to_clinic_branch))
-        .route("/admin/clinic-doctors/:id", delete(unassign_doctor_from_clinic_branch))
-        .route("/admin/clinical-note-templates", get(list_clinical_note_templates).post(create_clinical_note_template))
-        .route("/admin/clinical-note-templates/:id", patch(update_clinical_note_template).delete(delete_clinical_note_template))
-        .route("/admin/clinics", get(list_admin_clinics).post(create_clinic))
-        .route("/admin/clinics/:clinicId/settings", get(get_clinic_settings).patch(update_clinic_settings))
-        .route("/admin/consent-templates", get(list_admin_consent_templates).post(publish_consent_template_version))
-        .route("/admin/departments", get(list_admin_departments).post(create_department))
+        .route(
+            "/admin/break-glass-events/:id",
+            get(get_break_glass_event_detail),
+        )
+        .route(
+            "/admin/clinic-doctors",
+            get(list_clinic_doctors).post(assign_doctor_to_clinic_branch),
+        )
+        .route(
+            "/admin/clinic-doctors/:id",
+            delete(unassign_doctor_from_clinic_branch),
+        )
+        .route(
+            "/admin/clinical-note-templates",
+            get(list_clinical_note_templates).post(create_clinical_note_template),
+        )
+        .route(
+            "/admin/clinical-note-templates/:id",
+            patch(update_clinical_note_template).delete(delete_clinical_note_template),
+        )
+        .route(
+            "/admin/clinics",
+            get(list_admin_clinics).post(create_clinic),
+        )
+        .route(
+            "/admin/clinics/:clinicId/settings",
+            get(get_clinic_settings).patch(update_clinic_settings),
+        )
+        .route(
+            "/admin/consent-templates",
+            get(list_admin_consent_templates).post(publish_consent_template_version),
+        )
+        .route(
+            "/admin/departments",
+            get(list_admin_departments).post(create_department),
+        )
         .route("/admin/departments/:id", patch(update_department))
-        .route("/admin/doctors/:doctorId/approve", post(approve_doctor_verification))
-        .route("/admin/doctors/:doctorId/reject", post(reject_doctor_verification))
-        .route("/admin/doctors/verification-queue", get(list_doctor_verification_queue))
-        .route("/admin/formulary-drugs", get(list_admin_formulary_drugs).post(create_formulary_drug))
+        .route(
+            "/admin/doctors/:doctorId/approve",
+            post(approve_doctor_verification),
+        )
+        .route(
+            "/admin/doctors/:doctorId/reject",
+            post(reject_doctor_verification),
+        )
+        .route(
+            "/admin/doctors/verification-queue",
+            get(list_doctor_verification_queue),
+        )
+        .route(
+            "/admin/formulary-drugs",
+            get(list_admin_formulary_drugs).post(create_formulary_drug),
+        )
         .route("/admin/formulary-drugs/:id", patch(update_formulary_drug))
         .route("/admin/privacy-requests", get(list_admin_privacy_requests))
-        .route("/admin/privacy-requests/:id/process", post(process_admin_privacy_request))
+        .route(
+            "/admin/privacy-requests/:id/process",
+            post(process_admin_privacy_request),
+        )
         .route("/admin/rooms", get(list_admin_rooms).post(create_room))
         .route("/admin/rooms/:id", patch(update_room).delete(delete_room))
-        .route("/admin/staff-members", get(list_staff_members).post(provision_staff_member))
+        .route(
+            "/admin/staff-members",
+            get(list_staff_members).post(provision_staff_member),
+        )
         .route("/admin/staff-members/:id", patch(update_staff_member))
-        .route("/admin/triage-questionnaires", get(list_admin_triage_questionnaires).post(create_triage_questionnaire))
-        .route("/admin/triage-questionnaires/:id", patch(update_triage_questionnaire).delete(delete_triage_questionnaire))
+        .route(
+            "/admin/triage-questionnaires",
+            get(list_admin_triage_questionnaires).post(create_triage_questionnaire),
+        )
+        .route(
+            "/admin/triage-questionnaires/:id",
+            patch(update_triage_questionnaire).delete(delete_triage_questionnaire),
+        )
 }
 
 /// GET /admin/analytics/kpis [Milestone 1] — Operational KPIs (completed visits, no-show rate, revenue, avg wait time) backed by read replica (SCR-055)

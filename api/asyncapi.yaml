@@ -4,8 +4,8 @@ info:
   version: 1.1.1
   description: |
     Hardened v1.1 authenticated bidirectional WebSocket contract (`/ws/v1`) powered by Rust/Axum + Redis Pub/Sub
-    cross-pod fan-out and bounded Redis Streams replay. Strictly aligned with Phase 5 PostgreSQL 16+ ENUMs,
-    63 canonical screens, and Phase 6 v1.1 RBAC/ReBAC rules.
+    cross-pod fan-out and bounded Redis Streams replay. Strictly aligned with PostgreSQL 16+ ENUMs,
+    63 canonical screens, and RBAC/ReBAC security rules.
 
     ### Connection, Mid-Call Token Refresh & Reconnect Lifecycle (v1.1)
     1. **Zero Token in Query String:** Clients authenticate via `Sec-WebSocket-Protocol: agy.v1, bearer.<access_jwt>` (or `SCR-006` guest token), or send an immediate `auth.authenticate` frame within 5 seconds of upgrade so tokens never leak into proxy logs.

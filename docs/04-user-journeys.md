@@ -1,9 +1,9 @@
-# Phase 2: Complete User Journeys & Edge-Case Flows — Version 1.1
+# Complete User Journeys & Edge-Case Flows — Version 1.1
 
 **Project:** Smart Clinic & Telemedicine Platform  
-**Phase:** Phase 2 (User Journeys, Swimlanes & Failure/Recovery Flows)  
-**Target Tools:** FigJam (via Figma MCP) + draw.io (`diagrams/phase2-user-journeys.drawio` for Git version control)  
-**Baseline Alignment:** Strictly follows `00-srs.md` (v1.1), `02-glossary.md` (Canonical Naming), and `03-phase1-conceptual-model.md` (v1.2 Hybrid Compensation Baseline).  
+**Scope:** User Journeys, Swimlanes & Failure/Recovery Flows  
+**Target Tools:** FigJam (via Figma MCP) + draw.io (`diagrams/user-journeys.drawio` for Git version control)  
+**Baseline Alignment:** Strictly follows `00-srs.md` (v1.1), `02-glossary.md` (Canonical Naming), and `03-domain-conceptual-model.md` (v1.2 Hybrid Compensation Baseline).  
 **Revision Notes (v1.1):** Updated Flow 5 for hybrid clinic compensation (salaried staff doctors vs. commission/visiting consultants + ZATCA 0%/15% VAT e-invoicing) and Flow 6 Break-Glass emergency landing on `SCR-037B` Longitudinal Patient Chart with active red countdown banner.
 
 ---
@@ -158,8 +158,8 @@ Every one of the six platform roles has explicit happy-path and error/recovery f
 
 ---
 
-## 3. Definition of Done Verification (Phase 2)
+## 3. Definition of Done Verification
 - [x] All 6 user roles (`Patient`, `Doctor`, `Nurse / Medical Assistant`, `Receptionist`, `Billing Specialist`, `Admin`) mapped end-to-end.
 - [x] All required happy paths covered: registration/verification, dependents, discovery & hybrid booking, payment & refunds, pre-visit triage, waiting room, live video + async e-visits, SOAP charting, e-prescriptions, lab orders, insurance claims, payouts, and clinic governance.
 - [x] All required error & edge-case recovery paths explicitly defined: double-booking conflict, payment failure/timeout, camera/mic denied, mid-call network drop/reconnect, no-show & late cancellation, drug-allergy alert, signed note amendment, prescription revocation, insurance claim denial, license expiry, ReBAC denial, and break-glass emergency access.
-- [x] Exact canonical entity names from `02-glossary.md` and state transitions from `03-phase1-conceptual-model.md` (v1.2).
+- [x] Exact canonical entity names from `02-glossary.md` and state transitions from `03-domain-conceptual-model.md` (v1.2).

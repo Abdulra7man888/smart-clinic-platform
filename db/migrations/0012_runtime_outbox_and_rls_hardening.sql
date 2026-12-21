@@ -1,15 +1,15 @@
 -- =============================================================================
--- Migration 0012: Phase 6 Runtime Additions & Pre-Phase 7 Security/RLS Hardening
+-- Migration 0012: System Architecture Runtime Additions & Runtime Outbox & Security/RLS Hardening
 -- Project: Smart Clinic & Telemedicine Platform (PostgreSQL 16+)
--- Strategy: Keeps locked Phase 5 migrations (0001–0011) strictly untouched while
---   applying all Phase 6 v1.1 runtime objects AND closing all P0/P1 RLS,
---   trigger, constraint, and background-worker gaps verified before Phase 7.
+-- Strategy: Keeps locked core schema migrations (0001–0011) strictly untouched while
+--   applying all runtime infrastructure objects AND closing all P0/P1 RLS,
+--   trigger, constraint, and background-worker gaps verified before v1.0 Implementation.
 -- =============================================================================
 
 BEGIN;
 
 -- =============================================================================
--- 1. ADDITIVE SCHEMA & ENUM EXTENSIONS (Phase 6 Manifest + P0-3 Fixes)
+-- 1. ADDITIVE SCHEMA & ENUM EXTENSIONS (System Architecture Manifest + P0-3 Fixes)
 -- =============================================================================
 
 -- 1.1 Configurable Break-Glass TTL per Clinic (AD-12, SCR-062)

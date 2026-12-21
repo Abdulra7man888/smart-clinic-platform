@@ -1,7 +1,7 @@
-# Phase 1: Bounded Contexts, Conceptual Data Model & State Machines — Version 1.2
+# Bounded Contexts, Conceptual Data Model & State Machines — Version 1.2
 
 **Project:** Smart Clinic & Telemedicine Platform  
-**Phase:** Phase 1 (Conceptual Design — Zero-Orphan Baseline)  
+**Scope:** Conceptual Domain Design — Zero-Orphan Baseline  
 **Target Tools:** draw.io (via Antigravity MCP)  
 **Naming Standard:** Strictly follows `02-glossary.md` Canonical Naming Guide.  
 **Revision Notes (v1.2):** Aligned `DoctorPayout` cardinality to `Doctor 1 : 0..N DoctorPayout` to support hybrid clinic compensation (salaried staff doctors generate 0 payout statements; visiting/commission consultants receive periodic revenue-share payouts).  
@@ -27,7 +27,7 @@ The platform is partitioned into seven decoupled bounded contexts so each domain
 
 ## 2. Conceptual Data Model (Entities & Relationships)
 
-> **Rule:** This is a conceptual model—focus on business entities, relationships, and cardinalities (`1:1`, `1:N`, `M:N`). Physical PostgreSQL column types and indexes belong in Phase 5.
+> **Rule:** This is a conceptual model—focus on business entities, relationships, and cardinalities (`1:1`, `1:N`, `M:N`). Physical PostgreSQL column types and indexes belong in Database Design.
 
 ### 2.1 Identity & Tenancy Relationships
 - `Clinic` **1 : N** `Branch` — A clinic operates one or more physical or virtual branches.
@@ -145,9 +145,9 @@ The platform is partitioned into seven decoupled bounded contexts so each domain
 
 ## 4. Antigravity MCP Prompt (Copy-Ready for draw.io)
 
-Use the prompt below inside **Antigravity** to generate the Phase 1 diagrams in **draw.io**:
+Use the prompt below inside **Antigravity** to generate the domain model diagrams in **draw.io**:
 
-> Read `docs/03-phase1-conceptual-model.md` and `docs/02-glossary.md`. Using the draw.io MCP tool, create a multi-page draw.io diagram file named `diagrams/phase1-conceptual-model.drawio` with three clean, color-coded pages:
+> Read `docs/03-domain-conceptual-model.md` and `docs/02-glossary.md`. Using the draw.io MCP tool, create a multi-page draw.io diagram file named `diagrams/domain-conceptual-model.drawio` with three clean, color-coded pages:
 > 1. **Page 1 — Bounded Context Map**: Show the 7 bounded contexts as color-coded containers with their core entities inside and labeled arrows showing cross-context dependencies (e.g., Scheduling -> Consultations -> EHR -> Billing).
 > 2. **Page 2 — Conceptual ERD**: Show all conceptual entities grouped by bounded context with crow's-foot cardinality arrows (`1:1`, `1:N`, `M:N`) matching Section 2. Do not include physical SQL column types.
 > 3. **Page 3 — Core State Machines**: Draw the 4 state machine diagrams (Appointment/Consultation, Prescription, LabOrder, Invoice) with clear start/end nodes and labeled transition arrows matching Section 3.

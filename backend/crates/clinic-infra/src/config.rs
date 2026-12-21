@@ -36,7 +36,8 @@ impl AppConfig {
             worker_database_url: env::var("WORKER_DATABASE_URL")
                 .or_else(|_| env::var("DATABASE_URL"))
                 .map_err(|_| "WORKER_DATABASE_URL or DATABASE_URL must be set")?,
-            redis_url: env::var("REDIS_URL").unwrap_or_else(|_| "redis://localhost:6379".to_string()),
+            redis_url: env::var("REDIS_URL")
+                .unwrap_or_else(|_| "redis://localhost:6379".to_string()),
             payment_primary_provider: env::var("PAYMENT_PRIMARY_PROVIDER")
                 .unwrap_or_else(|_| "moyasar".to_string()),
             kms_provider: env::var("KMS_PROVIDER").unwrap_or_else(|_| "local_dev".to_string()),

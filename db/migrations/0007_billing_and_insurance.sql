@@ -167,7 +167,7 @@ CREATE TABLE invoices (
     amount_paid                     NUMERIC(12,2) NOT NULL DEFAULT 0.00 CHECK (amount_paid >= 0),
     amount_refunded                 NUMERIC(12,2) NOT NULL DEFAULT 0.00 CHECK (amount_refunded >= 0),
     zatca_invoice_uuid              UUID UNIQUE DEFAULT uuid_generate_v7(),
-    zatca_invoice_hash              VARCHAR(128),        -- SHA-256 XML hash (ZATCA Phase 2)
+    zatca_invoice_hash              VARCHAR(128),        -- SHA-256 XML hash (ZATCA Fatoora (Wave 2))
     zatca_qr_tlv_base64             TEXT,                -- Base64 TLV QR payload
     zatca_clearance_status          zatca_status NOT NULL DEFAULT 'Pending',
     zatca_reported_at               TIMESTAMPTZ,

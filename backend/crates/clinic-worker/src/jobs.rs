@@ -1,4 +1,4 @@
-//! Complete 10-Job Background Worker Registry aligned with Phase 6 Section 6.1.
+//! Complete 10-Job Background Worker Registry aligned with System Architecture Section 6.1.
 //! Includes `FOR UPDATE SKIP LOCKED` outbox claiming, stale-lock recovery (crash resilience),
 //! and processed outbox retention pruning (zero table bloat at scale).
 
@@ -11,7 +11,7 @@ pub const WORKER_BATCH_LIMIT: i64 = 50;
 pub const STALE_LOCK_MINUTES: i32 = 5;
 pub const PROCESSED_RETENTION_DAYS: i32 = 7;
 
-/// All 10 canonical Phase 6 background jobs/sweepers.
+/// All 10 canonical background jobs and sweepers.
 pub const REGISTERED_WORKER_JOBS: [&str; 10] = [
     "transactional_outbox_consumer",
     "outbox_stale_lock_reaper_and_pruner",
@@ -19,7 +19,7 @@ pub const REGISTERED_WORKER_JOBS: [&str; 10] = [
     "doctor_license_expiry_sweeper",
     "waitlist_auto_backfill_and_expiry",
     "reminder_and_adherence_dispatcher",
-    "zatca_phase2_clearance_worker",
+    "zatca_fatoora_clearance_worker",
     "payment_webhook_and_auto_refund_worker",
     "attachment_clamav_and_lab_ocr_worker",
     "ai_ambient_scribe_and_audit_partition_maintainer",
@@ -123,7 +123,10 @@ pub async fn reap_stale_locks(pool: &PgPool) {
 
     match res {
         Ok(done) if done.rows_affected() > 0 => {
-            warn!(reaped = done.rows_affected(), "reaped stale outbox worker locks");
+            warn!(
+                reaped = done.rows_affected(),
+                "reaped stale outbox worker locks"
+            );
         }
         Ok(_) => {}
         Err(err) => warn!(error = %err, "failed to reap stale outbox locks"),
@@ -157,7 +160,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn all_ten_phase6_worker_jobs_are_registered() {
+    fn all_ten_worker_jobs_are_registered() {
         assert_eq!(REGISTERED_WORKER_JOBS.len(), 10);
     }
 }

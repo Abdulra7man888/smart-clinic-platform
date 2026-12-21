@@ -78,7 +78,7 @@ pub trait NotificationAdapter: Send + Sync {
     ) -> BoxFuture<'a, Result<String, DomainError>>;
 }
 
-/// 6. ZATCA Phase 2 (Fatoora) UBL 2.1 XML Clearance & Reporting Adapter.
+/// 6. ZATCA Fatoora (Wave 2) (Fatoora) UBL 2.1 XML Clearance & Reporting Adapter.
 pub trait ZatcaAdapter: Send + Sync {
     fn report_or_clear<'a>(
         &'a self,

@@ -1,9 +1,9 @@
-# Phase 3: Information Architecture, Sitemap & Master Screen Inventory — Version 1.3
+# Information Architecture, Sitemap & Master Screen Inventory — Version 1.3
 
 **Project:** Smart Clinic & Telemedicine Platform  
-**Phase:** Phase 3 (IA, Role-Based Sitemaps & Master Screen Inventory)  
-**Target Tools:** FigJam + draw.io (`diagrams/phase3-ia-sitemap.drawio` for Git version control) -> feeds directly into Phase 4 (Figma: Apple HIG & Material Design 3)  
-**Naming Standard:** Strictly follows `02-glossary.md` Canonical Naming Guide and maps 100% to `00-srs.md` (v1.1) and `04-phase2-user-journeys.md` (v1.1, Flows 1–6).  
+**Scope:** Information Architecture, Role-Based Sitemaps & Master Screen Inventory  
+**Target Tools:** FigJam + draw.io (`diagrams/information-architecture-sitemap.drawio` for Git version control) -> feeds directly into Figma Design Systems (Apple HIG & Material Design 3)  
+**Naming Standard:** Strictly follows `02-glossary.md` Canonical Naming Guide and maps 100% to `00-srs.md` (v1.1) and `04-user-journeys.md` (v1.1, Flows 1–6).  
 **Revision Notes (v1.3):** Aligned dual-platform responsive viewport matrix for Apple HIG (`iOS 393px`, `iPadOS 1024px`, `macOS 1440px`) and Material Design 3 (`Android 412px`, `Tablet 1024px`, `Desktop Web / Windows 1440px`), confirmed 18/18 Patient Portal coverage on Tablet (`1024px`), cleanly removed retired Staff Mobile Web wording from Revision Notes, clarified outer canvas wrapper convention for `SCR-xxx` spec headers in Figma, and updated DoD screen range to explicitly include `SCR-037B` (63 canonical screens).  
 **Revision Notes (v1.2):** Added `SCR-037B — Patient Longitudinal Chart` (63 canonical screens total; target of Doctor `Open Chart` and Break-Glass emergency unlock with active red countdown banner), reframed `SCR-039` (*Consultation Activity & Payout Statements*) and `SCR-053` (*Financial Reports, VAT & Consultant Payouts*) for the Hybrid Clinic compensation model, retired Staff Mobile Web in favor of native role apps + Light & Dark modes, added Universal Account Menu popover (`SCR-008`, Light/Dark theme toggle, Sign Out) to Global Chrome, defined focused call chrome on `SCR-017`, clarified `SCR-046` administrative room check-out, and enumerated all mandatory clinical/operational modals.  
 **Revision Notes (v1.1):** Added Role-Based Sitemaps & Global Chrome (Section 2), screen `Type` & responsive target metadata, missing SRS screens (`Guest Multi-Party Join`, `Patient Health Profile`, `Patient Insurance/Cards/Subscriptions`, `Patient Follow-Up Chat`, `Patient CarePlan & Handouts`, `Admin FormularyDrug & Clinical Templates`), fixed stray `Flow 7` references, merged redundant Nurse waiting queues, moved `Notification Center` to Shared, and folded `Multi-Party Invite Modal` into `SCR-031`.
@@ -12,7 +12,7 @@
 
 ## 1. Global UI State Matrix & Responsive Targets
 
-### 1.1 Required UI States (Applied to Every Screen in Phase 4)
+### 1.1 Required UI States (Applied to Every Screen)
 Every screen ID (`SCR-xxx`) designed in Figma must account for these states where applicable:
 1. **Default (Populated):** Happy-path view with realistic clinical/operational data.
 2. **Loading (Skeleton):** Non-blocking skeleton loaders or spinners during API/LiveKit initialization.
@@ -245,8 +245,8 @@ Admin Dashboard [Global Chrome: Clinic Switcher | EN/AR | Notifications]
 
 ---
 
-## 4. Definition of Done Verification (Phase 3)
+## 4. Definition of Done Verification
 - [x] Role-based sitemaps & navigation hierarchy defined for all 6 roles + shared auth/public entry points.
 - [x] Global app chrome (Dependent Switcher, Branch Switcher, EN/AR RTL, Notifications, Break-Glass banner) specified.
-- [x] 100% of Phase 2 happy paths and error/recovery flows mapped to concrete screens (63 canonical screens: `SCR-001` – `SCR-062` + `SCR-037B`) with explicit `Type` and dual-platform responsive targets.
+- [x] 100% of user journey happy paths and error/recovery flows mapped to concrete screens (63 canonical screens: `SCR-001` – `SCR-062` + `SCR-037B`) with explicit `Type` and dual-platform responsive targets.
 - [x] Zero stray flow references, zero redundant screens, and strict canonical entity naming from `02-glossary.md`.

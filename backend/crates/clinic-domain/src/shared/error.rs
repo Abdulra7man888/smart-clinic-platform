@@ -67,7 +67,10 @@ pub enum DomainError {
     RateLimited { retry_after_seconds: u64 },
 
     #[error("not implemented yet (milestone {milestone}): {endpoint}")]
-    NotImplemented { milestone: u8, endpoint: &'static str },
+    NotImplemented {
+        milestone: u8,
+        endpoint: &'static str,
+    },
 
     /// Full internal detail is logged server-side only; HTTP clients receive a safe generic message.
     #[error("internal error: {0}")]
@@ -119,10 +122,13 @@ impl DomainError {
     pub fn from_pg_code(sqlstate: &str, constraint: Option<&str>, message: &str) -> Self {
         match sqlstate {
             "23P01" => match constraint {
-                Some("excl_appointments_room_no_overlap") => {
-                    Self::SlotConflict("Selected physical clinic room is already reserved for this time window".to_string())
-                }
-                _ => Self::SlotConflict("Selected doctor time slot is no longer available".to_string()),
+                Some("excl_appointments_room_no_overlap") => Self::SlotConflict(
+                    "Selected physical clinic room is already reserved for this time window"
+                        .to_string(),
+                ),
+                _ => Self::SlotConflict(
+                    "Selected doctor time slot is no longer available".to_string(),
+                ),
             },
             "23505" => match constraint {
                 Some("uq_users_active_email") | Some("uq_users_active_phone") => {
@@ -133,7 +139,9 @@ impl DomainError {
                 ),
             },
             "23514" => Self::StateMachineViolation {
-                public_detail: "The requested operation violates a domain rule or lifecycle state transition".to_string(),
+                public_detail:
+                    "The requested operation violates a domain rule or lifecycle state transition"
+                        .to_string(),
                 internal_detail: message.to_string(),
             },
             "42501" => Self::RebacForbidden {
@@ -177,7 +185,10 @@ impl DomainError {
         };
 
         ProblemDetails {
-            type_uri: format!("https://api.alshifa-clinic.example/errors/{}", self.canonical_code()),
+            type_uri: format!(
+                "https://api.alshifa-clinic.example/errors/{}",
+                self.canonical_code()
+            ),
             title: self.canonical_code().to_string(),
             status: self.status_code().as_u16(),
             detail: safe_detail,

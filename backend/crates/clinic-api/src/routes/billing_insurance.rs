@@ -2,50 +2,122 @@
 //! Every OpenAPI operation is pre-registered so no endpoint is missed across Milestones 1–4.
 
 use crate::{error::ApiError, state::AppState};
-use axum::{routing::{delete, get, patch, post}, Router};
+use axum::{
+    routing::{delete, get, patch, post},
+    Router,
+};
 use clinic_domain::shared::error::DomainError;
 
 pub fn router() -> Router<AppState> {
     Router::new()
         .route("/billing/reports/vat-export", get(export_vat_ledger))
         .route("/billing/reports/vat-ledger", get(get_vat_ledger_report))
-        .route("/discovery/subscription-plans", get(list_public_subscription_plans))
-        .route("/doctor-payouts", get(list_clinic_doctor_payouts).post(generate_doctor_payout_batch))
+        .route(
+            "/discovery/subscription-plans",
+            get(list_public_subscription_plans),
+        )
+        .route(
+            "/doctor-payouts",
+            get(list_clinic_doctor_payouts).post(generate_doctor_payout_batch),
+        )
         .route("/doctor-payouts/:id/approve", post(approve_doctor_payout))
-        .route("/doctor-payouts/:id/mark-transferred", post(mark_doctor_payout_transferred))
-        .route("/doctor-payouts/:id/statement-url", get(get_doctor_payout_statement_url))
-        .route("/doctors/me/activity-summary", get(get_doctor_activity_summary))
+        .route(
+            "/doctor-payouts/:id/mark-transferred",
+            post(mark_doctor_payout_transferred),
+        )
+        .route(
+            "/doctor-payouts/:id/statement-url",
+            get(get_doctor_payout_statement_url),
+        )
+        .route(
+            "/doctors/me/activity-summary",
+            get(get_doctor_activity_summary),
+        )
         .route("/doctors/me/payouts", get(list_doctor_own_payouts))
-        .route("/insurance-claims", get(list_insurance_claims).post(submit_insurance_claim))
-        .route("/insurance-claims/:id/adjudicate", post(adjudicate_insurance_claim))
+        .route(
+            "/insurance-claims",
+            get(list_insurance_claims).post(submit_insurance_claim),
+        )
+        .route(
+            "/insurance-claims/:id/adjudicate",
+            post(adjudicate_insurance_claim),
+        )
         .route("/insurance-claims/:id/appeal", post(appeal_denied_claim))
         .route("/insurance-claims/:id/eob-url", get(get_claim_eob_url))
-        .route("/insurance-claims/:id/rebill-patient", post(rebill_denied_claim_to_patient))
-        .route("/insurance-policies/:id/verify-eligibility", post(verify_insurance_eligibility))
-        .route("/insurance-policies/queue", get(list_insurance_eligibility_queue))
+        .route(
+            "/insurance-claims/:id/rebill-patient",
+            post(rebill_denied_claim_to_patient),
+        )
+        .route(
+            "/insurance-policies/:id/verify-eligibility",
+            post(verify_insurance_eligibility),
+        )
+        .route(
+            "/insurance-policies/queue",
+            get(list_insurance_eligibility_queue),
+        )
         .route("/invoices", get(list_invoices))
         .route("/invoices/:id", get(get_invoice))
         .route("/invoices/:id/credit-notes", post(issue_zatca_credit_note))
-        .route("/invoices/:id/fee-items", post(add_late_or_no_show_fee_invoice))
+        .route(
+            "/invoices/:id/fee-items",
+            post(add_late_or_no_show_fee_invoice),
+        )
         .route("/invoices/:id/payments", post(capture_invoice_payment))
         .route("/invoices/:id/payments/retry", post(retry_invoice_payment))
         .route("/invoices/:id/pdf-url", get(get_invoice_pdf_url))
-        .route("/invoices/:id/send-payment-link", post(send_invoice_payment_link))
+        .route(
+            "/invoices/:id/send-payment-link",
+            post(send_invoice_payment_link),
+        )
         .route("/invoices/:id/void", post(void_unpaid_invoice))
-        .route("/patient-subscriptions/:id/cancel", post(cancel_patient_subscription))
-        .route("/patients/:patientId/insurance-policies", get(list_patient_insurance_policies).post(create_insurance_policy))
-        .route("/patients/:patientId/insurance-policies/:policyId", patch(update_insurance_policy))
-        .route("/patients/:patientId/subscriptions", get(list_patient_subscriptions).post(enroll_patient_subscription))
+        .route(
+            "/patient-subscriptions/:id/cancel",
+            post(cancel_patient_subscription),
+        )
+        .route(
+            "/patients/:patientId/insurance-policies",
+            get(list_patient_insurance_policies).post(create_insurance_policy),
+        )
+        .route(
+            "/patients/:patientId/insurance-policies/:policyId",
+            patch(update_insurance_policy),
+        )
+        .route(
+            "/patients/:patientId/subscriptions",
+            get(list_patient_subscriptions).post(enroll_patient_subscription),
+        )
         .route("/payments", get(list_payments_ledger))
         .route("/payments/:id/refund", post(issue_payment_refund))
-        .route("/promo-codes", get(list_promo_codes).post(create_promo_code))
-        .route("/promo-codes/:id", patch(update_promo_code).delete(delete_promo_code))
+        .route(
+            "/promo-codes",
+            get(list_promo_codes).post(create_promo_code),
+        )
+        .route(
+            "/promo-codes/:id",
+            patch(update_promo_code).delete(delete_promo_code),
+        )
         .route("/promo-codes/validate", post(validate_promo_code))
-        .route("/saved-payment-methods", get(list_saved_payment_methods).post(add_saved_payment_method))
-        .route("/saved-payment-methods/:id", delete(delete_saved_payment_method))
-        .route("/service-pricings", get(list_service_pricings).post(create_service_pricing))
-        .route("/service-pricings/:id", patch(update_service_pricing).delete(delete_service_pricing))
-        .route("/subscription-plans", get(list_clinic_subscription_plans).post(create_subscription_plan))
+        .route(
+            "/saved-payment-methods",
+            get(list_saved_payment_methods).post(add_saved_payment_method),
+        )
+        .route(
+            "/saved-payment-methods/:id",
+            delete(delete_saved_payment_method),
+        )
+        .route(
+            "/service-pricings",
+            get(list_service_pricings).post(create_service_pricing),
+        )
+        .route(
+            "/service-pricings/:id",
+            patch(update_service_pricing).delete(delete_service_pricing),
+        )
+        .route(
+            "/subscription-plans",
+            get(list_clinic_subscription_plans).post(create_subscription_plan),
+        )
         .route("/subscription-plans/:id", patch(update_subscription_plan))
 }
 
@@ -189,7 +261,7 @@ async fn get_invoice() -> Result<(), ApiError> {
         endpoint: "GET /invoices/{id}",
     }))
 }
-/// POST /invoices/{id}/credit-notes [Milestone 4] — Issue linked ZATCA Phase 2 CreditNote/DebitNote instead of mutating cleared invoice (FR-6.5, SCR-050)
+/// POST /invoices/{id}/credit-notes [Milestone 4] — Issue linked ZATCA Fatoora (Wave 2) CreditNote/DebitNote instead of mutating cleared invoice (FR-6.5, SCR-050)
 async fn issue_zatca_credit_note() -> Result<(), ApiError> {
     Err(ApiError::from(DomainError::NotImplemented {
         milestone: 4,

@@ -2,30 +2,75 @@
 //! Every OpenAPI operation is pre-registered so no endpoint is missed across Milestones 1–4.
 
 use crate::{error::ApiError, state::AppState};
-use axum::{routing::{get, patch, post}, Router};
+use axum::{
+    routing::{get, patch, post},
+    Router,
+};
 use clinic_domain::shared::error::DomainError;
 
 pub fn router() -> Router<AppState> {
     Router::new()
-        .route("/appointments/:id/waiting-room", get(get_patient_waiting_room_state))
-        .route("/appointments/:id/waiting-room/leave", post(leave_waiting_room))
-        .route("/async-consultations", get(list_async_consultations).post(submit_async_consultation))
+        .route(
+            "/appointments/:id/waiting-room",
+            get(get_patient_waiting_room_state),
+        )
+        .route(
+            "/appointments/:id/waiting-room/leave",
+            post(leave_waiting_room),
+        )
+        .route(
+            "/async-consultations",
+            get(list_async_consultations).post(submit_async_consultation),
+        )
         .route("/async-consultations/:id", get(get_async_consultation))
-        .route("/async-consultations/:id/cancel", post(cancel_async_consultation))
-        .route("/async-consultations/:id/respond", post(respond_async_consultation))
-        .route("/doctors/me/follow-up-threads", get(list_doctor_follow_up_threads))
-        .route("/encounters/:id/follow-up-messages", get(list_follow_up_messages).post(send_follow_up_message))
-        .route("/encounters/:id/follow-up-messages/read", post(mark_follow_up_messages_read))
-        .route("/video-sessions/:id/abort", post(abort_video_session_tech_fail))
-        .route("/video-sessions/:id/chat", get(list_in_call_chat_messages).post(send_in_call_chat_message))
+        .route(
+            "/async-consultations/:id/cancel",
+            post(cancel_async_consultation),
+        )
+        .route(
+            "/async-consultations/:id/respond",
+            post(respond_async_consultation),
+        )
+        .route(
+            "/doctors/me/follow-up-threads",
+            get(list_doctor_follow_up_threads),
+        )
+        .route(
+            "/encounters/:id/follow-up-messages",
+            get(list_follow_up_messages).post(send_follow_up_message),
+        )
+        .route(
+            "/encounters/:id/follow-up-messages/read",
+            post(mark_follow_up_messages_read),
+        )
+        .route(
+            "/video-sessions/:id/abort",
+            post(abort_video_session_tech_fail),
+        )
+        .route(
+            "/video-sessions/:id/chat",
+            get(list_in_call_chat_messages).post(send_in_call_chat_message),
+        )
         .route("/video-sessions/:id/end", post(end_video_session))
         .route("/video-sessions/:id/mode", post(switch_video_session_mode))
-        .route("/video-sessions/:id/participants/invite", post(invite_multi_party_participant))
-        .route("/video-sessions/:id/recording-consent", post(submit_recording_consent))
+        .route(
+            "/video-sessions/:id/participants/invite",
+            post(invite_multi_party_participant),
+        )
+        .route(
+            "/video-sessions/:id/recording-consent",
+            post(submit_recording_consent),
+        )
         .route("/video-sessions/:id/token", post(mint_live_kit_token))
         .route("/waiting-room", get(list_waiting_room))
-        .route("/waiting-room/:entryId/mark-ready", post(mark_waiting_room_triage_ready))
-        .route("/waiting-room/:entryId/status", patch(update_waiting_room_status))
+        .route(
+            "/waiting-room/:entryId/mark-ready",
+            post(mark_waiting_room_triage_ready),
+        )
+        .route(
+            "/waiting-room/:entryId/status",
+            patch(update_waiting_room_status),
+        )
 }
 
 /// GET /appointments/{id}/waiting-room [Milestone 2] — Patient waiting room queue position, ETA, and Nurse readiness badge (SCR-016)

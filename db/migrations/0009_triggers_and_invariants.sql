@@ -194,7 +194,7 @@ CREATE TRIGGER trg_01_prescription_items_lock
     EXECUTE FUNCTION enforce_prescription_items_lock();
 
 -- -----------------------------------------------------------------------------
--- 4. Phase 1 State Machine & Flow 6 Guard: Appointment Lifecycle + Verified Doctor
+-- 4. Domain State Machine & Flow 6 Guard: Appointment Lifecycle + Verified Doctor
 -- -----------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION enforce_appointment_state_machine()
 RETURNS TRIGGER
@@ -257,7 +257,7 @@ CREATE TRIGGER trg_01_appointments_doctor_eligibility
     EXECUTE FUNCTION enforce_appointment_doctor_eligibility();
 
 -- -----------------------------------------------------------------------------
--- 5. Phase 1 State Machine: LabOrder Lifecycle Guard
+-- 5. Domain State Machine: LabOrder Lifecycle Guard
 -- -----------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION enforce_lab_order_state_machine()
 RETURNS TRIGGER
@@ -286,7 +286,7 @@ CREATE TRIGGER trg_01_lab_orders_state_machine
     EXECUTE FUNCTION enforce_lab_order_state_machine();
 
 -- -----------------------------------------------------------------------------
--- 6. Phase 1 State Machine & ZATCA Financial Lock: Invoices, Items & Payments
+-- 6. Domain State Machine & ZATCA Financial Lock: Invoices, Items & Payments
 -- -----------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION enforce_invoice_lifecycle_and_lock()
 RETURNS TRIGGER

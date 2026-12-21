@@ -1,11 +1,11 @@
-# Phase 4A: Apple HIG Visual Design System & UI/UX Specification — Version 3.2 (Locked & Verified)
+# Apple HIG Visual Design System & UI/UX Specification — Version 3.2 (Locked & Verified)
 
 **Project:** Smart Clinic & Telemedicine Platform  
 **Status:** Locked & Approved Baseline (December 21, 2026)  
-**Companion Spec:** [06b-phase4-design-system-m3.md](06b-phase4-design-system-m3.md) (Material Design 3 — Android, Tablet & Desktop Web/Windows)  
+**Companion Spec:** [06b-design-system-material3.md](06b-design-system-material3.md) (Material Design 3 — Android, Tablet & Desktop Web/Windows)  
 **Canonical Clinic Brand:** **Al-Shifa Medical Group** (*Riyadh Main Clinic*, *Riyadh North Branch*, *Jeddah Virtual Hub*)  
 **Design Language:** **Apple Human Interface Guidelines (iOS 26 / iPadOS 26 / macOS 26)** — **100% Optical Liquid Glass** over an Ambient Clinical Refraction Mesh, with **Apple Clinical Teal** accent — Native **Light** & **Dark** Variable Modes  
-**Target Figma File:** `Smart Clinic & Telemedicine Platform — Phase 4 Design System & UI` (`https://www.figma.com/design/Ko0wu6kdwAbY4UgaXNKMTZ`)  
+**Target Figma File:** `Smart Clinic & Telemedicine Platform — Apple HIG Design System & UI` (`https://www.figma.com/design/Ko0wu6kdwAbY4UgaXNKMTZ`)  
 **Screen Scope:** All **63 canonical screens** (`SCR-001`–`SCR-062` + `SCR-037B` Standard & Emergency Access) + Auth Step-1/State screens (`SCR-002A`, `SCR-003A`, `SCR-005B`, `SCR-007B`) + **43 functional Apple Liquid Glass Modals/Sheets & Desktop Chrome Overlays** (including `Sheet — Join Waitlist`) + **10 Global UI States** (`01–06`, `08–10`, plus `07A`/`07B` Mirrored Arabic RTL in `Cairo`) across **iPhone (`393×852`)**, **iPadOS (`1024×768` — full 18/18 Patient Portal + 3 Nurse Bedside)**, and **macOS Desktop App (`1440×900`)**, in both **Light** & **Dark** modes (**334 screen/overlay/state frames** total across Pages 03–09), wired with **1,500+ interactive Figma prototype links** across **34 Light/Dark prototype flows** (0 broken links, 0 cross-mode leaks).
 
 > **Canvas Spec Header Convention:** In Figma, every screen frame includes a slim `22–24pt` `SCR-xxx` spec label band stacked directly above the rounded device bezel (producing outer wrapper heights of `874`, `792`, and `924` around exact `852`, `768`, and `900` viewports) to preserve engineering traceability during reviews.

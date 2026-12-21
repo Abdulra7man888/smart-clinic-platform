@@ -2,19 +2,33 @@
 //! Every OpenAPI operation is pre-registered so no endpoint is missed across Milestones 1–4.
 
 use crate::{error::ApiError, state::AppState};
-use axum::{extract::State, http::StatusCode, routing::{get, post}, Json, Router};
+use axum::{
+    extract::State,
+    http::StatusCode,
+    routing::{get, post},
+    Json, Router,
+};
 use chrono::Utc;
-use serde_json::{json, Value};
 use clinic_domain::shared::error::DomainError;
+use serde_json::{json, Value};
 
 pub fn router() -> Router<AppState> {
     Router::new()
         .route("/health/live", get(health_live))
         .route("/health/ready", get(health_ready))
-        .route("/webhooks/labs/:provider/:clinicId", post(ingest_lab_results_webhook))
+        .route(
+            "/webhooks/labs/:provider/:clinicId",
+            post(ingest_lab_results_webhook),
+        )
         .route("/webhooks/livekit", post(ingest_live_kit_webhook))
-        .route("/webhooks/payments/:provider/:clinicId", post(ingest_payment_webhook))
-        .route("/webhooks/pharmacy/dispensed/:clinicId", post(ingest_pharmacy_dispense_webhook))
+        .route(
+            "/webhooks/payments/:provider/:clinicId",
+            post(ingest_payment_webhook),
+        )
+        .route(
+            "/webhooks/pharmacy/dispensed/:clinicId",
+            post(ingest_pharmacy_dispense_webhook),
+        )
 }
 
 /// GET /health/live — Liveness probe (zero DB dependencies)
@@ -24,7 +38,11 @@ async fn health_live() -> Json<Value> {
 /// GET /health/ready — Readiness probe verifying PostgreSQL/PgBouncer, Redis, and KMS
 async fn health_ready(State(state): State<AppState>) -> (StatusCode, Json<Value>) {
     let pg_ok = state.db.ping().await;
-    let status = if pg_ok { StatusCode::OK } else { StatusCode::SERVICE_UNAVAILABLE };
+    let status = if pg_ok {
+        StatusCode::OK
+    } else {
+        StatusCode::SERVICE_UNAVAILABLE
+    };
     (
         status,
         Json(json!({

@@ -3,7 +3,7 @@ info:
   title: Smart Clinic & Telemedicine Platform API
   version: 1.1.1
   summary: Production OpenAPI 3.1 REST API Contract for Al-Shifa Medical Group Smart Clinic & Telemedicine Platform
-  description: 'Hardened Phase 6 v1.1 REST API contract aligned 1:1 with PostgreSQL 16+ schema (59 locked domain tables +
+  description: 'Hardened REST API contract (v1.1.1) aligned 1:1 with PostgreSQL 16+ schema (59 locked domain tables +
     additive 0012 runtime additions, 71 domain ENUMs + AttachmentScanStatus, UUIDv7 PKs), 63 canonical screens (SCR-001..SCR-062
     + SCR-037B), 43 operational modals/sheets, and 6 roles (Patient, Doctor, Nurse, Receptionist, BillingSpecialist, Clinic
     Admin) plus PlatformAdmin, Public (SCR-005), and Guest (SCR-006).
@@ -5907,7 +5907,7 @@ paths:
       tags:
       - Billing & Insurance
       operationId: issueZatcaCreditNote
-      summary: Issue linked ZATCA Phase 2 CreditNote/DebitNote instead of mutating cleared invoice (FR-6.5, SCR-050)
+      summary: Issue linked ZATCA Fatoora (Wave 2) CreditNote/DebitNote instead of mutating cleared invoice (FR-6.5, SCR-050)
       parameters:
       - name: id
         in: path

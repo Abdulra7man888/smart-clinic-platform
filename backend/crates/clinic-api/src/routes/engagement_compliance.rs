@@ -2,22 +2,43 @@
 //! Every OpenAPI operation is pre-registered so no endpoint is missed across Milestones 1–4.
 
 use crate::{error::ApiError, state::AppState};
-use axum::{routing::{get, post}, Router};
+use axum::{
+    routing::{get, post},
+    Router,
+};
 use clinic_domain::shared::error::DomainError;
 
 pub fn router() -> Router<AppState> {
     Router::new()
-        .route("/compliance/break-glass", post(activate_break_glass_override))
-        .route("/compliance/break-glass/:id/review", post(review_break_glass_event))
-        .route("/compliance/break-glass/:id/revoke", post(revoke_break_glass_early))
-        .route("/compliance/break-glass/lookup", post(break_glass_emergency_lookup))
+        .route(
+            "/compliance/break-glass",
+            post(activate_break_glass_override),
+        )
+        .route(
+            "/compliance/break-glass/:id/review",
+            post(review_break_glass_event),
+        )
+        .route(
+            "/compliance/break-glass/:id/revoke",
+            post(revoke_break_glass_early),
+        )
+        .route(
+            "/compliance/break-glass/lookup",
+            post(break_glass_emergency_lookup),
+        )
         .route("/encounters/:id/review", post(submit_encounter_review))
         .route("/notifications", get(list_notifications))
         .route("/notifications/:id/read", post(mark_notification_read))
         .route("/notifications/read-all", post(mark_all_notifications_read))
-        .route("/video-sessions/:id/ai-scribe/start", post(start_ai_ambient_scribe))
+        .route(
+            "/video-sessions/:id/ai-scribe/start",
+            post(start_ai_ambient_scribe),
+        )
         .route("/video-sessions/:id/ai-transcript", get(get_ai_transcript))
-        .route("/video-sessions/:id/ai-transcript/discard", post(discard_ai_transcript_draft))
+        .route(
+            "/video-sessions/:id/ai-transcript/discard",
+            post(discard_ai_transcript_draft),
+        )
 }
 
 /// POST /compliance/break-glass [Milestone 1] — Clinician-only (Doctor/Nurse) Break-Glass emergency override writing 1:1 Critical AuditLog + 30m default Read-Only EHR window & immediate Admin alert (SCR-007 -> SCR-037B)

@@ -2,26 +2,53 @@
 //! Every OpenAPI operation is pre-registered so no endpoint is missed across Milestones 1–4.
 
 use crate::{error::ApiError, state::AppState};
-use axum::{routing::{delete, get, post}, Router};
+use axum::{
+    routing::{delete, get, post},
+    Router,
+};
 use clinic_domain::shared::error::DomainError;
 
 pub fn router() -> Router<AppState> {
     Router::new()
         .route("/consents/pending", get(get_pending_consents))
-        .route("/consents/records", get(list_consent_records).post(create_consent_record))
+        .route(
+            "/consents/records",
+            get(list_consent_records).post(create_consent_record),
+        )
         .route("/consents/records/:id/revoke", post(revoke_consent_record))
-        .route("/doctors/me", get(get_doctor_self_profile).patch(update_doctor_self_profile))
-        .route("/doctors/me/credentials/submit", post(submit_doctor_credentials))
+        .route(
+            "/doctors/me",
+            get(get_doctor_self_profile).patch(update_doctor_self_profile),
+        )
+        .route(
+            "/doctors/me/credentials/submit",
+            post(submit_doctor_credentials),
+        )
         .route("/doctors/me/dashboard", get(get_doctor_dashboard))
         .route("/doctors/me/patients", get(list_doctor_rebac_patients))
-        .route("/patients/:patientId", get(get_patient_profile).patch(update_patient_profile))
+        .route(
+            "/patients/:patientId",
+            get(get_patient_profile).patch(update_patient_profile),
+        )
         .route("/patients/me/dashboard", get(get_patient_dashboard))
-        .route("/patients/me/dependents", get(list_dependents).post(create_dependent))
+        .route(
+            "/patients/me/dependents",
+            get(list_dependents).post(create_dependent),
+        )
         .route("/patients/search", get(search_clinic_patients))
         .route("/patients/walk-in", post(register_walk_in_patient))
-        .route("/privacy/requests", get(list_privacy_requests).post(create_privacy_request))
-        .route("/privacy/requests/:id/download-url", get(get_privacy_export_download_url))
-        .route("/users/me", get(get_current_user).patch(update_current_user))
+        .route(
+            "/privacy/requests",
+            get(list_privacy_requests).post(create_privacy_request),
+        )
+        .route(
+            "/privacy/requests/:id/download-url",
+            get(get_privacy_export_download_url),
+        )
+        .route(
+            "/users/me",
+            get(get_current_user).patch(update_current_user),
+        )
         .route("/users/me/sessions", get(list_user_sessions))
         .route("/users/me/sessions/:sessionId", delete(revoke_user_session))
 }

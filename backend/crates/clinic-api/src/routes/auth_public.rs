@@ -2,7 +2,10 @@
 //! Every OpenAPI operation is pre-registered so no endpoint is missed across Milestones 1–4.
 
 use crate::{error::ApiError, state::AppState};
-use axum::{routing::{delete, get, post}, Router};
+use axum::{
+    routing::{delete, get, post},
+    Router,
+};
 use clinic_domain::shared::error::DomainError;
 
 pub fn router() -> Router<AppState> {
@@ -15,14 +18,29 @@ pub fn router() -> Router<AppState> {
         .route("/auth/mfa/verify", post(auth_mfa_verify))
         .route("/auth/otp/resend", post(auth_resend_otp))
         .route("/auth/otp/verify", post(auth_verify_otp))
-        .route("/auth/password-reset/confirm", post(auth_password_reset_confirm))
-        .route("/auth/password-reset/request", post(auth_password_reset_request))
+        .route(
+            "/auth/password-reset/confirm",
+            post(auth_password_reset_confirm),
+        )
+        .route(
+            "/auth/password-reset/request",
+            post(auth_password_reset_request),
+        )
         .route("/auth/refresh", post(auth_refresh))
         .route("/auth/register", post(auth_register))
         .route("/auth/sso/exchange", post(auth_sso_exchange))
-        .route("/public/guest-invites/:token", get(public_inspect_guest_invite))
-        .route("/public/guest-invites/:token/join", post(public_accept_guest_invite))
-        .route("/public/prescriptions/verify/:qrHash", get(public_verify_prescription_by_qr))
+        .route(
+            "/public/guest-invites/:token",
+            get(public_inspect_guest_invite),
+        )
+        .route(
+            "/public/guest-invites/:token/join",
+            post(public_accept_guest_invite),
+        )
+        .route(
+            "/public/prescriptions/verify/:qrHash",
+            get(public_verify_prescription_by_qr),
+        )
 }
 
 /// POST /auth/login [Milestone 1] — Sign in with email/phone + password (SCR-001)

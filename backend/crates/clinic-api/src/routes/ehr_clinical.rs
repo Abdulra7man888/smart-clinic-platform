@@ -2,33 +2,74 @@
 //! Every OpenAPI operation is pre-registered so no endpoint is missed across Milestones 1–4.
 
 use crate::{error::ApiError, state::AppState};
-use axum::{routing::{get, patch, post}, Router};
+use axum::{
+    routing::{get, patch, post},
+    Router,
+};
 use clinic_domain::shared::error::DomainError;
 
 pub fn router() -> Router<AppState> {
     Router::new()
-        .route("/appointments/:id/triage", get(get_appointment_triage).post(submit_patient_triage).patch(nurse_update_triage_vitals))
+        .route(
+            "/appointments/:id/triage",
+            get(get_appointment_triage)
+                .post(submit_patient_triage)
+                .patch(nurse_update_triage_vitals),
+        )
         .route("/attachments/:id", get(get_attachment_status))
-        .route("/attachments/:id/confirm-upload", post(confirm_attachment_upload))
-        .route("/attachments/:id/download-url", get(get_attachment_download_url))
-        .route("/attachments/presign-upload", post(presign_attachment_upload))
+        .route(
+            "/attachments/:id/confirm-upload",
+            post(confirm_attachment_upload),
+        )
+        .route(
+            "/attachments/:id/download-url",
+            get(get_attachment_download_url),
+        )
+        .route(
+            "/attachments/presign-upload",
+            post(presign_attachment_upload),
+        )
         .route("/care-plan-tasks", get(list_nurse_care_plan_tasks))
         .route("/care-plan-tasks/:taskId", patch(update_care_plan_task))
         .route("/clinical-notes/:id", patch(update_clinical_note_draft))
-        .route("/clinical-notes/:id/amendments", get(list_note_amendments).post(append_note_amendment))
+        .route(
+            "/clinical-notes/:id/amendments",
+            get(list_note_amendments).post(append_note_amendment),
+        )
         .route("/clinical-notes/:id/sign", post(sign_clinical_note))
         .route("/encounters/:id", get(get_encounter))
-        .route("/encounters/:id/care-plan", post(create_care_plan).patch(update_care_plan))
-        .route("/encounters/:id/clinical-notes", post(create_clinical_note_draft))
+        .route(
+            "/encounters/:id/care-plan",
+            post(create_care_plan).patch(update_care_plan),
+        )
+        .route(
+            "/encounters/:id/clinical-notes",
+            post(create_clinical_note_draft),
+        )
         .route("/encounters/:id/diagnoses", post(add_encounter_diagnosis))
         .route("/encounters/:id/finalize", post(finalize_encounter))
         .route("/encounters/:id/referrals", post(create_referral))
-        .route("/patients/:patientId/allergies", get(list_patient_allergies).post(create_patient_allergy))
-        .route("/patients/:patientId/allergies/:allergyId", patch(update_patient_allergy).delete(refute_patient_allergy))
-        .route("/patients/:patientId/care-plans", get(list_patient_care_plans))
-        .route("/patients/:patientId/chart", get(get_patient_longitudinal_chart))
+        .route(
+            "/patients/:patientId/allergies",
+            get(list_patient_allergies).post(create_patient_allergy),
+        )
+        .route(
+            "/patients/:patientId/allergies/:allergyId",
+            patch(update_patient_allergy).delete(refute_patient_allergy),
+        )
+        .route(
+            "/patients/:patientId/care-plans",
+            get(list_patient_care_plans),
+        )
+        .route(
+            "/patients/:patientId/chart",
+            get(get_patient_longitudinal_chart),
+        )
         .route("/patients/:patientId/timeline", get(get_patient_timeline))
-        .route("/triage/questionnaires", get(list_active_triage_questionnaires))
+        .route(
+            "/triage/questionnaires",
+            get(list_active_triage_questionnaires),
+        )
 }
 
 /// GET /appointments/{id}/triage [Milestone 3] — Read TriageIntake (chief complaint, AI intake summary, vitals) (SCR-030, SCR-042)

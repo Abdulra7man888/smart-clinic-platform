@@ -12,9 +12,11 @@ use uuid::Uuid;
 /// Creates a PgBouncer transaction-pool-safe PostgreSQL connection pool.
 /// Explicitly disables client-side prepared statement caching (`statement_cache_capacity(0)`)
 /// so multiplexed transaction-mode pools never collide on prepared statement names.
-pub async fn create_pg_pool(database_url: &str, max_connections: u32) -> Result<PgPool, sqlx::Error> {
-    let opts = PgConnectOptions::from_str(database_url)?
-        .statement_cache_capacity(0);
+pub async fn create_pg_pool(
+    database_url: &str,
+    max_connections: u32,
+) -> Result<PgPool, sqlx::Error> {
+    let opts = PgConnectOptions::from_str(database_url)?.statement_cache_capacity(0);
 
     PgPoolOptions::new()
         .max_connections(max_connections)
@@ -68,7 +70,11 @@ impl RlsDb {
             .video_session_id
             .map(|u| u.to_string())
             .unwrap_or_default();
-        let is_platform_admin = if ctx.is_platform_admin { "true" } else { "false" };
+        let is_platform_admin = if ctx.is_platform_admin {
+            "true"
+        } else {
+            "false"
+        };
 
         sqlx::query(
             r#"
@@ -142,10 +148,7 @@ pub async fn emit_audit_log(
     outcome: &str,
     metadata: serde_json::Value,
 ) -> Result<(Uuid, chrono::DateTime<chrono::Utc>), DomainError> {
-    let actor_role = ctx
-        .role
-        .map(|r| r.as_pg_str())
-        .unwrap_or("System");
+    let actor_role = ctx.role.map(|r| r.as_pg_str()).unwrap_or("System");
 
     let row: (Uuid, chrono::DateTime<chrono::Utc>) = sqlx::query_as(
         r#"
@@ -183,11 +186,7 @@ pub async fn emit_audit_log(
 pub fn map_sqlx_error(err: sqlx::Error) -> DomainError {
     if let sqlx::Error::Database(db_err) = &err {
         if let Some(code) = db_err.code() {
-            return DomainError::from_pg_code(
-                code.as_ref(),
-                db_err.constraint(),
-                db_err.message(),
-            );
+            return DomainError::from_pg_code(code.as_ref(), db_err.constraint(), db_err.message());
         }
     }
     DomainError::Internal(err.to_string())

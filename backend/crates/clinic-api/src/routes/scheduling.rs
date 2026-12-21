@@ -2,7 +2,10 @@
 //! Every OpenAPI operation is pre-registered so no endpoint is missed across Milestones 1–4.
 
 use crate::{error::ApiError, state::AppState};
-use axum::{routing::{delete, get, patch, post}, Router};
+use axum::{
+    routing::{delete, get, patch, post},
+    Router,
+};
 use clinic_domain::shared::error::DomainError;
 
 pub fn router() -> Router<AppState> {
@@ -10,25 +13,58 @@ pub fn router() -> Router<AppState> {
         .route("/appointments", get(list_appointments))
         .route("/appointments/:id", get(get_appointment))
         .route("/appointments/:id/admit", post(admit_appointment))
-        .route("/appointments/:id/assign-room", post(assign_appointment_room))
+        .route(
+            "/appointments/:id/assign-room",
+            post(assign_appointment_room),
+        )
         .route("/appointments/:id/cancel", post(cancel_appointment))
         .route("/appointments/:id/check-in", post(check_in_appointment))
-        .route("/appointments/:id/checkout-room", post(checkout_appointment_room))
+        .route(
+            "/appointments/:id/checkout-room",
+            post(checkout_appointment_room),
+        )
         .route("/appointments/:id/no-show", post(mark_appointment_no_show))
         .route("/appointments/:id/reschedule", post(reschedule_appointment))
-        .route("/appointments/assisted-book", post(assisted_book_appointment))
+        .route(
+            "/appointments/assisted-book",
+            post(assisted_book_appointment),
+        )
         .route("/appointments/checkout", post(checkout_appointment))
-        .route("/appointments/follow-up", post(create_follow_up_appointment))
+        .route(
+            "/appointments/follow-up",
+            post(create_follow_up_appointment),
+        )
         .route("/discovery/branches", get(list_discovery_branches))
         .route("/discovery/departments", get(list_discovery_departments))
         .route("/discovery/doctors", get(search_discovery_doctors))
-        .route("/discovery/doctors/:doctorId", get(get_discovery_doctor_profile))
-        .route("/discovery/doctors/:doctorId/reviews", get(list_doctor_reviews))
-        .route("/discovery/doctors/:doctorId/slots", get(get_doctor_available_slots))
-        .route("/doctors/:doctorId/schedule-templates", get(list_doctor_schedule_templates_for_staff).post(create_schedule_template))
-        .route("/doctors/:doctorId/schedule-templates/:id", patch(update_schedule_template).delete(delete_schedule_template))
-        .route("/doctors/me/schedule-overrides", get(list_schedule_overrides).post(create_schedule_override))
-        .route("/doctors/me/schedule-overrides/:id", delete(delete_schedule_override))
+        .route(
+            "/discovery/doctors/:doctorId",
+            get(get_discovery_doctor_profile),
+        )
+        .route(
+            "/discovery/doctors/:doctorId/reviews",
+            get(list_doctor_reviews),
+        )
+        .route(
+            "/discovery/doctors/:doctorId/slots",
+            get(get_doctor_available_slots),
+        )
+        .route(
+            "/doctors/:doctorId/schedule-templates",
+            get(list_doctor_schedule_templates_for_staff).post(create_schedule_template),
+        )
+        .route(
+            "/doctors/:doctorId/schedule-templates/:id",
+            patch(update_schedule_template).delete(delete_schedule_template),
+        )
+        .route(
+            "/doctors/me/schedule-overrides",
+            get(list_schedule_overrides).post(create_schedule_override),
+        )
+        .route(
+            "/doctors/me/schedule-overrides/:id",
+            delete(delete_schedule_override),
+        )
         .route("/rooms", get(list_rooms))
         .route("/rooms/:roomId/status", patch(update_room_status))
         .route("/rooms/board", get(get_room_board))

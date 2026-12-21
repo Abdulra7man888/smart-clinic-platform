@@ -2,26 +2,56 @@
 //! Every OpenAPI operation is pre-registered so no endpoint is missed across Milestones 1–4.
 
 use crate::{error::ApiError, state::AppState};
-use axum::{routing::{get, patch, post}, Router};
+use axum::{
+    routing::{get, patch, post},
+    Router,
+};
 use clinic_domain::shared::error::DomainError;
 
 pub fn router() -> Router<AppState> {
     Router::new()
-        .route("/encounters/:id/lab-orders", get(list_encounter_lab_orders).post(create_lab_order))
-        .route("/encounters/:id/prescriptions", post(create_draft_prescription))
+        .route(
+            "/encounters/:id/lab-orders",
+            get(list_encounter_lab_orders).post(create_lab_order),
+        )
+        .route(
+            "/encounters/:id/prescriptions",
+            post(create_draft_prescription),
+        )
         .route("/formulary/drugs", get(search_formulary_drugs))
         .route("/lab-orders", get(list_doctor_lab_orders))
         .route("/lab-orders/:id/cancel", post(cancel_lab_order))
-        .route("/lab-orders/:id/results", get(list_lab_order_results).post(ingest_lab_order_results))
+        .route(
+            "/lab-orders/:id/results",
+            get(list_lab_order_results).post(ingest_lab_order_results),
+        )
         .route("/lab-orders/:id/review", post(mark_lab_order_reviewed))
-        .route("/lab-orders/:id/sample-collected", post(mark_lab_order_sample_collected))
-        .route("/patients/:patientId/external-lab-uploads", post(register_external_lab_upload))
-        .route("/patients/:patientId/lab-orders", get(list_patient_lab_orders))
-        .route("/patients/:patientId/prescriptions", get(list_patient_prescriptions))
-        .route("/prescriptions/:id/dispense", post(mark_prescription_dispensed))
+        .route(
+            "/lab-orders/:id/sample-collected",
+            post(mark_lab_order_sample_collected),
+        )
+        .route(
+            "/patients/:patientId/external-lab-uploads",
+            post(register_external_lab_upload),
+        )
+        .route(
+            "/patients/:patientId/lab-orders",
+            get(list_patient_lab_orders),
+        )
+        .route(
+            "/patients/:patientId/prescriptions",
+            get(list_patient_prescriptions),
+        )
+        .route(
+            "/prescriptions/:id/dispense",
+            post(mark_prescription_dispensed),
+        )
         .route("/prescriptions/:id/items", post(add_prescription_item))
         .route("/prescriptions/:id/pdf-url", get(get_prescription_pdf_url))
-        .route("/prescriptions/:id/pharmacy", patch(select_prescription_pharmacy))
+        .route(
+            "/prescriptions/:id/pharmacy",
+            patch(select_prescription_pharmacy),
+        )
         .route("/prescriptions/:id/revoke", post(revoke_prescription))
         .route("/prescriptions/:id/sign", post(sign_prescription))
         .route("/prescriptions/cds-check", post(run_prescription_cds_check))

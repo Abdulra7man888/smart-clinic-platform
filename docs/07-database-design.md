@@ -1,13 +1,13 @@
-# Phase 5: Logical & Physical Database Design Specification (PostgreSQL 16+) — Version 1.1
+# Logical & Physical Database Design Specification (PostgreSQL 16+) — Version 1.1
 
 **Project:** Smart Clinic & Telemedicine Platform  
-**Phase:** Phase 5 — Logical & Physical Database Design  
+**Scope:** Logical & Physical Database Design  
 **Status:** **Locked & Approved Baseline** (December 21, 2026)  
-**Revision Notes (v1.1 — Principal DB & Security Review Hardening):** Added composite multi-tenant FKs (`(clinic_id, id)`), least-privilege DB roles (`app_runtime` `NOBYPASSRLS` + defense-in-depth `REVOKE`), `SECURITY DEFINER` system integrity triggers (fixing Break-Glass audit verification & cross-clinic rating roll-up under RLS), cross-clinic discovery `SELECT` RLS for `SCR-011`/`SCR-012`, care-relationship PHI RLS on `patients`/`allergies`/`insurance_policies`, ZATCA Phase 2 Credit/Debit Note linking & issued-invoice financial locks, clinical safety guards (non-empty Rx signing, two-party consent verification, verified/unexpired doctor booking, guardian depth-1, follow-up chat limits), bilingual EN+AR `pg_trgm` GIN indexes, single-default partial unique indexes, 17 additional FK indexes, deterministic `trg_01_*`/`trg_50_*`/`trg_99_*` trigger ordering, transaction-consistent `now()` defaults, and a DBA Operational Runbook.  
+**Revision Notes (v1.1 — Principal DB & Security Review Hardening):** Added composite multi-tenant FKs (`(clinic_id, id)`), least-privilege DB roles (`app_runtime` `NOBYPASSRLS` + defense-in-depth `REVOKE`), `SECURITY DEFINER` system integrity triggers (fixing Break-Glass audit verification & cross-clinic rating roll-up under RLS), cross-clinic discovery `SELECT` RLS for `SCR-011`/`SCR-012`, care-relationship PHI RLS on `patients`/`allergies`/`insurance_policies`, ZATCA Fatoora (Wave 2) Credit/Debit Note linking & issued-invoice financial locks, clinical safety guards (non-empty Rx signing, two-party consent verification, verified/unexpired doctor booking, guardian depth-1, follow-up chat limits), bilingual EN+AR `pg_trgm` GIN indexes, single-default partial unique indexes, 17 additional FK indexes, deterministic `trg_01_*`/`trg_50_*`/`trg_99_*` trigger ordering, transaction-consistent `now()` defaults, and a DBA Operational Runbook.  
 **Target Engine:** PostgreSQL 16+ (`btree_gist`, `pgcrypto`, `pg_trgm`, `citext`)  
-**Baseline Alignment:** 100% aligned with `docs/00-srs.md` (v1.1), `docs/01-playbook.md` (v1.1), `docs/02-glossary.md` (Canonical Naming), `docs/03-phase1-conceptual-model.md` (v1.2 — 7 Bounded Contexts, 45 Canonical Entities, 69 Relationships, 4 State Machines), `docs/04-phase2-user-journeys.md` (v1.1 — Flows 1–6), `docs/05-phase3-ia-screen-inventory.md` (v1.3 — 63 Canonical Screens), and `docs/06-phase4-design-system-hig.md` (v3.2) / `docs/06b-phase4-design-system-m3.md` (v1.0).  
+**Baseline Alignment:** 100% aligned with `docs/00-srs.md` (v1.1), `docs/01-engineering-roadmap.md` (v1.1), `docs/02-glossary.md` (Canonical Naming), `docs/03-domain-conceptual-model.md` (v1.2 — 7 Bounded Contexts, 45 Canonical Entities, 69 Relationships, 4 State Machines), `docs/04-user-journeys.md` (v1.1 — Flows 1–6), `docs/05-information-architecture-screen-inventory.md` (v1.3 — 63 Canonical Screens), and `docs/06-design-system-apple-hig.md` (v3.2) / `docs/06b-design-system-material3.md` (v1.0).  
 **Companion Deliverables:**
-- Physical ERD: [`diagrams/phase5-physical-erd.drawio`](../diagrams/phase5-physical-erd.drawio) (8 pages: 1 Cross-Context Overview + 7 Bounded Context Detail Pages)
+- Physical ERD: [`diagrams/database-physical-erd.drawio`](../diagrams/database-physical-erd.drawio) (8 pages: 1 Cross-Context Overview + 7 Bounded Context Detail Pages)
 - Versioned SQL Migrations: [`db/migrations/`](../db/migrations/) (`0001_extensions_helpers_and_enums.sql` through `0011_row_level_security.sql`)
 
 ---
@@ -274,7 +274,7 @@ Defined in [`0001_extensions_helpers_and_enums.sql`](../db/migrations/0001_exten
 - **`promo_codes`**: `id`, `clinic_id`, `code CITEXT` *(partial UK)*, `discount_type`, `discount_value`, `max_uses`, `current_uses`, `valid_from/until`, `is_active`, `deleted_at`.
 - **`saved_payment_methods`**: `id`, `patient_id`, `gateway_provider`, `gateway_token_encrypted BYTEA` (`PII-ENC`), `encryption_key_version`, `method_type`, `card_brand`, `last4 CHAR(4)`, `exp_month/year`, `cardholder_name`, `is_default`, `is_active`.
 
-#### `invoices` & `invoice_items` *(Canonical: `Invoice`, `InvoiceItem` — ZATCA Phase 2 + Idempotent)*
+#### `invoices` & `invoice_items` *(Canonical: `Invoice`, `InvoiceItem` — ZATCA Fatoora (Wave 2) + Idempotent)*
 - **`invoices`**: `id`, `clinic_id`, `branch_id`, `patient_id`, `appointment_id` *(partial UK for tax invoices)*, `async_consultation_id` *(partial UK for tax invoices)*, `subscription_plan_id`, `patient_subscription_id`, `promo_code_id`, `credit_note_for_invoice_id -> invoices(id) (RESTRICT)` *(ZATCA Credit/Debit Note link)*, `invoice_type` (`TaxInvoice` | `SimplifiedTaxInvoice` | `CreditNote` | `DebitNote`), `invoice_number UNIQUE`, `idempotency_key VARCHAR(128) UNIQUE NOT NULL`, `status invoice_status`, `currency`, `subtotal_amount`, `discount_amount` *(CHECK `<= subtotal_amount`)*, `taxable_amount` *(CHECK `= ROUND(subtotal_amount - discount_amount, 2)`)*, `vat_rate_applied NUMERIC(5,2)` *(`0.00` | `15.00` | `NULL` for mixed-rate)*, `vat_amount`, `total_amount` *(CHECK `= ROUND(taxable_amount + vat_amount, 2)`)*, `insurance_covered_amount`, `patient_responsibility_amount` *(CHECK sum `= total_amount` once issued)*, `amount_paid`, `amount_refunded` *(CHECK `<= amount_paid`)*, `zatca_invoice_uuid UNIQUE`, `zatca_invoice_hash`, `zatca_qr_tlv_base64`, `zatca_clearance_status`, `zatca_reported_at`, `pdf_storage_key`, `issued_at`, `due_at`, `paid_at`, `voided_at`, `void_reason`, `retention_until (+7 yrs)` (`FIN-IMMUTABLE`; locked once `status <> 'Draft'`).
 - **`invoice_items`**: `id`, `clinic_id`, `invoice_id (CASCADE — blocked once parent Invoice <> 'Draft')`, `service_pricing_id (SET NULL)`, `item_type`, `cpt_code`, `description/_ar`, `quantity NUMERIC(10,2)`, `unit_price NUMERIC(12,2)`, `vat_rate IN (0.00, 15.00)`, `vat_amount`, `line_total` *(CHECK `= ROUND((quantity * unit_price) + vat_amount, 2)`)*, composite FK `(clinic_id, invoice_id)`.
 
@@ -339,7 +339,7 @@ Defined in [`0001_extensions_helpers_and_enums.sql`](../db/migrations/0001_exten
 
 ## 7. Complete 63-Screen Traceability Matrix (`SCR-001`–`SCR-062` + `SCR-037B`)
 
-Every UI field, status badge, and operational modal across Phases 3 & 4 is verified against concrete PostgreSQL tables and columns:
+Every UI field, status badge, and operational modal across IA and Design Systems is verified against concrete PostgreSQL tables and columns:
 
 | Screen ID | Screen Name | Backing Tables & Verified Columns |
 | --- | --- | --- |
@@ -426,7 +426,7 @@ Run sequentially on PostgreSQL 16+ inside a migration runner (`sqlx migrate run`
 | `0009` | [`0009_triggers_and_invariants.sql`](../db/migrations/0009_triggers_and_invariants.sql) | All immutability locks, state machine guards, hybrid payout guard, rating roll-up, `updated_at` triggers |
 | `0010` | [`0010_indexes.sql`](../db/migrations/0010_indexes.sql) | Query-mapped B-Tree, Partial, Composite, GIN (`pg_trgm`/Array/JSONB), and GiST indexes across Flows 1–6 |
 | `0011` | [`0011_row_level_security.sql`](../db/migrations/0011_row_level_security.sql) | `ENABLE ROW LEVEL SECURITY` (without `FORCE` so `SECURITY DEFINER` integrity triggers execute cleanly for `app_runtime` `NOBYPASSRLS`), `verify_prescription_by_qr()`, and GDPR/PDPL `patient_anonymize_pii()` |
-| `0012` | [`0012_phase6_runtime_additions.sql`](../db/migrations/0012_phase6_runtime_additions.sql) | Additive Phase 6 runtime additions (`outbox_events` + `LISTEN/NOTIFY`, `break_glass_ttl_minutes`, `attachment_scan_status`, walk-in `registered_clinic_id` + claim helper, `app_worker` least-privilege role) and Pre-Phase 7 RLS/trigger hardening |
+| `0012` | [`0012_runtime_outbox_and_rls_hardening.sql`](../db/migrations/0012_runtime_outbox_and_rls_hardening.sql) | Runtime infrastructure additions (`outbox_events` + `LISTEN/NOTIFY`, `break_glass_ttl_minutes`, `attachment_scan_status`, walk-in `registered_clinic_id` + claim helper, `app_worker` least-privilege role) and runtime RLS and trigger hardening |
 
 ---
 
@@ -445,11 +445,11 @@ Run sequentially on PostgreSQL 16+ inside a migration runner (`sqlx migrate run`
 
 ---
 
-## 10. Phase 5 Exit Gate Checklist (**Locked & Approved**)
+## 10. Database Design Exit Gate Checklist (**Locked & Approved**)
 
-- [x] All **45/45 canonical entities** from Phase 1 v1.2 mapped to normalized PostgreSQL tables (zero orphans).
+- [x] All **45/45 canonical entities** from Domain Model v1.2 mapped to normalized PostgreSQL tables (zero orphans).
 - [x] All **69/69 conceptual relationships** backed by explicit Foreign Keys or M:N join tables (`clinic_doctors`, `department_doctors`, `patient_subscriptions`).
-- [x] All **11 supporting tables** included to back 100% of Phase 3/4 screens and flows (`SCR-001`–`SCR-062` + `SCR-037B`).
+- [x] All **11 supporting tables** included to back 100% of canonical screens and user flows (`SCR-001`–`SCR-062` + `SCR-037B`).
 - [x] All **4 core state machines** + all **UI-verified statuses** enforced via PostgreSQL ENUMs, `CHECK` constraints, and transition triggers.
 - [x] Double-booking prevention (`btree_gist` `EXCLUDE USING gist` on `doctor_id` and `room_id`), immutable signed `clinical_notes`, append-only `note_amendments` & partitioned `audit_logs`, locked signed `prescriptions`, idempotent billing + ZATCA 0%/15% VAT, hybrid `doctor_payouts` (`1:0..N`), RLS, and GDPR/PDPL anonymization enforced at the database layer.
-- [x] **User Review & Lock Approval Completed** — Phase 5 locked on December 21, 2026; ready to advance to Phase 6 (System Architecture, RBAC/ReBAC Matrix & OpenAPI/WebSocket Contract).
+- [x] **User Review & Lock Approval Completed** — Database schema locked and verified against PostgreSQL 16.
