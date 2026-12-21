@@ -5,3 +5,6 @@
 
 pub mod auth_models;
 pub mod consent_models;
+pub mod doctor_staff_models;
+pub mod org_models;
+pub mod patient_models;

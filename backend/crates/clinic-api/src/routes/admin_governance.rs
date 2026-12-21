@@ -1,12 +1,32 @@
-//! Route skeleton for `admin_governance` — generated 1:1 from `api/openapi.yaml`.
-//! Every OpenAPI operation is pre-registered so no endpoint is missed across Milestones 1–4.
+//! Thin HTTP adapters for `admin_governance` — aligned 1:1 with `api/openapi.yaml`.
+//! Business rules live in `services::org` and `services::doctor_staff`.
 
-use crate::{error::ApiError, state::AppState};
-use axum::{
-    routing::{delete, get, patch, post},
-    Router,
+use crate::{
+    error::ApiError,
+    middleware::auth::AuthContext,
+    services::{doctor_staff, org},
+    state::AppState,
 };
-use clinic_domain::shared::error::DomainError;
+use axum::{
+    extract::{Path, Query, State},
+    http::StatusCode,
+    routing::{delete, get, patch, post},
+    Json, Router,
+};
+use clinic_domain::identity_tenancy::{
+    consent_models::ConsentTemplateView,
+    doctor_staff_models::{
+        AssignClinicDoctorRequest, ClinicDoctorAssignmentView, CreateStaffMemberRequest,
+        DoctorDetailView, RejectDoctorRequest, StaffMemberView, UpdateStaffMemberRequest,
+    },
+    org_models::{
+        BranchInput, BranchView, ClinicInput, ClinicSettingsUpdate, ClinicView,
+        ConsentTemplateInput, DepartmentInput, DepartmentView, RoomInput, RoomView,
+    },
+};
+use clinic_domain::shared::{error::DomainError, pagination::HybridPageMeta};
+use serde::{Deserialize, Serialize};
+use uuid::Uuid;
 
 pub fn router() -> Router<AppState> {
     Router::new()
@@ -95,304 +115,430 @@ pub fn router() -> Router<AppState> {
         )
 }
 
-/// GET /admin/analytics/kpis [Milestone 1] — Operational KPIs (completed visits, no-show rate, revenue, avg wait time) backed by read replica (SCR-055)
+#[derive(Debug, Serialize)]
+struct ListEnvelope<T> {
+    data: Vec<T>,
+}
+
+#[derive(Debug, Serialize)]
+struct OffsetPageEnvelope<T> {
+    data: Vec<T>,
+    meta: HybridPageMeta,
+}
+
+#[derive(Debug, Deserialize)]
+struct BranchFilterQuery {
+    branch_id: Option<Uuid>,
+}
+
+#[derive(Debug, Deserialize)]
+struct VerificationQueueQuery {
+    status: Option<String>,
+    page: Option<i64>,
+    per_page: Option<i64>,
+}
+
+#[derive(Debug, Deserialize)]
+struct OffsetPageQuery {
+    page: Option<i64>,
+    per_page: Option<i64>,
+}
+
+async fn list_admin_clinics(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+) -> Result<Json<ListEnvelope<ClinicView>>, ApiError> {
+    let data = org::list_clinics(&state, &ctx)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(ListEnvelope { data }))
+}
+
+async fn create_clinic(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Json(req): Json<ClinicInput>,
+) -> Result<(StatusCode, Json<ClinicView>), ApiError> {
+    let clinic = org::create_clinic(&state, &ctx, req)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok((StatusCode::CREATED, Json(clinic)))
+}
+
+async fn get_clinic_settings(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Path(clinic_id): Path<Uuid>,
+) -> Result<Json<ClinicView>, ApiError> {
+    let clinic = org::get_clinic_settings(&state, &ctx, clinic_id)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(clinic))
+}
+
+async fn update_clinic_settings(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Path(clinic_id): Path<Uuid>,
+    Json(req): Json<ClinicSettingsUpdate>,
+) -> Result<Json<ClinicView>, ApiError> {
+    let clinic = org::update_clinic_settings(&state, &ctx, clinic_id, req)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(clinic))
+}
+
+async fn list_admin_branches(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+) -> Result<Json<ListEnvelope<BranchView>>, ApiError> {
+    let data = org::list_branches(&state, &ctx)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(ListEnvelope { data }))
+}
+
+async fn create_branch(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Json(req): Json<BranchInput>,
+) -> Result<(StatusCode, Json<BranchView>), ApiError> {
+    let branch = org::create_branch(&state, &ctx, req)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok((StatusCode::CREATED, Json(branch)))
+}
+
+async fn update_branch(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Path(id): Path<Uuid>,
+    Json(req): Json<BranchInput>,
+) -> Result<Json<BranchView>, ApiError> {
+    let branch = org::update_branch(&state, &ctx, id, req)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(branch))
+}
+
+async fn list_admin_departments(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Query(q): Query<BranchFilterQuery>,
+) -> Result<Json<ListEnvelope<DepartmentView>>, ApiError> {
+    let data = org::list_departments(&state, &ctx, q.branch_id)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(ListEnvelope { data }))
+}
+
+async fn create_department(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Json(req): Json<DepartmentInput>,
+) -> Result<(StatusCode, Json<DepartmentView>), ApiError> {
+    let dept = org::create_department(&state, &ctx, req)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok((StatusCode::CREATED, Json(dept)))
+}
+
+async fn update_department(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Path(id): Path<Uuid>,
+    Json(req): Json<DepartmentInput>,
+) -> Result<Json<DepartmentView>, ApiError> {
+    let dept = org::update_department(&state, &ctx, id, req)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(dept))
+}
+
+async fn list_admin_rooms(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Query(q): Query<BranchFilterQuery>,
+) -> Result<Json<ListEnvelope<RoomView>>, ApiError> {
+    let data = org::list_rooms(&state, &ctx, q.branch_id)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(ListEnvelope { data }))
+}
+
+async fn create_room(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Json(req): Json<RoomInput>,
+) -> Result<(StatusCode, Json<RoomView>), ApiError> {
+    let room = org::create_room(&state, &ctx, req)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok((StatusCode::CREATED, Json(room)))
+}
+
+async fn update_room(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Path(id): Path<Uuid>,
+    Json(req): Json<RoomInput>,
+) -> Result<Json<RoomView>, ApiError> {
+    let room = org::update_room(&state, &ctx, id, req)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(room))
+}
+
+async fn delete_room(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Path(id): Path<Uuid>,
+) -> Result<StatusCode, ApiError> {
+    org::delete_room(&state, &ctx, id)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+async fn list_admin_consent_templates(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+) -> Result<Json<ListEnvelope<ConsentTemplateView>>, ApiError> {
+    let data = org::list_consent_templates(&state, &ctx)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(ListEnvelope { data }))
+}
+
+async fn publish_consent_template_version(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Json(req): Json<ConsentTemplateInput>,
+) -> Result<(StatusCode, Json<ConsentTemplateView>), ApiError> {
+    let tmpl = org::publish_consent_template(&state, &ctx, req)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok((StatusCode::CREATED, Json(tmpl)))
+}
+
+async fn list_doctor_verification_queue(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Query(q): Query<VerificationQueueQuery>,
+) -> Result<Json<OffsetPageEnvelope<DoctorDetailView>>, ApiError> {
+    let (data, meta) = doctor_staff::list_verification_queue(
+        &state,
+        &ctx,
+        q.status,
+        q.page.unwrap_or(1),
+        q.per_page.unwrap_or(20),
+    )
+    .await
+    .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(OffsetPageEnvelope { data, meta }))
+}
+
+async fn approve_doctor_verification(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Path(doctor_id): Path<Uuid>,
+) -> Result<Json<DoctorDetailView>, ApiError> {
+    let doc = doctor_staff::approve_doctor(&state, &ctx, doctor_id)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(doc))
+}
+
+async fn reject_doctor_verification(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Path(doctor_id): Path<Uuid>,
+    Json(req): Json<RejectDoctorRequest>,
+) -> Result<Json<DoctorDetailView>, ApiError> {
+    let doc = doctor_staff::reject_doctor(&state, &ctx, doctor_id, req)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(doc))
+}
+
+async fn list_staff_members(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Query(q): Query<OffsetPageQuery>,
+) -> Result<Json<OffsetPageEnvelope<StaffMemberView>>, ApiError> {
+    let (data, meta) = doctor_staff::list_staff_members(
+        &state,
+        &ctx,
+        q.page.unwrap_or(1),
+        q.per_page.unwrap_or(20),
+    )
+    .await
+    .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(OffsetPageEnvelope { data, meta }))
+}
+
+async fn provision_staff_member(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Json(req): Json<CreateStaffMemberRequest>,
+) -> Result<(StatusCode, Json<StaffMemberView>), ApiError> {
+    let staff = doctor_staff::provision_staff_member(&state, &ctx, req)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok((StatusCode::CREATED, Json(staff)))
+}
+
+async fn update_staff_member(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Path(id): Path<Uuid>,
+    Json(req): Json<UpdateStaffMemberRequest>,
+) -> Result<Json<StaffMemberView>, ApiError> {
+    let staff = doctor_staff::update_staff_member(&state, &ctx, id, req)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(staff))
+}
+
+async fn list_clinic_doctors(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+) -> Result<Json<ListEnvelope<ClinicDoctorAssignmentView>>, ApiError> {
+    let data = doctor_staff::list_clinic_doctors(&state, &ctx)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(ListEnvelope { data }))
+}
+
+async fn assign_doctor_to_clinic_branch(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Json(req): Json<AssignClinicDoctorRequest>,
+) -> Result<(StatusCode, Json<ClinicDoctorAssignmentView>), ApiError> {
+    let assignment = doctor_staff::assign_clinic_doctor(&state, &ctx, req)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok((StatusCode::CREATED, Json(assignment)))
+}
+
+async fn unassign_doctor_from_clinic_branch(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Path(id): Path<Uuid>,
+) -> Result<StatusCode, ApiError> {
+    doctor_staff::unassign_clinic_doctor(&state, &ctx, id)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(StatusCode::NO_CONTENT)
+}
+
+// --- Upcoming Milestone 3 & 4 Admin Endpoints (Registered for OpenAPI Contract Integrity) ---
+
 async fn get_admin_kpis() -> Result<(), ApiError> {
     Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
+        milestone: 4,
         endpoint: "GET /admin/analytics/kpis",
     }))
 }
-/// GET /admin/audit-logs [Milestone 1] — Read-only Immutable PHI AuditLog Explorer across monthly partitions (SCR-060)
 async fn search_audit_logs() -> Result<(), ApiError> {
     Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
+        milestone: 4,
         endpoint: "GET /admin/audit-logs",
     }))
 }
-/// GET /admin/audit-logs/export [Milestone 1] — Export filtered AuditLog compliance report as CSV/JSON (logs PHIExport) (SCR-060)
 async fn export_audit_logs() -> Result<(), ApiError> {
     Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
+        milestone: 4,
         endpoint: "GET /admin/audit-logs/export",
     }))
 }
-/// GET /admin/branches [Milestone 1] — List clinic branches (SCR-056)
-async fn list_admin_branches() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
-        endpoint: "GET /admin/branches",
-    }))
-}
-/// POST /admin/branches [Milestone 1] — Create physical/virtual/hybrid Branch (SCR-056)
-async fn create_branch() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
-        endpoint: "POST /admin/branches",
-    }))
-}
-/// PATCH /admin/branches/{id} [Milestone 1] — Update Branch details or operating hours (SCR-056)
-async fn update_branch() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
-        endpoint: "PATCH /admin/branches/{id}",
-    }))
-}
-/// GET /admin/break-glass-events [Milestone 1] — Admin Break-Glass Emergency Review Queue (SCR-061)
 async fn list_break_glass_events() -> Result<(), ApiError> {
     Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
+        milestone: 4,
         endpoint: "GET /admin/break-glass-events",
     }))
 }
-/// GET /admin/break-glass-events/{id} [Milestone 1] — Inspect BreakGlassEvent with its 1:1 Critical AuditLog and all PHI read events during the window (SCR-061)
 async fn get_break_glass_event_detail() -> Result<(), ApiError> {
     Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
+        milestone: 4,
         endpoint: "GET /admin/break-glass-events/{id}",
     }))
 }
-/// GET /admin/clinic-doctors [Milestone 1] — List doctors assigned to current Clinic/Branches and Departments (SCR-058)
-async fn list_clinic_doctors() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
-        endpoint: "GET /admin/clinic-doctors",
-    }))
-}
-/// POST /admin/clinic-doctors [Milestone 1] — Assign Doctor to Clinic/Branch (`clinic_doctors`) and Departments (`department_doctors`) (SCR-058)
-async fn assign_doctor_to_clinic_branch() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
-        endpoint: "POST /admin/clinic-doctors",
-    }))
-}
-/// DELETE /admin/clinic-doctors/{id} [Milestone 1] — Remove/deactivate a Doctor's Clinic/Branch assignment (SCR-058)
-async fn unassign_doctor_from_clinic_branch() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
-        endpoint: "DELETE /admin/clinic-doctors/{id}",
-    }))
-}
-/// GET /admin/clinical-note-templates [Milestone 1] — List specialty SOAP ClinicalNote templates (SCR-059)
 async fn list_clinical_note_templates() -> Result<(), ApiError> {
     Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
+        milestone: 3,
         endpoint: "GET /admin/clinical-note-templates",
     }))
 }
-/// POST /admin/clinical-note-templates [Milestone 1] — Create specialty SOAP template (SCR-059)
 async fn create_clinical_note_template() -> Result<(), ApiError> {
     Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
+        milestone: 3,
         endpoint: "POST /admin/clinical-note-templates",
     }))
 }
-/// PATCH /admin/clinical-note-templates/{id} [Milestone 1] — Update specialty SOAP template (SCR-059)
 async fn update_clinical_note_template() -> Result<(), ApiError> {
     Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
+        milestone: 3,
         endpoint: "PATCH /admin/clinical-note-templates/{id}",
     }))
 }
-/// DELETE /admin/clinical-note-templates/{id} [Milestone 1] — Soft-delete specialty SOAP template (SCR-059)
 async fn delete_clinical_note_template() -> Result<(), ApiError> {
     Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
+        milestone: 3,
         endpoint: "DELETE /admin/clinical-note-templates/{id}",
     }))
 }
-/// GET /admin/clinics [Milestone 1] — List clinics assigned to authenticated Clinic Admin (or all clinics for PlatformAdmin) (SCR-056)
-async fn list_admin_clinics() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
-        endpoint: "GET /admin/clinics",
-    }))
-}
-/// POST /admin/clinics [Milestone 1] — [PlatformAdmin Only] Provision a new Clinic tenant (requires app.is_platform_admin=true) (SCR-056)
-async fn create_clinic() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
-        endpoint: "POST /admin/clinics",
-    }))
-}
-/// GET /admin/clinics/{clinicId}/settings [Milestone 1] — Read clinic cancellation/no-show windows, Break-Glass TTL (15-60m), retention years & channel config (SCR-062)
-async fn get_clinic_settings() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
-        endpoint: "GET /admin/clinics/{clinicId}/settings",
-    }))
-}
-/// PATCH /admin/clinics/{clinicId}/settings [Milestone 1] — Update clinic governance & compliance settings (writes SystemConfigChanged AuditLog) (SCR-056, SCR-062)
-async fn update_clinic_settings() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
-        endpoint: "PATCH /admin/clinics/{clinicId}/settings",
-    }))
-}
-/// GET /admin/consent-templates [Milestone 1] — List versioned digital ConsentTemplates (SCR-062)
-async fn list_admin_consent_templates() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
-        endpoint: "GET /admin/consent-templates",
-    }))
-}
-/// POST /admin/consent-templates [Milestone 1] — Publish a new bilingual version of Telemedicine/Privacy/Recording ConsentTemplate (SCR-062)
-async fn publish_consent_template_version() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
-        endpoint: "POST /admin/consent-templates",
-    }))
-}
-/// GET /admin/departments [Milestone 1] — List clinic departments/specialties (SCR-056)
-async fn list_admin_departments() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
-        endpoint: "GET /admin/departments",
-    }))
-}
-/// POST /admin/departments [Milestone 1] — Create Department under a Branch (SCR-056)
-async fn create_department() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
-        endpoint: "POST /admin/departments",
-    }))
-}
-/// PATCH /admin/departments/{id} [Milestone 1] — Update Department (SCR-056)
-async fn update_department() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
-        endpoint: "PATCH /admin/departments/{id}",
-    }))
-}
-/// POST /admin/doctors/{doctorId}/approve [Milestone 1] — Clinic Admin approves Doctor belonging to current Clinic (logs DoctorVerified) (SCR-057)
-async fn approve_doctor_verification() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
-        endpoint: "POST /admin/doctors/{doctorId}/approve",
-    }))
-}
-/// POST /admin/doctors/{doctorId}/reject [Milestone 1] — Clinic Admin rejects Doctor belonging to current Clinic with mandatory reason (SCR-057)
-async fn reject_doctor_verification() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
-        endpoint: "POST /admin/doctors/{doctorId}/reject",
-    }))
-}
-/// GET /admin/doctors/verification-queue [Milestone 1] — List Pending/Rejected/Expired doctor license queue scoped strictly to current Clinic (SCR-057)
-async fn list_doctor_verification_queue() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
-        endpoint: "GET /admin/doctors/verification-queue",
-    }))
-}
-/// GET /admin/formulary-drugs [Milestone 1] — Manage global/clinic FormularyDrug catalog (SCR-059)
 async fn list_admin_formulary_drugs() -> Result<(), ApiError> {
     Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
+        milestone: 3,
         endpoint: "GET /admin/formulary-drugs",
     }))
 }
-/// POST /admin/formulary-drugs [Milestone 1] — Add FormularyDrug entry with RxNorm/ATC/SFDA and CDS allergy classes (SCR-059)
 async fn create_formulary_drug() -> Result<(), ApiError> {
     Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
+        milestone: 3,
         endpoint: "POST /admin/formulary-drugs",
     }))
 }
-/// PATCH /admin/formulary-drugs/{id} [Milestone 1] — Update FormularyDrug entry (SCR-059)
 async fn update_formulary_drug() -> Result<(), ApiError> {
     Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
+        milestone: 3,
         endpoint: "PATCH /admin/formulary-drugs/{id}",
     }))
 }
-/// GET /admin/privacy-requests [Milestone 1] — Clinic/Platform Admin queue of GDPR/PDPL DataExport & RightToErasure requests (SCR-060)
 async fn list_admin_privacy_requests() -> Result<(), ApiError> {
     Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
+        milestone: 4,
         endpoint: "GET /admin/privacy-requests",
     }))
 }
-/// POST /admin/privacy-requests/{id}/process [Milestone 1] — Admin approves/rejects GDPR/PDPL erasure request, invoking SECURITY DEFINER patient_anonymize_pii() (NFR-2.3, SCR-060)
 async fn process_admin_privacy_request() -> Result<(), ApiError> {
     Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
+        milestone: 4,
         endpoint: "POST /admin/privacy-requests/{id}/process",
     }))
 }
-/// GET /admin/rooms [Milestone 1] — List physical rooms (SCR-056)
-async fn list_admin_rooms() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
-        endpoint: "GET /admin/rooms",
-    }))
-}
-/// POST /admin/rooms [Milestone 1] — Provision physical Room in a Branch (SCR-056)
-async fn create_room() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
-        endpoint: "POST /admin/rooms",
-    }))
-}
-/// PATCH /admin/rooms/{id} [Milestone 1] — Update physical Room (SCR-056)
-async fn update_room() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
-        endpoint: "PATCH /admin/rooms/{id}",
-    }))
-}
-/// DELETE /admin/rooms/{id} [Milestone 1] — Soft-delete physical Room (SCR-056)
-async fn delete_room() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
-        endpoint: "DELETE /admin/rooms/{id}",
-    }))
-}
-/// GET /admin/staff-members [Milestone 1] — List clinic StaffMember accounts & role/branch assignments (SCR-058)
-async fn list_staff_members() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
-        endpoint: "GET /admin/staff-members",
-    }))
-}
-/// POST /admin/staff-members [Milestone 1] — Provision Nurse, Receptionist, BillingSpecialist, or Admin account scoped to Clinic/Branch (SCR-058)
-async fn provision_staff_member() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
-        endpoint: "POST /admin/staff-members",
-    }))
-}
-/// PATCH /admin/staff-members/{id} [Milestone 1] — Update StaffMember branch, role, permissions override, or active status (SCR-058)
-async fn update_staff_member() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
-        endpoint: "PATCH /admin/staff-members/{id}",
-    }))
-}
-/// GET /admin/triage-questionnaires [Milestone 1] — List dynamic TriageIntake questionnaires (SCR-059)
 async fn list_admin_triage_questionnaires() -> Result<(), ApiError> {
     Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
+        milestone: 3,
         endpoint: "GET /admin/triage-questionnaires",
     }))
 }
-/// POST /admin/triage-questionnaires [Milestone 1] — Create dynamic pre-visit TriageQuestionnaire (SCR-059)
 async fn create_triage_questionnaire() -> Result<(), ApiError> {
     Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
+        milestone: 3,
         endpoint: "POST /admin/triage-questionnaires",
     }))
 }
-/// PATCH /admin/triage-questionnaires/{id} [Milestone 1] — Update TriageQuestionnaire (SCR-059)
 async fn update_triage_questionnaire() -> Result<(), ApiError> {
     Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
+        milestone: 3,
         endpoint: "PATCH /admin/triage-questionnaires/{id}",
     }))
 }
-/// DELETE /admin/triage-questionnaires/{id} [Milestone 1] — Soft-delete TriageQuestionnaire (SCR-059)
 async fn delete_triage_questionnaire() -> Result<(), ApiError> {
     Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 1,
+        milestone: 3,
         endpoint: "DELETE /admin/triage-questionnaires/{id}",
     }))
 }
