@@ -90,6 +90,9 @@ pub enum DomainError {
         internal_detail: String,
     },
 
+    #[error("payment hold expired: {detail}")]
+    HoldExpired { detail: String },
+
     #[error("account temporarily locked")]
     AccountLocked {
         locked_until: Option<DateTime<Utc>>,
@@ -141,7 +144,9 @@ impl DomainError {
             | Self::DuplicateAccount
             | Self::IdempotencyConflict(_) => StatusCode::CONFLICT,
             Self::ConcurrentModification { .. } => StatusCode::PRECONDITION_FAILED,
-            Self::StateMachineViolation { .. } => StatusCode::UNPROCESSABLE_ENTITY,
+            Self::StateMachineViolation { .. } | Self::HoldExpired { .. } => {
+                StatusCode::UNPROCESSABLE_ENTITY
+            }
             Self::AccountLocked { .. } => StatusCode::LOCKED,
             Self::ConsentUpdateRequired { .. } => StatusCode::PRECONDITION_REQUIRED,
             Self::RateLimited { .. } => StatusCode::TOO_MANY_REQUESTS,
@@ -162,6 +167,7 @@ impl DomainError {
             Self::IdempotencyConflict(_) => "IDEMPOTENCY_CONFLICT",
             Self::ConcurrentModification { .. } => "CONCURRENT_MODIFICATION",
             Self::StateMachineViolation { .. } => "STATE_MACHINE_VIOLATION",
+            Self::HoldExpired { .. } => "HOLD_EXPIRED",
             Self::AccountLocked { .. } => "ACCOUNT_LOCKED",
             Self::ConsentUpdateRequired { .. } => "CONSENT_UPDATE_REQUIRED",
             Self::RateLimited { .. } => "RATE_LIMITED",
@@ -297,6 +303,7 @@ impl DomainError {
                 "The resource was modified by another request. Refresh and retry with the latest ETag.".to_string()
             }
             Self::StateMachineViolation { public_detail, .. } => public_detail.clone(),
+            Self::HoldExpired { detail } => detail.clone(),
             Self::AccountLocked {
                 locked_until,
                 retry_after_seconds,

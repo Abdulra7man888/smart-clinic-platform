@@ -1,0 +1,146 @@
+"use client";
+
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { apiRequest, ApiClientError } from "@/lib/api-client";
+import { useAuth } from "@/lib/auth-context";
+import { Banner, Button, StateView } from "@/ui/primitives";
+import {
+  addDaysIso,
+  formatLocalTime,
+  toIsoDate,
+  type AvailableSlotDto,
+  type AvailableSlotsResponseDto,
+  type VisitType,
+} from "./types";
+
+export function SlotPicker({
+  doctorId,
+  branchId,
+  visitType,
+  selectedStartAt,
+  onSelect,
+  daysAhead = 7,
+}: {
+  doctorId: string;
+  branchId: string;
+  visitType: VisitType;
+  selectedStartAt: string | null;
+  onSelect: (slot: AvailableSlotDto) => void;
+  daysAhead?: number;
+}) {
+  const { headersCtx, applyAuthResponse } = useAuth();
+  const [dateFrom, setDateFrom] = useState(() => toIsoDate(new Date()));
+  const [branchTz, setBranchTz] = useState<string>("");
+  const [slots, setSlots] = useState<AvailableSlotDto[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const dateTo = useMemo(() => addDaysIso(dateFrom, Math.max(1, daysAhead - 1)), [dateFrom, daysAhead]);
+
+  const loadSlots = useCallback(async () => {
+    if (!doctorId || !branchId) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const params = new URLSearchParams({
+        branch_id: branchId,
+        visit_type: visitType,
+        date_from: dateFrom,
+        date_to: dateTo,
+      });
+      const res = await apiRequest<AvailableSlotsResponseDto>(
+        `/discovery/doctors/${doctorId}/slots?${params.toString()}`,
+        { ctx: headersCtx(), onTokenRefreshed: applyAuthResponse },
+      );
+      setBranchTz(res.data.branch_timezone);
+      setSlots(res.data.slots);
+    } catch (err) {
+      setError(err instanceof ApiClientError ? err.problem.detail : "Failed to load available slots");
+      setSlots([]);
+    } finally {
+      setLoading(false);
+    }
+  }, [applyAuthResponse, branchId, dateFrom, dateTo, doctorId, headersCtx, visitType]);
+
+  useEffect(() => {
+    void loadSlots();
+  }, [loadSlots]);
+
+  const groupedByDay = useMemo(() => {
+    const map = new Map<string, AvailableSlotDto[]>();
+    for (const s of slots) {
+      const dayKey = new Date(s.start_at).toLocaleDateString(undefined, {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+      });
+      const list = map.get(dayKey) ?? [];
+      list.push(s);
+      map.set(dayKey, list);
+    }
+    return Array.from(map.entries());
+  }, [slots]);
+
+  return (
+    <div style={{ display: "grid", gap: "0.85rem" }}>
+      <div style={{ display: "flex", gap: "0.75rem", alignItems: "end", flexWrap: "wrap" }}>
+        <label style={{ display: "flex", flexDirection: "column", gap: "0.3rem", fontSize: "0.85rem" }}>
+          <span style={{ fontWeight: 600, color: "var(--m3-on-surface-variant)" }}>Starting Date</span>
+          <input
+            type="date"
+            className="m3-input"
+            value={dateFrom}
+            onChange={(e) => setDateFrom(e.target.value)}
+          />
+        </label>
+        <Button type="button" variant="tonal" onClick={() => setDateFrom(addDaysIso(dateFrom, -daysAhead))}>
+          Prev {daysAhead}d
+        </Button>
+        <Button type="button" variant="tonal" onClick={() => setDateFrom(addDaysIso(dateFrom, daysAhead))}>
+          Next {daysAhead}d
+        </Button>
+        <Button type="button" variant="outlined" onClick={() => void loadSlots()} disabled={loading}>
+          Refresh
+        </Button>
+        {branchTz && (
+          <span style={{ fontSize: "0.8rem", color: "var(--m3-on-surface-variant)" }}>
+            Branch TZ: {branchTz} (shown in your local time)
+          </span>
+        )}
+      </div>
+
+      {error && <Banner tone="critical">{error}</Banner>}
+      {loading && <StateView state="loading" title="Computing real-time available slots..." />}
+
+      {!loading && !error && groupedByDay.length === 0 && (
+        <StateView
+          state="empty"
+          title="No open slots in this date window"
+          description="Try shifting dates, switching visit type, or join the waitlist to get automatically notified if a slot opens."
+        />
+      )}
+
+      {!loading &&
+        groupedByDay.map(([dayLabel, daySlots]) => (
+          <div key={dayLabel} style={{ display: "grid", gap: "0.45rem" }}>
+            <strong style={{ fontSize: "0.9rem" }}>{dayLabel}</strong>
+            <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+              {daySlots.map((slot) => {
+                const isSelected = selectedStartAt === slot.start_at;
+                return (
+                  <Button
+                    key={slot.start_at}
+                    type="button"
+                    variant={isSelected ? "filled" : "outlined"}
+                    onClick={() => onSelect(slot)}
+                  >
+                    {formatLocalTime(slot.start_at)} – {formatLocalTime(slot.end_at)}
+                  </Button>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+    </div>
+  );
+}

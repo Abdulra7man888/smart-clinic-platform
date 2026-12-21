@@ -1,12 +1,21 @@
 //! Route skeleton for `billing_insurance` — generated 1:1 from `api/openapi.yaml`.
 //! Every OpenAPI operation is pre-registered so no endpoint is missed across Milestones 1–4.
 
-use crate::{error::ApiError, state::AppState};
+use crate::{
+    error::ApiError, middleware::auth::AuthContext, services::checkout_payments, state::AppState,
+};
 use axum::{
+    extract::{Path, State},
+    http::StatusCode,
     routing::{delete, get, patch, post},
-    Router,
+    Json, Router,
+};
+use clinic_domain::scheduling::models::{
+    CapturePaymentRequest, InvoiceView, PaymentView, ValidatePromoCodeRequest,
+    ValidatePromoCodeResponse,
 };
 use clinic_domain::shared::error::DomainError;
+use uuid::Uuid;
 
 pub fn router() -> Router<AppState> {
     Router::new()
@@ -254,12 +263,16 @@ async fn list_invoices() -> Result<(), ApiError> {
         endpoint: "GET /invoices",
     }))
 }
-/// GET /invoices/{id} [Milestone 4] — Get itemized Invoice with ZATCA TLV QR, VAT rate breakdown, and Payment history (SCR-024, SCR-049)
-async fn get_invoice() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 4,
-        endpoint: "GET /invoices/{id}",
-    }))
+/// GET /invoices/{id} — Get itemized Invoice with ZATCA TLV QR, VAT rate breakdown, and Payment history (SCR-013, SCR-024, SCR-049)
+async fn get_invoice(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Path(id): Path<Uuid>,
+) -> Result<Json<InvoiceView>, ApiError> {
+    let inv = checkout_payments::get_invoice(&state, &ctx, id)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(inv))
 }
 /// POST /invoices/{id}/credit-notes [Milestone 4] — Issue linked ZATCA Fatoora (Wave 2) CreditNote/DebitNote instead of mutating cleared invoice (FR-6.5, SCR-050)
 async fn issue_zatca_credit_note() -> Result<(), ApiError> {
@@ -275,12 +288,17 @@ async fn add_late_or_no_show_fee_invoice() -> Result<(), ApiError> {
         endpoint: "POST /invoices/{id}/fee-items",
     }))
 }
-/// POST /invoices/{invoiceId}/payments [Milestone 4] — Idempotent payment capture/hold via Moyasar/HyperPay/Stripe, Saved Card, or Subscription Credit (SCR-013, SCR-024)
-async fn capture_invoice_payment() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 4,
-        endpoint: "POST /invoices/{invoiceId}/payments",
-    }))
+/// POST /invoices/{invoiceId}/payments — Idempotent payment capture/hold with canonical `appointments -> invoices` FOR UPDATE lock & 422 HOLD_EXPIRED guard (SCR-013, SCR-024)
+async fn capture_invoice_payment(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Path(invoice_id): Path<Uuid>,
+    Json(req): Json<CapturePaymentRequest>,
+) -> Result<(StatusCode, Json<PaymentView>), ApiError> {
+    let payment = checkout_payments::capture_invoice_payment(&state, &ctx, invoice_id, req)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok((StatusCode::CREATED, Json(payment)))
 }
 /// POST /invoices/{id}/payments/retry [Milestone 4] — Billing Specialist retries failed payment capture with fresh Idempotency-Key (SCR-050)
 async fn retry_invoice_payment() -> Result<(), ApiError> {
@@ -394,12 +412,16 @@ async fn delete_promo_code() -> Result<(), ApiError> {
         endpoint: "DELETE /promo-codes/{id}",
     }))
 }
-/// POST /promo-codes/validate [Milestone 4] — Validate promo code and preview discount amount during checkout (SCR-013)
-async fn validate_promo_code() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 4,
-        endpoint: "POST /promo-codes/validate",
-    }))
+/// POST /promo-codes/validate — Validate promo code and preview discount amount during checkout (SCR-013)
+async fn validate_promo_code(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Json(req): Json<ValidatePromoCodeRequest>,
+) -> Result<Json<ValidatePromoCodeResponse>, ApiError> {
+    let resp = checkout_payments::validate_promo_code(&state, &ctx, req)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(resp))
 }
 /// GET /saved-payment-methods [Milestone 4] — List tokenized saved cards/wallets for active patient (SCR-013, SCR-025)
 async fn list_saved_payment_methods() -> Result<(), ApiError> {

@@ -74,7 +74,7 @@ async fn hydrate_doctor_detail(
     .map_err(map_sqlx_error)?;
 
     let starting_fee = sqlx::query_scalar::<_, Option<f64>>(
-        "SELECT MIN(base_fee)::FLOAT8 FROM service_pricings WHERE doctor_id = $1 AND is_active = TRUE",
+        "SELECT MIN(unit_price)::FLOAT8 FROM service_pricings WHERE doctor_id = $1 AND is_active = TRUE AND deleted_at IS NULL",
     )
     .bind(doctor_id)
     .fetch_one(&mut **tx)
