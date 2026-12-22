@@ -169,11 +169,12 @@ async fn milestone2_triage_admit_livekit_guest_and_followup_e2e() {
             &[],
             Some(json!({
                 "display_name": "Nadia Interpreter",
-                "privacy_notice_accepted": true,
+                "privacy_consent_accepted": true,
+                "connection_mode": "Video",
             })),
         )
         .await;
-    assert_eq!(join.status, StatusCode::OK);
+    assert_eq!(join.status, StatusCode::OK, "join: {}", join.body);
     assert!(join.body["livekit_token"].is_string());
 
     // Signed LiveKit room_started webhook activates session (exact raw bytes for SHA-256)
@@ -216,10 +217,10 @@ async fn milestone2_triage_admit_livekit_guest_and_followup_e2e() {
             None,
         )
         .await;
-    assert_eq!(end.status, StatusCode::OK);
+    assert_eq!(end.status, StatusCode::OK, "end: {}", end.body);
     assert_eq!(end.body["status"], "Ended");
 
-    // Patient sends follow-up question on the admitted Encounter
+    // Patient sends follow-up question on the admitted Encounter (7-day window opened on session end)
     let fu = h
         .request(
             Method::POST,
@@ -230,4 +231,18 @@ async fn milestone2_triage_admit_livekit_guest_and_followup_e2e() {
         )
         .await;
     assert_eq!(fu.status, StatusCode::CREATED, "fu: {}", fu.body);
+
+    // Doctor sees the active follow-up thread in inbox with 1 unread message
+    let inbox = h
+        .request(
+            Method::GET,
+            "/api/v1/doctors/me/follow-up-threads",
+            Some(&doctor_tok),
+            &[("X-Clinic-Id", &clinic_hdr)],
+            None,
+        )
+        .await;
+    assert_eq!(inbox.status, StatusCode::OK, "inbox: {}", inbox.body);
+    assert_eq!(inbox.body["data"][0]["encounter_id"], enc_id.to_string());
+    assert_eq!(inbox.body["data"][0]["unread_count"], 1);
 }
