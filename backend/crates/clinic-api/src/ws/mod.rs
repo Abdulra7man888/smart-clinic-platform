@@ -11,6 +11,7 @@
 //!    slow clients that overflow the buffer are cleanly disconnected so they reconnect and replay.
 
 pub mod authz;
+pub mod follow_up_commands;
 pub mod protocol;
 pub mod video_commands;
 
@@ -269,6 +270,12 @@ async fn handle_control_text(
 ) -> bool {
     if let Some(keep_open) =
         video_commands::try_handle_video_command(state, auth, out_tx, subscriptions, raw).await
+    {
+        return keep_open;
+    }
+    if let Some(keep_open) =
+        follow_up_commands::try_handle_follow_up_command(state, auth, out_tx, subscriptions, raw)
+            .await
     {
         return keep_open;
     }

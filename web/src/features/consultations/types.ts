@@ -56,7 +56,7 @@ export interface EncounterDetailDto {
   async_consultation_id: string | null;
   encounter_number: string;
   encounter_type: "LiveVideo" | "AudioOnly" | "InPerson" | "AsyncEVisit";
-  status: "Open" | "Completed" | "Amended";
+  status: "Open" | "Finalized" | "Cancelled";
   started_at: string;
   ended_at: string | null;
   follow_up_chat_expires_at: string | null;

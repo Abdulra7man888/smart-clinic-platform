@@ -5,7 +5,8 @@ use crate::{
     error::ApiError,
     middleware::auth::{AuthContext, VideoAuthContext},
     services::{
-        guest_invites, video_chat, video_session_termination, video_sessions, waiting_room,
+        async_consultations, follow_up, guest_invites, video_chat, video_session_termination,
+        video_sessions, waiting_room,
     },
     state::AppState,
 };
@@ -16,6 +17,14 @@ use axum::{
     Json, Router,
 };
 use clinic_domain::consultations_media::{
+    async_visits::{
+        AsyncConsultationStatus, AsyncConsultationView, CreateAsyncConsultationRequest,
+        RespondAsyncConsultationRequest,
+    },
+    follow_up::{
+        FollowUpMessageView, FollowUpMessagesListResponse, FollowUpThreadSummaryView,
+        SendFollowUpMessageRequest,
+    },
     video::{
         AbortVideoSessionRequest, ChatMessageView, InviteParticipantRequest,
         InviteParticipantResponse, SendChatMessageRequest, SubmitRecordingConsentRequest,
@@ -27,7 +36,7 @@ use clinic_domain::consultations_media::{
     },
 };
 use clinic_domain::scheduling::models::WaitingRoomEntryView;
-use clinic_domain::shared::{error::DomainError, pagination::CursorPageMeta};
+use clinic_domain::shared::pagination::CursorPageMeta;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -51,6 +60,26 @@ struct ChatListQuery {
 #[derive(Debug, Serialize)]
 struct ChatListResponse {
     data: Vec<ChatMessageView>,
+    meta: CursorPageMeta,
+}
+
+#[derive(Debug, Deserialize)]
+struct AsyncConsultationsQuery {
+    assigned_to: Option<String>,
+    status: Option<AsyncConsultationStatus>,
+    cursor: Option<Uuid>,
+    limit: Option<i64>,
+}
+
+#[derive(Debug, Serialize)]
+struct AsyncConsultationsListResponse {
+    data: Vec<AsyncConsultationView>,
+    meta: CursorPageMeta,
+}
+
+#[derive(Debug, Serialize)]
+struct FollowUpThreadsListResponse {
+    data: Vec<FollowUpThreadSummaryView>,
     meta: CursorPageMeta,
 }
 
@@ -142,68 +171,122 @@ async fn leave_waiting_room(
         .map_err(|e| ApiError::new(e, ctx.request_id))?;
     Ok(Json(entry))
 }
-/// GET /async-consultations [Milestone 2] — List store-and-forward E-Visits for Patient or Doctor queue (SCR-018, SCR-035)
-async fn list_async_consultations() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 2,
-        endpoint: "GET /async-consultations",
-    }))
+/// GET /async-consultations — List store-and-forward E-Visits for Patient or Doctor queue (SCR-018, SCR-035)
+async fn list_async_consultations(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Query(q): Query<AsyncConsultationsQuery>,
+) -> Result<Json<AsyncConsultationsListResponse>, ApiError> {
+    let (data, meta) = async_consultations::list_async_consultations(
+        &state,
+        &ctx,
+        q.assigned_to.as_deref(),
+        q.status,
+        q.cursor,
+        q.limit,
+    )
+    .await
+    .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(AsyncConsultationsListResponse { data, meta }))
 }
-/// POST /async-consultations [Milestone 2] — Patient submits asynchronous E-Visit with symptoms and uploaded photos (SCR-018)
-async fn submit_async_consultation() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 2,
-        endpoint: "POST /async-consultations",
-    }))
+
+/// POST /async-consultations — Patient submits asynchronous E-Visit with symptoms and uploaded photos (SCR-018)
+async fn submit_async_consultation(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Json(req): Json<CreateAsyncConsultationRequest>,
+) -> Result<(StatusCode, Json<AsyncConsultationView>), ApiError> {
+    let created = async_consultations::submit_async_consultation(&state, &ctx, req)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok((StatusCode::CREATED, Json(created)))
 }
-/// GET /async-consultations/{id} [Milestone 2] — View Async E-Visit details, photos, and doctor response (SCR-018, SCR-035)
-async fn get_async_consultation() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 2,
-        endpoint: "GET /async-consultations/{id}",
-    }))
+
+/// GET /async-consultations/{id} — View Async E-Visit details, photos, and doctor response (SCR-018, SCR-035)
+async fn get_async_consultation(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Path(id): Path<Uuid>,
+) -> Result<Json<AsyncConsultationView>, ApiError> {
+    let item = async_consultations::get_async_consultation(&state, &ctx, id)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(item))
 }
-/// POST /async-consultations/{id}/cancel [Milestone 2] — Cancel pending Async E-Visit before clinical completion (SCR-018)
-async fn cancel_async_consultation() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 2,
-        endpoint: "POST /async-consultations/{id}/cancel",
-    }))
+
+/// POST /async-consultations/{id}/cancel — Cancel pending Async E-Visit before clinical completion (SCR-018)
+async fn cancel_async_consultation(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Path(id): Path<Uuid>,
+) -> Result<Json<AsyncConsultationView>, ApiError> {
+    let cancelled = async_consultations::cancel_async_consultation(&state, &ctx, id)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(cancelled))
 }
-/// POST /async-consultations/{id}/respond [Milestone 2] — Doctor responds to Async E-Visit and creates/links Encounter (SCR-035)
-async fn respond_async_consultation() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 2,
-        endpoint: "POST /async-consultations/{id}/respond",
-    }))
+
+/// POST /async-consultations/{id}/respond — Doctor responds to Async E-Visit and creates/links Encounter (SCR-035)
+async fn respond_async_consultation(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Path(id): Path<Uuid>,
+    Json(req): Json<RespondAsyncConsultationRequest>,
+) -> Result<Json<AsyncConsultationView>, ApiError> {
+    let updated = async_consultations::respond_async_consultation(&state, &ctx, id, req)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(updated))
 }
-/// GET /doctors/me/follow-up-threads [Milestone 2] — Doctor post-visit follow-up chat inbox with unread counts and window expiry (SCR-038)
-async fn list_doctor_follow_up_threads() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 2,
-        endpoint: "GET /doctors/me/follow-up-threads",
-    }))
+
+/// GET /doctors/me/follow-up-threads — Doctor post-visit follow-up chat inbox with unread counts and window expiry (SCR-038)
+async fn list_doctor_follow_up_threads(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Query(q): Query<ChatListQuery>,
+) -> Result<Json<FollowUpThreadsListResponse>, ApiError> {
+    let (data, meta) = follow_up::list_doctor_follow_up_threads(&state, &ctx, q.cursor, q.limit)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(FollowUpThreadsListResponse { data, meta }))
 }
-/// GET /encounters/{id}/follow-up-messages [Milestone 2] — List post-visit follow-up messages + remaining patient message quota & window expiry (SCR-019, SCR-038)
-async fn list_follow_up_messages() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 2,
-        endpoint: "GET /encounters/{id}/follow-up-messages",
-    }))
+
+/// GET /encounters/{id}/follow-up-messages — List post-visit follow-up messages + remaining patient message quota & window expiry (SCR-019, SCR-038)
+async fn list_follow_up_messages(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Path(id): Path<Uuid>,
+    Query(q): Query<ChatListQuery>,
+) -> Result<Json<FollowUpMessagesListResponse>, ApiError> {
+    let resp = follow_up::list_follow_up_messages(&state, &ctx, id, q.cursor, q.limit)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(resp))
 }
-/// POST /encounters/{id}/follow-up-messages [Milestone 2] — Send post-visit follow-up message (time/count capped by DB trigger trg_01_follow_up_messages_limits) (SCR-019, SCR-038)
-async fn send_follow_up_message() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 2,
-        endpoint: "POST /encounters/{id}/follow-up-messages",
-    }))
+
+/// POST /encounters/{id}/follow-up-messages — Send post-visit follow-up message (time/count capped by DB trigger trg_01_follow_up_messages_limits) (SCR-019, SCR-038)
+async fn send_follow_up_message(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Path(id): Path<Uuid>,
+    Json(req): Json<SendFollowUpMessageRequest>,
+) -> Result<(StatusCode, Json<FollowUpMessageView>), ApiError> {
+    let msg = follow_up::send_follow_up_message(&state, &ctx, id, req)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok((StatusCode::CREATED, Json(msg)))
 }
-/// POST /encounters/{id}/follow-up-messages/read [Milestone 2] — Mark unread follow-up messages in encounter thread as read (SCR-038)
-async fn mark_follow_up_messages_read() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 2,
-        endpoint: "POST /encounters/{id}/follow-up-messages/read",
-    }))
+
+/// POST /encounters/{id}/follow-up-messages/read — Mark unread follow-up messages in encounter thread as read (SCR-038)
+async fn mark_follow_up_messages_read(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Path(id): Path<Uuid>,
+) -> Result<StatusCode, ApiError> {
+    follow_up::mark_follow_up_messages_read(&state, &ctx, id)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(StatusCode::NO_CONTENT)
 }
 /// POST /video-sessions/{id}/abort — Doctor aborts call due to unrecoverable tech failure (InProgress -> Cancelled + auto-refund/reschedule policy) (SCR-031)
 async fn abort_video_session_tech_fail(

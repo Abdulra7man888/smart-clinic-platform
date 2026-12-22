@@ -3,6 +3,7 @@
 
 use chrono::{DateTime, Utc};
 use clinic_domain::consultations_media::{
+    follow_up::FollowUpMessageView,
     realtime::{event_types, WsChannel, WsEventEnvelope},
     video::{ChatMessageView, ParticipantRole, RecordingConsentType, SessionParticipantView},
     waiting_room::VideoSessionStatus,
@@ -443,6 +444,54 @@ pub async fn publish_chat_typing(
         json!({
             "sender_display_name": sender_display_name,
             "is_typing": is_typing,
+        }),
+    );
+    broker.publish(ev).await;
+}
+
+pub async fn publish_follow_up_message(
+    broker: &RealtimeBroker,
+    msg: &FollowUpMessageView,
+    remaining_patient_messages: i64,
+    expires_at: Option<DateTime<Utc>>,
+    correlation_id: Option<Uuid>,
+) {
+    let ev = WsEventEnvelope::new(
+        WsChannel::FollowUpChat {
+            encounter_id: msg.encounter_id,
+        },
+        event_types::FOLLOW_UP_MESSAGE,
+        correlation_id,
+        json!({
+            "id": msg.id,
+            "encounter_id": msg.encounter_id,
+            "sender_user_id": msg.sender_user_id,
+            "sender_role": msg.sender_role.as_pg_str(),
+            "body": msg.body,
+            "attachment_download_url": msg.attachment_download_url,
+            "sent_at": msg.sent_at.to_rfc3339(),
+            "remaining_patient_messages": remaining_patient_messages,
+            "expires_at": expires_at.map(|t| t.to_rfc3339()),
+        }),
+    );
+    broker.publish(ev).await;
+}
+
+pub async fn publish_follow_up_read_receipt(
+    broker: &RealtimeBroker,
+    encounter_id: Uuid,
+    reader_user_id: Uuid,
+    read_at: DateTime<Utc>,
+    correlation_id: Option<Uuid>,
+) {
+    let ev = WsEventEnvelope::new(
+        WsChannel::FollowUpChat { encounter_id },
+        event_types::FOLLOW_UP_READ_RECEIPT,
+        correlation_id,
+        json!({
+            "encounter_id": encounter_id,
+            "reader_user_id": reader_user_id,
+            "read_at": read_at.to_rfc3339(),
         }),
     );
     broker.publish(ev).await;

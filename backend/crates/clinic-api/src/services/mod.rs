@@ -1,11 +1,13 @@
 pub mod admission;
 pub mod appointments;
+pub mod async_consultations;
 pub mod attachments;
 pub mod auth;
 pub mod booking;
 pub mod checkout_payments;
 pub mod discovery;
 pub mod doctor_staff;
+pub mod follow_up;
 pub mod guest_invites;
 pub mod livekit_webhooks;
 pub mod org;

@@ -1,11 +1,13 @@
 pub mod admission_repo;
 pub mod appointment_repo;
+pub mod async_consultation_repo;
 pub mod attachment_repo;
 pub mod break_glass_repo;
 pub mod checkout_repo;
 pub mod consent_repo;
 pub mod discovery_repo;
 pub mod doctor_repo;
+pub mod follow_up_repo;
 pub mod org_repo;
 pub mod patient_repo;
 pub mod payment_repo;

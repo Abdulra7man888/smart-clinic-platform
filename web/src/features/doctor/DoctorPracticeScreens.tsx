@@ -7,18 +7,17 @@ import {
   M3BottomSheet,
   M3Button,
   M3Card,
-  M3ChatThread,
   M3Dialog,
   M3Row,
   M3SafetyBanner,
   M3Select,
   M3StatusBadge,
   M3TextField,
-  type M3ChatMessage,
 } from "@/components/m3";
 import { M3AppShell } from "@/components/m3/M3AppShell";
 import { useI18n } from "@/lib/i18n";
 import { useToast } from "@/lib/toast";
+export { DoctorAsyncVisitsScreen } from "./DoctorAsyncVisitsScreen";
 export {
   DoctorFollowUpInboxScreen,
   DoctorPayoutsScreen,
@@ -178,69 +177,6 @@ export function DoctorCarePlansScreen() {
                 {L(locale, "Create Referral", "إنشاء إحالة")}
               </M3Button>
             </div>
-          </div>
-        </M3Card>
-      </div>
-    </M3AppShell>
-  );
-}
-
-export function DoctorAsyncVisitsScreen() {
-  const { locale } = useI18n();
-  const [messages, setMessages] = useState<M3ChatMessage[]>([
-    {
-      id: "m1",
-      sender: "Sara Al-Mansour",
-      body: "Morning blood pressure readings: 118/76, 121/78, 119/75 mmHg. No dizziness or side effects.",
-      time: "09:42 AM",
-      outgoing: false,
-    },
-  ]);
-
-  const handleSend = (text: string) => {
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: `m-${Date.now()}`,
-        sender: L(locale, "You (Clinician)", "أنت (الطبيب)"),
-        body: text,
-        time: L(locale, "Just now", "الآن"),
-        outgoing: true,
-      },
-    ]);
-  };
-
-  const hasReply = messages.some((m) => m.outgoing);
-
-  return (
-    <M3AppShell title={L(locale, "Message Consultations", "الاستشارات الكتابية")} activePath="/doctor/follow-up">
-      <div className="grid gap-4 @min-[860px]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <M3Card
-          variant="outlined"
-          title="Sara Al-Mansour · Home Blood Pressure Log"
-          aside={<M3StatusBadge status={hasReply ? "Completed" : "Waiting"} locale={locale} />}
-        >
-          <M3ChatThread
-            messages={messages}
-            onSend={handleSend}
-            placeholder={L(locale, "Write clinical guidance…", "اكتب التوجيه الطبي…")}
-            sendLabel={L(locale, "Send clinical reply", "إرسال الرد الطبي")}
-            quickReplies={
-              locale === "ar"
-                ? ["القراءات ممتازة، استمري على الجرعة الحالية", "يرجى حجز متابعة خلال ٤ أسابيع"]
-                : ["Readings look great — continue current dose", "Please book a follow-up in 4 weeks"]
-            }
-          />
-        </M3Card>
-
-        <M3Card variant="outlined" title={L(locale, "Patient Context", "ملخص المريض")}>
-          <div className="grid gap-2.5">
-            <M3SafetyBanner
-              variant="critical"
-              title={L(locale, "Allergy: Penicillin", "حساسية: البنسلين")}
-              description={L(locale, "Severe · Active", "شديدة · نشطة")}
-            />
-            <M3Row icon="medication" title="Atorvastatin 20 mg" detail={L(locale, "1 tablet nightly · Active", "قرص واحد مساءً · نشط")} />
           </div>
         </M3Card>
       </div>

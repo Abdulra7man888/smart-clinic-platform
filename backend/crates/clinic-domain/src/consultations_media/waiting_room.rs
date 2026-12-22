@@ -175,20 +175,20 @@ impl FromStr for EncounterType {
     }
 }
 
-/// Canonical `encounter_status` enum aligned 1:1 with PostgreSQL.
+/// Canonical `encounter_status` enum aligned 1:1 with PostgreSQL & OpenAPI.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum EncounterStatus {
     Open,
-    Completed,
-    Amended,
+    Finalized,
+    Cancelled,
 }
 
 impl EncounterStatus {
     pub fn as_pg_str(self) -> &'static str {
         match self {
             Self::Open => "Open",
-            Self::Completed => "Completed",
-            Self::Amended => "Amended",
+            Self::Finalized => "Finalized",
+            Self::Cancelled => "Cancelled",
         }
     }
 }
@@ -199,8 +199,8 @@ impl FromStr for EncounterStatus {
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s {
             "Open" => Ok(Self::Open),
-            "Completed" => Ok(Self::Completed),
-            "Amended" => Ok(Self::Amended),
+            "Finalized" => Ok(Self::Finalized),
+            "Cancelled" => Ok(Self::Cancelled),
             other => Err(DomainError::Internal(format!(
                 "invalid encounter_status from database: {other}"
             ))),
