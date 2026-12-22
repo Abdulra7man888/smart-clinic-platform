@@ -1,6 +1,7 @@
 //! Route router for `ehr_clinical` — aligned 1:1 with `api/openapi.yaml`.
 //! Pre-visit triage, nurse vitals, and quarantined attachments live in `triage_attachments.rs`.
 
+mod allergies_chart;
 mod triage_attachments;
 
 use crate::{error::ApiError, state::AppState};
@@ -13,6 +14,7 @@ use clinic_domain::shared::error::DomainError;
 pub fn router() -> Router<AppState> {
     Router::new()
         .merge(triage_attachments::router())
+        .merge(allergies_chart::router())
         .route("/care-plan-tasks", get(list_nurse_care_plan_tasks))
         .route("/care-plan-tasks/:taskId", patch(update_care_plan_task))
         .route("/clinical-notes/:id", patch(update_clinical_note_draft))
@@ -34,22 +36,9 @@ pub fn router() -> Router<AppState> {
         .route("/encounters/:id/finalize", post(finalize_encounter))
         .route("/encounters/:id/referrals", post(create_referral))
         .route(
-            "/patients/:patientId/allergies",
-            get(list_patient_allergies).post(create_patient_allergy),
-        )
-        .route(
-            "/patients/:patientId/allergies/:allergyId",
-            patch(update_patient_allergy).delete(refute_patient_allergy),
-        )
-        .route(
             "/patients/:patientId/care-plans",
             get(list_patient_care_plans),
         )
-        .route(
-            "/patients/:patientId/chart",
-            get(get_patient_longitudinal_chart),
-        )
-        .route("/patients/:patientId/timeline", get(get_patient_timeline))
 }
 
 /// GET /care-plan-tasks [Milestone 3] — Nurse assigned CarePlan follow-up and outreach tasks queue (SCR-043)
@@ -143,52 +132,10 @@ async fn create_referral() -> Result<(), ApiError> {
         endpoint: "POST /encounters/{id}/referrals",
     }))
 }
-/// GET /patients/{patientId}/allergies [Milestone 3] — List longitudinal Allergy baseline (SCR-026/031/037B/042)
-async fn list_patient_allergies() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 3,
-        endpoint: "GET /patients/{patientId}/allergies",
-    }))
-}
-/// POST /patients/{patientId}/allergies [Milestone 3] — Record a patient Allergy (SCR-026, SCR-027, SCR-042)
-async fn create_patient_allergy() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 3,
-        endpoint: "POST /patients/{patientId}/allergies",
-    }))
-}
-/// PATCH /patients/{patientId}/allergies/{allergyId} [Milestone 3] — Update allergy severity/status (SCR-026, SCR-042)
-async fn update_patient_allergy() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 3,
-        endpoint: "PATCH /patients/{patientId}/allergies/{allergyId}",
-    }))
-}
-/// DELETE /patients/{patientId}/allergies/{allergyId} [Milestone 3] — Mark allergy Inactive/Refuted (SCR-026)
-async fn refute_patient_allergy() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 3,
-        endpoint: "DELETE /patients/{patientId}/allergies/{allergyId}",
-    }))
-}
 /// GET /patients/{patientId}/care-plans [Milestone 3] — List active/past CarePlans (SCR-021)
 async fn list_patient_care_plans() -> Result<(), ApiError> {
     Err(ApiError::from(DomainError::NotImplemented {
         milestone: 3,
         endpoint: "GET /patients/{patientId}/care-plans",
-    }))
-}
-/// GET /patients/{patientId}/chart [Milestone 3] — Unified Doctor/Nurse Longitudinal Patient Chart (SCR-031, SCR-037, SCR-037B)
-async fn get_patient_longitudinal_chart() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 3,
-        endpoint: "GET /patients/{patientId}/chart",
-    }))
-}
-/// GET /patients/{patientId}/timeline [Milestone 3] — Chronological patient EHR timeline (SCR-020)
-async fn get_patient_timeline() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 3,
-        endpoint: "GET /patients/{patientId}/timeline",
     }))
 }

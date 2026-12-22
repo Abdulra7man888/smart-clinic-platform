@@ -1,5 +1,6 @@
 use crate::db::{emit_audit_log, enqueue_outbox, map_sqlx_error};
 use chrono::{DateTime, Duration, Utc};
+use clinic_domain::ehr_clinical::chart::BreakGlassBannerView;
 use clinic_domain::engagement_compliance::break_glass::{
     BreakGlassEventView, BreakGlassLookupResponse,
 };
@@ -171,6 +172,32 @@ pub async fn get_active_break_glass_grant(
         clinician_user_id: r.get("clinician_user_id"),
         patient_id: r.get("patient_id"),
         expires_at: r.get("expires_at"),
+    }))
+}
+
+pub async fn get_break_glass_banner(
+    tx: &mut Transaction<'_, Postgres>,
+    break_glass_id: Uuid,
+    patient_id: Uuid,
+) -> Result<Option<BreakGlassBannerView>, DomainError> {
+    let row = sqlx::query(
+        r#"
+        SELECT id, granted_at, expires_at, clinical_justification
+        FROM break_glass_events
+        WHERE id = $1 AND patient_id = $2
+        "#,
+    )
+    .bind(break_glass_id)
+    .bind(patient_id)
+    .fetch_optional(&mut **tx)
+    .await
+    .map_err(map_sqlx_error)?;
+
+    Ok(row.map(|r| BreakGlassBannerView {
+        break_glass_event_id: r.get("id"),
+        granted_at: r.get("granted_at"),
+        expires_at: r.get("expires_at"),
+        clinical_justification: r.get("clinical_justification"),
     }))
 }
 

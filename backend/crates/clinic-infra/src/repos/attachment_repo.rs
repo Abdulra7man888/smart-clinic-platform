@@ -98,6 +98,32 @@ pub async fn get_attachment_by_id(
     row.map(row_to_stored_attachment).transpose()
 }
 
+pub async fn list_patient_attachments(
+    tx: &mut Transaction<'_, Postgres>,
+    patient_id: Uuid,
+    limit: i64,
+) -> Result<Vec<MedicalAttachmentView>, DomainError> {
+    let clamped = limit.clamp(1, 100);
+    let sql = format!(
+        r#"
+        SELECT {ATTACHMENT_COLUMNS}
+        FROM medical_attachments
+        WHERE patient_id = $1
+        ORDER BY created_at DESC
+        LIMIT $2
+        "#
+    );
+    let rows = sqlx::query(&sql)
+        .bind(patient_id)
+        .bind(clamped)
+        .fetch_all(&mut **tx)
+        .await
+        .map_err(map_sqlx_error)?;
+    rows.into_iter()
+        .map(|r| row_to_stored_attachment(r).map(|s| s.view))
+        .collect()
+}
+
 pub async fn lock_attachment_for_update(
     tx: &mut Transaction<'_, Postgres>,
     attachment_id: Uuid,
