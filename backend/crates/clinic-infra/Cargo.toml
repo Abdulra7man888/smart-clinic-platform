@@ -10,6 +10,7 @@ argon2.workspace = true
 chrono.workspace = true
 data-encoding.workspace = true
 ed25519-dalek.workspace = true
+futures-util.workspace = true
 hex.workspace = true
 hmac.workspace = true
 jsonwebtoken.workspace = true

@@ -1,7 +1,7 @@
 //! Doctor Schedule Templates, Overrides, Physical Rooms, Room Board & Master Calendar Service
 //! (`SCR-029`, `SCR-044`, `SCR-046`).
 
-use crate::{middleware::guards::require_roles, state::AppState};
+use crate::{middleware::guards::require_roles, services::realtime_events, state::AppState};
 use chrono::{DateTime, NaiveDate, Utc};
 use clinic_domain::identity_tenancy::org_models::RoomView;
 use clinic_domain::scheduling::{
@@ -340,6 +340,16 @@ pub async fn update_room_status(
     tx.commit()
         .await
         .map_err(|e| DomainError::Internal(e.to_string()))?;
+    realtime_events::publish_room_status_changed(
+        &state.realtime,
+        room.branch_id,
+        room.id,
+        &room.room_number,
+        &room.operational_status,
+        None,
+        Some(ctx.request_id),
+    )
+    .await;
     Ok((room, etag))
 }
 

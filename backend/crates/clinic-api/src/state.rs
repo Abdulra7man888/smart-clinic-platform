@@ -8,6 +8,7 @@ use clinic_infra::{
     adapters::{mocks::MockSsoExchangeAdapter, AdapterRegistry},
     config::AppConfig,
     db::RlsDb,
+    realtime_broker::RealtimeBroker,
     redis_store::ResilientRedisStore,
     security::{jwt::Ed25519TokenSigner, password::Argon2PasswordHasher, totp::Rfc6238TotpService},
 };
@@ -25,6 +26,7 @@ pub struct AppState {
     pub totp: Arc<dyn TotpService>,
     pub rate_limiter: Arc<dyn RateLimiter>,
     pub cache: Arc<dyn CacheStore>,
+    pub realtime: RealtimeBroker,
     pub sso: Arc<dyn SsoExchangeAdapter>,
 }
 
@@ -45,6 +47,7 @@ impl AppState {
         };
         let totp = Arc::new(Rfc6238TotpService::new("Al-Shifa Smart Clinic"));
         let redis = Arc::new(ResilientRedisStore::connect(&config.redis_url).await);
+        let realtime = RealtimeBroker::connect(&config.redis_url).await;
         let sso = Arc::new(MockSsoExchangeAdapter::new(config.sso_adapter_mode.clone()));
 
         Ok(Self {
@@ -56,6 +59,7 @@ impl AppState {
             totp,
             rate_limiter: redis.clone(),
             cache: redis,
+            realtime,
             sso,
         })
     }
@@ -74,6 +78,7 @@ impl AppState {
             .expect("valid test signer"),
         );
         let redis = Arc::new(ResilientRedisStore::in_memory_for_test());
+        let realtime = RealtimeBroker::in_memory_for_test();
         let sso = Arc::new(MockSsoExchangeAdapter::new("mock".to_string()));
         Self {
             db,
@@ -84,6 +89,7 @@ impl AppState {
             totp: Arc::new(Rfc6238TotpService::new("Al-Shifa Test")),
             rate_limiter: redis.clone(),
             cache: redis,
+            realtime,
             sso,
         }
     }

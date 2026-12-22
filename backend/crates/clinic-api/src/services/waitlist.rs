@@ -2,7 +2,7 @@
 
 use crate::{
     middleware::guards::{require_mandatory_consents, require_roles},
-    services::booking,
+    services::{booking, realtime_events},
     state::AppState,
 };
 use chrono::Utc;
@@ -81,6 +81,7 @@ pub async fn join_waitlist(
     tx.commit()
         .await
         .map_err(|e| DomainError::Internal(e.to_string()))?;
+    realtime_events::publish_waitlist_updated(&state.realtime, &entry, Some(ctx.request_id)).await;
     Ok(entry)
 }
 
@@ -147,6 +148,7 @@ pub async fn offer_waitlist_slot(
     tx.commit()
         .await
         .map_err(|e| DomainError::Internal(e.to_string()))?;
+    realtime_events::publish_waitlist_updated(&state.realtime, &entry, Some(ctx.request_id)).await;
     Ok((entry, etag))
 }
 
@@ -254,5 +256,7 @@ pub async fn cancel_waitlist_entry(
     tx.commit()
         .await
         .map_err(|e| DomainError::Internal(e.to_string()))?;
+    realtime_events::publish_waitlist_updated(&state.realtime, &cancelled, Some(ctx.request_id))
+        .await;
     Ok(cancelled)
 }

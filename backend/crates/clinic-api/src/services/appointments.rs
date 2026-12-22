@@ -2,7 +2,9 @@
 //! (`SCR-014`, `SCR-044`, `SCR-046`).
 
 use crate::{
-    middleware::guards::require_roles, services::booking::enrich_slot_conflict, state::AppState,
+    middleware::guards::require_roles,
+    services::{booking::enrich_slot_conflict, realtime_events},
+    state::AppState,
 };
 use chrono::{DateTime, Utc};
 use clinic_domain::scheduling::{
@@ -21,7 +23,7 @@ use clinic_domain::shared::{
 };
 use clinic_infra::{
     db::{emit_audit_log, enqueue_outbox},
-    repos::{appointment_repo, checkout_repo, slot_cache},
+    repos::{admission_repo, appointment_repo, checkout_repo, slot_cache, triage_repo},
 };
 use serde_json::json;
 use uuid::Uuid;
@@ -269,6 +271,25 @@ pub async fn cancel_appointment(
         .map_err(|e| DomainError::Internal(e.to_string()))?;
     slot_cache::invalidate_doctor_slots_cache(state.cache.as_ref(), existing.doctor_id).await;
 
+    let corr = Some(ctx.request_id);
+    if existing.status == AppointmentStatus::CheckedIn {
+        realtime_events::publish_entry_closed(
+            &state.realtime,
+            existing.id,
+            "Cancelled",
+            Some(req.cancellation_reason.trim()),
+            corr,
+        )
+        .await;
+    }
+    realtime_events::publish_appointment_room_updated(
+        &state.realtime,
+        &cancelled,
+        "Cancelled",
+        corr,
+    )
+    .await;
+
     Ok(AppointmentCancellationResult {
         appointment: cancelled,
         is_late_cancellation: is_late,
@@ -306,9 +327,21 @@ pub async fn check_in_appointment(
         &req.device_check_details,
     )
     .await?;
+    let triage = triage_repo::get_triage_by_appointment(&mut tx, existing.id).await?;
     tx.commit()
         .await
         .map_err(|e| DomainError::Internal(e.to_string()))?;
+
+    let corr = Some(ctx.request_id);
+    realtime_events::on_appointment_checked_in(
+        &state.realtime,
+        &existing,
+        &entry,
+        triage.as_ref().map(|t| t.symptom_severity.as_pg_str()),
+        triage.as_ref().is_some_and(|t| t.urgent_flag),
+        corr,
+    )
+    .await;
     Ok(entry)
 }
 
@@ -352,6 +385,17 @@ pub async fn mark_appointment_no_show(
         .map_err(|e| DomainError::Internal(e.to_string()))?;
 
     slot_cache::invalidate_doctor_slots_cache(state.cache.as_ref(), existing.doctor_id).await;
+    let corr = Some(ctx.request_id);
+    realtime_events::publish_entry_closed(
+        &state.realtime,
+        existing.id,
+        "NoShow",
+        req.notes.as_deref(),
+        corr,
+    )
+    .await;
+    realtime_events::publish_appointment_room_updated(&state.realtime, &updated, "NoShow", corr)
+        .await;
     Ok(updated)
 }
 
@@ -390,9 +434,20 @@ pub async fn assign_appointment_room(
             }
         };
 
+    let room_num = admission_repo::lookup_room_number(&mut tx, req.room_id).await?;
     tx.commit()
         .await
         .map_err(|e| DomainError::Internal(e.to_string()))?;
+    realtime_events::on_room_transition(
+        &state.realtime,
+        &updated,
+        Some(req.room_id),
+        room_num.as_deref(),
+        "RoomAssigned",
+        "Occupied",
+        Some(ctx.request_id),
+    )
+    .await;
     Ok(updated)
 }
 
@@ -413,9 +468,23 @@ pub async fn checkout_appointment_room(
     ensure_appointment_access(ctx, role, &existing)?;
 
     let updated = appointment_repo::checkout_appointment_room(&mut tx, &existing).await?;
+    let room_num = match existing.room_id {
+        Some(rid) => admission_repo::lookup_room_number(&mut tx, rid).await?,
+        None => None,
+    };
     tx.commit()
         .await
         .map_err(|e| DomainError::Internal(e.to_string()))?;
+    realtime_events::on_room_transition(
+        &state.realtime,
+        &updated,
+        existing.room_id,
+        room_num.as_deref(),
+        "RoomCheckedOut",
+        "Cleaning",
+        Some(ctx.request_id),
+    )
+    .await;
     Ok(updated)
 }
 

@@ -3,6 +3,7 @@
 
 use crate::{
     middleware::guards::{enforce_patient_rebac, require_mandatory_consents, require_roles},
+    services::realtime_events,
     state::AppState,
 };
 use clinic_domain::{
@@ -19,7 +20,7 @@ use clinic_domain::{
 };
 use clinic_infra::{
     db::emit_audit_log,
-    repos::{appointment_repo, triage_repo},
+    repos::{appointment_repo, triage_repo, waiting_room_repo},
 };
 use serde_json::json;
 use uuid::Uuid;
@@ -210,9 +211,22 @@ pub async fn submit_patient_triage(
     )
     .await?;
 
+    let wr_entry = waiting_room_repo::get_entry_by_appointment(&mut tx, appt.id).await?;
     tx.commit()
         .await
         .map_err(|e| DomainError::Internal(e.to_string()))?;
+
+    if let Some(entry) = wr_entry {
+        let corr = Some(ctx.request_id);
+        realtime_events::publish_triage_board_card_updated(
+            &state.realtime,
+            &entry,
+            &entry.status,
+            created.urgent_flag,
+            corr,
+        )
+        .await;
+    }
 
     let etag = format_weak_etag(created.updated_at);
     Ok((created, etag))
@@ -349,9 +363,30 @@ pub async fn nurse_update_triage_vitals(
     )
     .await?;
 
+    let wr_entry = waiting_room_repo::get_entry_by_appointment(&mut tx, appt.id).await?;
     tx.commit()
         .await
         .map_err(|e| DomainError::Internal(e.to_string()))?;
+
+    if let Some(entry) = wr_entry {
+        let corr = Some(ctx.request_id);
+        realtime_events::publish_triage_readiness_updated(
+            &state.realtime,
+            &entry,
+            updated.urgent_flag,
+            updated.ai_intake_summary.is_some(),
+            corr,
+        )
+        .await;
+        realtime_events::publish_triage_board_card_updated(
+            &state.realtime,
+            &entry,
+            &entry.status,
+            updated.urgent_flag,
+            corr,
+        )
+        .await;
+    }
 
     let etag = format_weak_etag(updated.updated_at);
     Ok((updated, etag))

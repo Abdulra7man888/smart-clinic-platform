@@ -22,6 +22,7 @@ import {
 } from "@/features/ehr-clinical";
 import { NurseVitalsHubScreen } from "@/features/nurse/NurseVitalsHubScreen";
 import { formatLocalDateTime, type AppointmentDto } from "@/features/scheduling";
+import type { WaitingRoomEntryDto } from "@/features/consultations/types";
 
 export default function NurseTriageEditorPage() {
   const params = useParams<{ appointmentId: string }>();
@@ -37,6 +38,7 @@ function NurseTriageAppointmentEditor({ appointmentId }: { appointmentId?: strin
   const { t } = useI18n();
 
   const [appointment, setAppointment] = useState<AppointmentDto | null>(null);
+  const [waitingEntry, setWaitingEntry] = useState<WaitingRoomEntryDto | null>(null);
   const [triage, setTriage] = useState<TriageIntakeDto | null>(null);
   const [etag, setEtag] = useState<string | null>(null);
 
@@ -64,6 +66,18 @@ function NurseTriageAppointmentEditor({ appointmentId }: { appointmentId?: strin
         onTokenRefreshed: applyAuthResponse,
       });
       setAppointment(apptRes.data);
+
+      try {
+        const wrRes = await apiRequest<WaitingRoomEntryDto>(
+          `/appointments/${appointmentId}/waiting-room`,
+          { ctx, onTokenRefreshed: applyAuthResponse },
+        );
+        setWaitingEntry(wrRes.data);
+      } catch (wrErr) {
+        if (wrErr instanceof ApiClientError && wrErr.problem.status === 404) {
+          setWaitingEntry(null);
+        }
+      }
 
       try {
         const triageRes = await apiRequest<TriageIntakeDto>(
@@ -129,6 +143,29 @@ function NurseTriageAppointmentEditor({ appointmentId }: { appointmentId?: strin
       } else {
         setError(err instanceof ApiClientError ? err.problem.detail : "Failed to save nurse vitals");
       }
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleMarkReady = async () => {
+    if (!waitingEntry) return;
+    setBusy(true);
+    setError(null);
+    setNotice(null);
+    try {
+      const res = await apiRequest<WaitingRoomEntryDto>(
+        `/waiting-room/${waitingEntry.id}/mark-ready`,
+        {
+          method: "POST",
+          ctx: headersCtx(),
+          onTokenRefreshed: applyAuthResponse,
+        },
+      );
+      setWaitingEntry(res.data);
+      setNotice("Patient marked ReadyForDoctor and doctor notified via WebSocket.");
+    } catch (err) {
+      setError(err instanceof ApiClientError ? err.problem.detail : "Failed to mark patient ready");
     } finally {
       setBusy(false);
     }
@@ -256,10 +293,20 @@ function NurseTriageAppointmentEditor({ appointmentId }: { appointmentId?: strin
                   </div>
                 </Card>
 
-                <div>
+                <div className="flex flex-wrap gap-2">
                   <Button type="submit" disabled={busy || chiefComplaint.trim().length < 3}>
                     {t("scr.042.saveVerified")}
                   </Button>
+                  {waitingEntry && waitingEntry.status !== "ReadyForDoctor" && (
+                    <Button
+                      type="button"
+                      variant="tonal"
+                      disabled={busy}
+                      onClick={() => void handleMarkReady()}
+                    >
+                      Mark Ready for Doctor
+                    </Button>
+                  )}
                 </div>
               </form>
 

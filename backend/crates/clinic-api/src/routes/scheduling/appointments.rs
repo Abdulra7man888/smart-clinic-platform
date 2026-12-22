@@ -4,7 +4,7 @@ use super::CursorPageEnvelope;
 use crate::{
     error::ApiError,
     middleware::auth::AuthContext,
-    services::{appointments, booking},
+    services::{admission, appointments, booking},
     state::AppState,
 };
 use axum::{
@@ -13,6 +13,7 @@ use axum::{
     Json,
 };
 use chrono::{DateTime, Utc};
+use clinic_domain::consultations_media::waiting_room::AdmissionResponseView;
 use clinic_domain::scheduling::{
     fsm::AppointmentStatus,
     models::{
@@ -22,7 +23,6 @@ use clinic_domain::scheduling::{
         WaitingRoomEntryView,
     },
 };
-use clinic_domain::shared::error::DomainError;
 use serde::Deserialize;
 use uuid::Uuid;
 
@@ -135,12 +135,16 @@ pub(super) async fn check_in_appointment(
     Ok(Json(entry))
 }
 
-/// POST /appointments/{id}/admit — Implemented with Consultations & LiveKit Video slice (SCR-030).
-pub(super) async fn admit_appointment() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 2,
-        endpoint: "POST /appointments/{id}/admit",
-    }))
+/// POST /appointments/{id}/admit — Doctor atomically admits CheckedIn patient (SCR-030).
+pub(super) async fn admit_appointment(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Path(id): Path<Uuid>,
+) -> Result<Json<AdmissionResponseView>, ApiError> {
+    let resp = admission::admit_appointment(&state, &ctx, id)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(resp))
 }
 
 pub(super) async fn mark_appointment_no_show(
