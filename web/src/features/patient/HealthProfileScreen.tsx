@@ -22,10 +22,15 @@ export function HealthProfileScreen({ initialProfile }: {
 }) {
   const auth = useAuth(); const { locale } = useI18n();
   const targetPatientId = auth.activePatientProfileId ?? auth.user?.patient_id;
-  const { data, error, loading, reload } = useLoad<PatientProfileDto>(async () => {
-    const { data } = await apiRequest<PatientProfileDto>(
-      `/patients/${targetPatientId}`, { ctx: auth.headersCtx() });
-    return data;
+  const [etag, setEtag] = useState<string | null>(null);
+  const { data, error, loading, reload } = useLoad<PatientProfileDto | undefined>(async () => {
+    if (!targetPatientId) return undefined;
+    const res = await apiRequest<PatientProfileDto>(
+      `/patients/${targetPatientId}`,
+      { ctx: auth.headersCtx(), onTokenRefreshed: auth.applyAuthResponse },
+    );
+    setEtag(res.etag ?? null);
+    return res.data;
   }, [targetPatientId], initialProfile);
   const [form, setForm] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
@@ -57,7 +62,9 @@ export function HealthProfileScreen({ initialProfile }: {
       s.split(",").map((x) => x.trim()).filter(Boolean).map((name) => ({ name }));
     try {
       await apiRequest(`/patients/${targetPatientId}`, {
-        method: "PATCH", ctx: auth.headersCtx(),
+        method: "PATCH",
+        ctx: auth.headersCtx({ ifMatch: etag ?? undefined }),
+        onTokenRefreshed: auth.applyAuthResponse,
         body: {
           blood_type: form.blood_type || null,
           address: form.address || null,

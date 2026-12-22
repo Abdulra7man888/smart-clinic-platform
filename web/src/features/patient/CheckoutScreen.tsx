@@ -62,8 +62,9 @@ export function CheckoutScreen({ params: paramsProp }: {
     try {
       const { data } = await apiRequest<ValidatePromoCodeResponseDto>(
         "/promo-codes/validate", { method: "POST", ctx: auth.headersCtx(),
+          onTokenRefreshed: auth.applyAuthResponse,
           body: { clinic_id: params.clinicId, code: promo.trim(),
-            consultation_subtotal: subtotal ?? 0 } });
+            subtotal_amount: subtotal ?? 0 } });
       setPromoResult(data);
       if (data.valid === false) setError(data.reason ??
         L(locale, "Promo code is not valid.", "رمز الخصم غير صالح."));
@@ -99,7 +100,11 @@ export function CheckoutScreen({ params: paramsProp }: {
       await apiRequest<PaymentDto>(`/invoices/${invoiceId}/payments`, {
         method: "POST",
         ctx: auth.headersCtx({ idempotencyKey: newIdempotencyKey("pay") }),
-        body: { payment_method: method, amount: total ?? 0 },
+        onTokenRefreshed: auth.applyAuthResponse,
+        body: {
+          payment_method: method,
+          amount: checkout?.invoice?.patient_responsibility_amount ?? total ?? 0,
+        },
       });
       setPaid(true);
     } catch (e) {
