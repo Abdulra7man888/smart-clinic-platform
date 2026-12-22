@@ -380,7 +380,7 @@ async fn waiting_room_nurse_readiness_admission_and_leave_queue_e2e() {
             None,
         )
         .await;
-    assert_eq!(board.status, StatusCode::OK);
+    assert_eq!(board.status, StatusCode::OK, "board: {}", board.body);
     assert_eq!(board.body["data"].as_array().unwrap().len(), 2);
 
     let patch_res = h
@@ -392,7 +392,12 @@ async fn waiting_room_nurse_readiness_admission_and_leave_queue_e2e() {
             Some(json!({ "status": "TriageInProgress" })),
         )
         .await;
-    assert_eq!(patch_res.status, StatusCode::OK);
+    assert_eq!(
+        patch_res.status,
+        StatusCode::OK,
+        "patch: {}",
+        patch_res.body
+    );
     assert_eq!(patch_res.body["status"], "TriageInProgress");
 
     // Terminal statuses (Admitted/NoShow/LeftQueue) must be rejected by Nurse Kanban PATCH
@@ -416,7 +421,12 @@ async fn waiting_room_nurse_readiness_admission_and_leave_queue_e2e() {
             None,
         )
         .await;
-    assert_eq!(ready_res.status, StatusCode::OK);
+    assert_eq!(
+        ready_res.status,
+        StatusCode::OK,
+        "ready: {}",
+        ready_res.body
+    );
     assert_eq!(ready_res.body["status"], "ReadyForDoctor");
     assert!(ready_res.body["triage_ready_at"].is_string());
 
@@ -430,7 +440,7 @@ async fn waiting_room_nurse_readiness_admission_and_leave_queue_e2e() {
             None,
         )
         .await;
-    assert_eq!(doc_q.status, StatusCode::OK);
+    assert_eq!(doc_q.status, StatusCode::OK, "doc_q: {}", doc_q.body);
     assert_eq!(doc_q.body["data"][0]["entry"]["id"], entry1.to_string());
 
     let admit = h
@@ -442,7 +452,7 @@ async fn waiting_room_nurse_readiness_admission_and_leave_queue_e2e() {
             None,
         )
         .await;
-    assert_eq!(admit.status, StatusCode::OK);
+    assert_eq!(admit.status, StatusCode::OK, "admit: {}", admit.body);
     assert_eq!(admit.body["appointment"]["status"], "InProgress");
     assert_eq!(admit.body["encounter"]["status"], "Open");
     assert_eq!(admit.body["encounter"]["encounter_type"], "LiveVideo");
@@ -471,6 +481,6 @@ async fn waiting_room_nurse_readiness_admission_and_leave_queue_e2e() {
             None,
         )
         .await;
-    assert_eq!(leave.status, StatusCode::OK);
+    assert_eq!(leave.status, StatusCode::OK, "leave: {}", leave.body);
     assert_eq!(leave.body["status"], "LeftQueue");
 }
