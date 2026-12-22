@@ -4,14 +4,18 @@
 use crate::{
     error::ApiError,
     middleware::auth::{AuthContext, PublicContext},
-    services::auth,
+    services::{auth, guest_invites},
     state::AppState,
 };
 use axum::{
-    extract::State,
+    extract::{Path, State},
     http::StatusCode,
     routing::{delete, get, post},
     Json, Router,
+};
+use clinic_domain::consultations_media::{
+    video::{AcceptGuestInviteRequest, GuestInviteInfoView},
+    waiting_room::LiveKitJoinCredentialsView,
 };
 use clinic_domain::identity_tenancy::auth_models::{
     AuthTokenResponse, LoginRequest, MfaConfirmRequest, MfaConfirmResponse, MfaDisableRequest,
@@ -197,20 +201,29 @@ async fn auth_password_reset_confirm(
     Ok(StatusCode::NO_CONTENT)
 }
 
-/// GET /public/guest-invites/{token} [Milestone 2]
-async fn public_inspect_guest_invite() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 2,
-        endpoint: "GET /public/guest-invites/{token}",
-    }))
+/// GET /public/guest-invites/{token} — Validate scoped multi-party video invite token before joining (SCR-006)
+async fn public_inspect_guest_invite(
+    State(state): State<AppState>,
+    PublicContext(ctx): PublicContext,
+    Path(token): Path<String>,
+) -> Result<Json<GuestInviteInfoView>, ApiError> {
+    let info = guest_invites::inspect_guest_invite(&state, &token)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(info))
 }
 
-/// POST /public/guest-invites/{token}/join [Milestone 2]
-async fn public_accept_guest_invite() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 2,
-        endpoint: "POST /public/guest-invites/{token}/join",
-    }))
+/// POST /public/guest-invites/{token}/join — Accept guest privacy notice and mint scoped LiveKit + WebSocket guest tokens (SCR-006)
+async fn public_accept_guest_invite(
+    State(state): State<AppState>,
+    PublicContext(ctx): PublicContext,
+    Path(token): Path<String>,
+    Json(req): Json<AcceptGuestInviteRequest>,
+) -> Result<Json<LiveKitJoinCredentialsView>, ApiError> {
+    let creds = guest_invites::accept_guest_invite(&state, &ctx, &token, req)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(creds))
 }
 
 /// GET /public/prescriptions/verify/{qrHash} [Milestone 3]

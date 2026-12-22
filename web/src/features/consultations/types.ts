@@ -103,6 +103,81 @@ export interface AdmissionResponseDto {
   livekit: LiveKitJoinCredentialsDto | null;
 }
 
+export type ParticipantRole = "Patient" | "Doctor" | "Specialist" | "Interpreter" | "Caregiver";
+export type ConnectionMode = "Video" | "AudioOnly";
+export type RecordingConsentType = "SessionRecording" | "AIScribe";
+export type AbortResolutionPolicy = "AutoRefund" | "PriorityReschedule";
+
+export interface SessionParticipantDto {
+  id: string;
+  video_session_id: string;
+  user_id: string | null;
+  participant_role: ParticipantRole;
+  display_name: string;
+  livekit_identity: string;
+  connection_mode: ConnectionMode;
+  joined_at: string | null;
+  left_at: string | null;
+}
+
+export interface InviteParticipantResponseDto {
+  participant: SessionParticipantDto;
+  invite_url: string;
+  expires_at: string;
+}
+
+export interface ChatMessageDto {
+  id: string;
+  video_session_id: string;
+  sender_user_id: string | null;
+  sender_participant_id: string | null;
+  message_type: "Text" | "File" | "System";
+  body: string | null;
+  attachment_filename: string | null;
+  attachment_mime_type: string | null;
+  attachment_size_bytes: number | null;
+  attachment_download_url: string | null;
+  sent_at: string;
+}
+
+export interface GuestInviteInfoDto {
+  video_session_id: string;
+  participant_role: ParticipantRole;
+  clinic_name: string;
+  doctor_display_name: string;
+  privacy_notice_markdown: string;
+  privacy_notice_markdown_ar?: string;
+  expires_at: string;
+}
+
+export function participantRoleLabel(role: ParticipantRole, locale: "en" | "ar"): string {
+  const map: Record<ParticipantRole, [string, string]> = {
+    Patient: ["Patient", "المريض"],
+    Doctor: ["Doctor", "الطبيب"],
+    Specialist: ["Consulting Specialist", "طبيب استشاري مشارك"],
+    Interpreter: ["Medical Interpreter", "مترجم طبي"],
+    Caregiver: ["Family Caregiver", "مرافق عائلي"],
+  };
+  const pair = map[role] ?? [role, role];
+  return locale === "ar" ? pair[1] : pair[0];
+}
+
+export function videoSessionStatusLabel(
+  status: VideoSessionDto["status"],
+  locale: "en" | "ar",
+): string {
+  const map: Record<VideoSessionDto["status"], [string, string]> = {
+    Initializing: ["Connecting", "جارٍ الاتصال"],
+    Active: ["Live · Encrypted HD", "مباشر · مشفّر HD"],
+    Reconnecting: ["Reconnecting", "إعادة الاتصال"],
+    AudioOnlyFallback: ["Live · Audio-Only", "مباشر · صوت فقط"],
+    Ended: ["Call Ended", "انتهت الجلسة"],
+    AbortedTechFail: ["Ended (Connection Issue)", "أُنهيت بسبب عطل تقني"],
+  };
+  const pair = map[status] ?? [status, status];
+  return locale === "ar" ? pair[1] : pair[0];
+}
+
 export function formatPatientDisplayName(
   patient: PatientSummaryDto,
   locale: "en" | "ar",

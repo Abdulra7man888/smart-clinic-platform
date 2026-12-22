@@ -2,7 +2,11 @@
 //! Keeps domain services concise and guarantees payload shapes match AsyncAPI contracts 1:1.
 
 use chrono::{DateTime, Utc};
-use clinic_domain::consultations_media::realtime::{event_types, WsChannel, WsEventEnvelope};
+use clinic_domain::consultations_media::{
+    realtime::{event_types, WsChannel, WsEventEnvelope},
+    video::{ChatMessageView, ParticipantRole, RecordingConsentType, SessionParticipantView},
+    waiting_room::VideoSessionStatus,
+};
 use clinic_domain::scheduling::models::{AppointmentView, WaitingRoomEntryView, WaitlistEntryView};
 use clinic_infra::realtime_broker::RealtimeBroker;
 use serde_json::json;
@@ -296,4 +300,150 @@ pub async fn on_room_transition(
         )
         .await;
     }
+}
+
+pub async fn publish_video_session_state_changed(
+    broker: &RealtimeBroker,
+    video_session_id: Uuid,
+    status: VideoSessionStatus,
+    reason: Option<&str>,
+    reconnect_deadline_at: Option<DateTime<Utc>>,
+    correlation_id: Option<Uuid>,
+) {
+    let ev = WsEventEnvelope::new(
+        WsChannel::VideoSession {
+            session_id: video_session_id,
+        },
+        event_types::VIDEO_SESSION_STATE_CHANGED,
+        correlation_id,
+        json!({
+            "video_session_id": video_session_id,
+            "status": status.as_pg_str(),
+            "reason": reason,
+            "reconnect_deadline_at": reconnect_deadline_at.map(|t| t.to_rfc3339()),
+        }),
+    );
+    broker.publish(ev).await;
+}
+
+pub async fn publish_session_participant_updated(
+    broker: &RealtimeBroker,
+    participant: &SessionParticipantView,
+    event_kind: &str,
+    correlation_id: Option<Uuid>,
+) {
+    let ev = WsEventEnvelope::new(
+        WsChannel::VideoSession {
+            session_id: participant.video_session_id,
+        },
+        event_types::VIDEO_SESSION_PARTICIPANT_UPDATED,
+        correlation_id,
+        json!({
+            "participant_id": participant.id,
+            "participant_role": participant.participant_role.as_pg_str(),
+            "display_name": participant.display_name,
+            "event_kind": event_kind,
+            "connection_mode": participant.connection_mode.as_pg_str(),
+        }),
+    );
+    broker.publish(ev).await;
+}
+
+pub async fn publish_recording_consent_requested(
+    broker: &RealtimeBroker,
+    video_session_id: Uuid,
+    consent_type: RecordingConsentType,
+    requested_by_role: &str,
+    correlation_id: Option<Uuid>,
+) {
+    let ev = WsEventEnvelope::new(
+        WsChannel::VideoSession {
+            session_id: video_session_id,
+        },
+        event_types::VIDEO_SESSION_RECORDING_CONSENT_REQUESTED,
+        correlation_id,
+        json!({
+            "video_session_id": video_session_id,
+            "consent_type": consent_type.as_pg_str(),
+            "requested_by_role": requested_by_role,
+        }),
+    );
+    broker.publish(ev).await;
+}
+
+#[allow(clippy::too_many_arguments)]
+pub async fn publish_recording_state_changed(
+    broker: &RealtimeBroker,
+    video_session_id: Uuid,
+    recording_enabled: bool,
+    ai_scribe_enabled: bool,
+    patient_consented: bool,
+    doctor_consented: bool,
+    correlation_id: Option<Uuid>,
+) {
+    let ev = WsEventEnvelope::new(
+        WsChannel::VideoSession {
+            session_id: video_session_id,
+        },
+        event_types::VIDEO_SESSION_RECORDING_STATE_CHANGED,
+        correlation_id,
+        json!({
+            "video_session_id": video_session_id,
+            "recording_enabled": recording_enabled,
+            "ai_scribe_enabled": ai_scribe_enabled,
+            "patient_consented": patient_consented,
+            "doctor_consented": doctor_consented,
+        }),
+    );
+    broker.publish(ev).await;
+}
+
+pub async fn publish_in_call_chat_message(
+    broker: &RealtimeBroker,
+    msg: &ChatMessageView,
+    sender_display_name: &str,
+    sender_role: ParticipantRole,
+    correlation_id: Option<Uuid>,
+) {
+    let ev = WsEventEnvelope::new(
+        WsChannel::VideoSession {
+            session_id: msg.video_session_id,
+        },
+        event_types::VIDEO_SESSION_CHAT_MESSAGE,
+        correlation_id,
+        json!({
+            "id": msg.id,
+            "video_session_id": msg.video_session_id,
+            "sender_participant_id": msg.sender_participant_id,
+            "sender_display_name": sender_display_name,
+            "sender_role": sender_role.as_pg_str(),
+            "message_type": msg.message_type.as_pg_str(),
+            "body": msg.body,
+            "attachment_filename": msg.attachment_filename,
+            "attachment_download_url": msg.attachment_download_url,
+            "sent_at": msg.sent_at.to_rfc3339(),
+        }),
+    );
+    broker.publish(ev).await;
+}
+
+pub async fn publish_chat_typing(
+    broker: &RealtimeBroker,
+    video_session_id: Uuid,
+    sender_display_name: &str,
+    is_typing: bool,
+    correlation_id: Option<Uuid>,
+) {
+    let ev = WsEventEnvelope::new(
+        WsChannel::VideoSession {
+            session_id: video_session_id,
+        },
+        event_types::VIDEO_SESSION_CHAT_TYPING,
+        correlation_id,
+        json!({
+            "sender_display_name": sender_display_name,
+            "is_typing": is_typing,
+        }),
+    );
+    broker.publish(ev).await;
 }

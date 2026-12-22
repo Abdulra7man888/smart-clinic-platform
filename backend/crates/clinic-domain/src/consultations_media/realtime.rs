@@ -131,6 +131,14 @@ pub mod event_types {
     pub const ROOM_BOARD_ROOM_STATUS_CHANGED: &str = "room_board.room_status_changed";
     pub const ROOM_BOARD_APPOINTMENT_UPDATED: &str = "room_board.appointment_updated";
     pub const WAITLIST_UPDATED: &str = "waitlist.updated";
+
+    pub const VIDEO_SESSION_STATE_CHANGED: &str = "video_session.state_changed";
+    pub const VIDEO_SESSION_PARTICIPANT_UPDATED: &str = "video_session.participant_updated";
+    pub const VIDEO_SESSION_RECORDING_CONSENT_REQUESTED: &str =
+        "video_session.recording_consent_requested";
+    pub const VIDEO_SESSION_RECORDING_STATE_CHANGED: &str = "video_session.recording_state_changed";
+    pub const VIDEO_SESSION_CHAT_MESSAGE: &str = "video_session.chat_message";
+    pub const VIDEO_SESSION_CHAT_TYPING: &str = "video_session.chat_typing";
 }
 
 #[cfg(test)]

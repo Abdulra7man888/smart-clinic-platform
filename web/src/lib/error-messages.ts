@@ -146,6 +146,24 @@ export function humanizeApiError(err: unknown, locale: "en" | "ar" = "en"): Huma
       };
     }
 
+    if (status === 410) {
+      return {
+        title: ar ? "انتهت صلاحية هذا الرابط أو الجلسة" : "This link or session has expired",
+        detail:
+          detail && !TECHNICAL_PATTERNS.test(detail)
+            ? detail
+            : ar
+              ? "انتهت صلاحية رابط الدعوة أو تم إنهاء جلسة الاستشارة بالفعل."
+              : "This invite link has expired or the consultation session has already ended.",
+        nextStep: ar
+          ? "اطلب من الطبيب إرسال رابط دعوة جديد إذا كانت الجلسة لا تزال نشطة."
+          : "Ask the clinician for a new invite link if the consultation is still active.",
+        actionLabel: ar ? "العودة" : "Go Back",
+        recoveryAction: "retry",
+        variant: "error",
+      };
+    }
+
     if (status >= 500) {
       return {
         title: ar ? "تعذّر إتمام الطلب مؤقتًا" : "Clinic service temporarily unavailable",

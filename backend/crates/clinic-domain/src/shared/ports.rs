@@ -1,4 +1,4 @@
-use crate::shared::auth::{AccessTokenClaims, MfaChallengeClaims};
+use crate::shared::auth::{AccessTokenClaims, GuestSessionClaims, MfaChallengeClaims};
 use crate::shared::error::DomainError;
 use std::future::Future;
 use std::pin::Pin;
@@ -25,6 +25,8 @@ pub trait TokenSigner: Send + Sync {
     fn verify_access_token(&self, token: &str) -> Result<AccessTokenClaims, DomainError>;
     fn mint_mfa_challenge(&self, claims: &MfaChallengeClaims) -> Result<String, DomainError>;
     fn verify_mfa_challenge(&self, token: &str) -> Result<MfaChallengeClaims, DomainError>;
+    fn mint_guest_session_token(&self, claims: &GuestSessionClaims) -> Result<String, DomainError>;
+    fn verify_guest_session_token(&self, token: &str) -> Result<GuestSessionClaims, DomainError>;
     fn access_ttl_seconds(&self) -> u64;
     fn refresh_ttl_seconds(&self) -> u64;
     fn issuer(&self) -> &str;

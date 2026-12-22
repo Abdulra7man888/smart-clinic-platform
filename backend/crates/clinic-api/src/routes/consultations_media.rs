@@ -2,18 +2,32 @@
 //! Every OpenAPI operation is pre-registered so no endpoint is missed across Milestones 1–4.
 
 use crate::{
-    error::ApiError, middleware::auth::AuthContext, services::waiting_room, state::AppState,
+    error::ApiError,
+    middleware::auth::{AuthContext, VideoAuthContext},
+    services::{
+        guest_invites, video_chat, video_session_termination, video_sessions, waiting_room,
+    },
+    state::AppState,
 };
 use axum::{
     extract::{Path, Query, State},
+    http::StatusCode,
     routing::{get, patch, post},
     Json, Router,
 };
-use clinic_domain::consultations_media::waiting_room::{
-    UpdateWaitingRoomStatusRequest, WaitingRoomQueueItemView, WaitingRoomViewKind,
+use clinic_domain::consultations_media::{
+    video::{
+        AbortVideoSessionRequest, ChatMessageView, InviteParticipantRequest,
+        InviteParticipantResponse, SendChatMessageRequest, SubmitRecordingConsentRequest,
+        SwitchSessionModeRequest,
+    },
+    waiting_room::{
+        LiveKitJoinCredentialsView, UpdateWaitingRoomStatusRequest, VideoSessionView,
+        WaitingRoomQueueItemView, WaitingRoomViewKind,
+    },
 };
 use clinic_domain::scheduling::models::WaitingRoomEntryView;
-use clinic_domain::shared::error::DomainError;
+use clinic_domain::shared::{error::DomainError, pagination::CursorPageMeta};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -26,6 +40,18 @@ struct WaitingRoomListQuery {
 #[derive(Debug, Serialize)]
 struct WaitingRoomListResponse {
     data: Vec<WaitingRoomQueueItemView>,
+}
+
+#[derive(Debug, Deserialize)]
+struct ChatListQuery {
+    cursor: Option<Uuid>,
+    limit: Option<i64>,
+}
+
+#[derive(Debug, Serialize)]
+struct ChatListResponse {
+    data: Vec<ChatMessageView>,
+    meta: CursorPageMeta,
 }
 
 pub fn router() -> Router<AppState> {
@@ -179,61 +205,106 @@ async fn mark_follow_up_messages_read() -> Result<(), ApiError> {
         endpoint: "POST /encounters/{id}/follow-up-messages/read",
     }))
 }
-/// POST /video-sessions/{id}/abort [Milestone 2] — Doctor aborts call due to unrecoverable tech failure (InProgress -> Cancelled + auto-refund/reschedule policy) (SCR-031)
-async fn abort_video_session_tech_fail() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 2,
-        endpoint: "POST /video-sessions/{id}/abort",
-    }))
+/// POST /video-sessions/{id}/abort — Doctor aborts call due to unrecoverable tech failure (InProgress -> Cancelled + auto-refund/reschedule policy) (SCR-031)
+async fn abort_video_session_tech_fail(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Path(id): Path<Uuid>,
+    Json(req): Json<AbortVideoSessionRequest>,
+) -> Result<Json<VideoSessionView>, ApiError> {
+    let session = video_session_termination::abort_session(&state, &ctx, id, req)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(session))
 }
-/// GET /video-sessions/{id}/chat [Milestone 2] — Fetch AEAD-decrypted in-call chat & shared file history (SCR-017, SCR-031)
-async fn list_in_call_chat_messages() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 2,
-        endpoint: "GET /video-sessions/{id}/chat",
-    }))
+
+/// GET /video-sessions/{id}/chat — Fetch AEAD-decrypted in-call chat & shared file history (SCR-017, SCR-031)
+async fn list_in_call_chat_messages(
+    State(state): State<AppState>,
+    VideoAuthContext(ctx): VideoAuthContext,
+    Path(id): Path<Uuid>,
+    Query(q): Query<ChatListQuery>,
+) -> Result<Json<ChatListResponse>, ApiError> {
+    let (data, meta) = video_chat::list_chat_messages(&state, &ctx, id, q.cursor, q.limit)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(ChatListResponse { data, meta }))
 }
-/// POST /video-sessions/{id}/chat [Milestone 2] — Send encrypted in-call text message or presigned file attachment (SCR-017, SCR-031)
-async fn send_in_call_chat_message() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 2,
-        endpoint: "POST /video-sessions/{id}/chat",
-    }))
+
+/// POST /video-sessions/{id}/chat — Send encrypted in-call text message or presigned file attachment (SCR-017, SCR-031)
+async fn send_in_call_chat_message(
+    State(state): State<AppState>,
+    VideoAuthContext(ctx): VideoAuthContext,
+    Path(id): Path<Uuid>,
+    Json(req): Json<SendChatMessageRequest>,
+) -> Result<(StatusCode, Json<ChatMessageView>), ApiError> {
+    let msg = video_chat::send_chat_message(&state, &ctx, id, req)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok((StatusCode::CREATED, Json(msg)))
 }
-/// POST /video-sessions/{id}/end [Milestone 2] — Doctor cleanly ends live video session & revokes active LiveKit media tokens (SCR-031)
-async fn end_video_session() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 2,
-        endpoint: "POST /video-sessions/{id}/end",
-    }))
+
+/// POST /video-sessions/{id}/end — Doctor cleanly ends live video session & revokes active LiveKit media tokens (SCR-031)
+async fn end_video_session(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Path(id): Path<Uuid>,
+) -> Result<Json<VideoSessionView>, ApiError> {
+    let session = video_session_termination::end_session(&state, &ctx, id)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(session))
 }
-/// POST /video-sessions/{id}/mode [Milestone 2] — Switch participant or session between Video and AudioOnlyFallback (SCR-017, SCR-031)
-async fn switch_video_session_mode() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 2,
-        endpoint: "POST /video-sessions/{id}/mode",
-    }))
+
+/// POST /video-sessions/{id}/mode — Switch participant or session between Video and AudioOnlyFallback (SCR-017, SCR-031)
+async fn switch_video_session_mode(
+    State(state): State<AppState>,
+    VideoAuthContext(ctx): VideoAuthContext,
+    Path(id): Path<Uuid>,
+    Json(req): Json<SwitchSessionModeRequest>,
+) -> Result<Json<VideoSessionView>, ApiError> {
+    let session = video_sessions::switch_mode(&state, &ctx, id, req)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(session))
 }
-/// POST /video-sessions/{id}/participants/invite [Milestone 2] — Doctor invites Specialist, Medical Interpreter, or Family Caregiver via scoped token (SCR-031 -> SCR-006)
-async fn invite_multi_party_participant() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 2,
-        endpoint: "POST /video-sessions/{id}/participants/invite",
-    }))
+
+/// POST /video-sessions/{id}/participants/invite — Doctor invites Specialist, Medical Interpreter, or Family Caregiver via scoped token (SCR-031 -> SCR-006)
+async fn invite_multi_party_participant(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Path(id): Path<Uuid>,
+    Json(req): Json<InviteParticipantRequest>,
+) -> Result<(StatusCode, Json<InviteParticipantResponse>), ApiError> {
+    let resp = guest_invites::invite_participant(&state, &ctx, id, req)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok((StatusCode::CREATED, Json(resp)))
 }
-/// POST /video-sessions/{id}/recording-consent [Milestone 2] — Submit explicit two-party SessionRecording or AIScribe consent; starts recording ONLY when both parties accept (FR-3.5, SCR-017, SCR-031)
-async fn submit_recording_consent() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 2,
-        endpoint: "POST /video-sessions/{id}/recording-consent",
-    }))
+
+/// POST /video-sessions/{id}/recording-consent — Submit explicit two-party SessionRecording or AIScribe consent; starts recording ONLY when both parties accept (FR-3.5, SCR-017, SCR-031)
+async fn submit_recording_consent(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Path(id): Path<Uuid>,
+    Json(req): Json<SubmitRecordingConsentRequest>,
+) -> Result<Json<VideoSessionView>, ApiError> {
+    let session = video_sessions::submit_recording_consent(&state, &ctx, id, req)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(session))
 }
-/// POST /video-sessions/{id}/token [Milestone 2] — Mint short-lived (<=15m) DTLS-SRTP LiveKit SFU room token for initial join or reconnect (SCR-017, SCR-031)
-async fn mint_live_kit_token() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 2,
-        endpoint: "POST /video-sessions/{id}/token",
-    }))
+
+/// POST /video-sessions/{id}/token — Mint short-lived (<=15m) DTLS-SRTP LiveKit SFU room token for initial join or reconnect (SCR-017, SCR-031)
+async fn mint_live_kit_token(
+    State(state): State<AppState>,
+    VideoAuthContext(ctx): VideoAuthContext,
+    Path(id): Path<Uuid>,
+) -> Result<Json<LiveKitJoinCredentialsView>, ApiError> {
+    let creds = video_sessions::mint_token(&state, &ctx, id)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(creds))
 }
 /// GET /waiting-room — Unified role-aware Waiting Room feed (`view=doctor_queue` for SCR-028/030 or `view=nurse_board` for SCR-041)
 async fn list_waiting_room(

@@ -30,6 +30,7 @@ import {
 } from "@/features/consultations/types";
 
 export { DoctorLabsScreen, DoctorPrescriptionsScreen } from "./DoctorOrdersScreens";
+export { DoctorLiveVideoScreen } from "./DoctorLiveVideoScreen";
 
 const L = (locale: "en" | "ar", en: string, ar: string) => (locale === "ar" ? ar : en);
 
@@ -281,76 +282,6 @@ export function DoctorWaitingRoomScreen() {
           )}
         </p>
       </M3Dialog>
-    </M3AppShell>
-  );
-}
-
-export function DoctorLiveVideoScreen({ sessionId }: { sessionId: string }) {
-  const { locale } = useI18n();
-  const router = useRouter();
-  const [muted, setMuted] = useState(false);
-  const [camera, setCamera] = useState(true);
-  const [recording, setRecording] = useState(false);
-  const [assessment, setAssessment] = useState("Essential hypertension, well controlled on current regimen.");
-
-  return (
-    <M3AppShell title={L(locale, "Live Consultation", "الاستشارة المباشرة")} activePath="/doctor/waiting-room">
-      <div className="grid gap-4 @min-[920px]:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
-        <section className="grid gap-4 rounded-m3-lg bg-inverse-surface p-6 text-inverse-on-surface">
-          <div className="flex items-center justify-between gap-2">
-            <M3Badge tone={recording ? "error" : "primary"}>
-              {recording ? L(locale, "Recording Consent Active", "التسجيل مفعّل") : L(locale, "Encrypted HD Stage", "بث مشفّر HD")}
-            </M3Badge>
-            <span className="text-label-md opacity-80">Session #{sessionId}</span>
-          </div>
-          <div className="grid min-h-64 place-items-center gap-3 py-6 text-center">
-            <span className="grid size-20 place-items-center rounded-m3-full bg-primary-container text-title-lg text-on-primary-container">
-              SA
-            </span>
-            <h2 className="text-title-lg">Sara Al-Mansour</h2>
-            <p className="text-body-sm opacity-80">Blood Pressure 120/78 · HR 72 · SpO2 99%</p>
-          </div>
-          <div className="flex flex-wrap justify-center gap-2">
-            <M3Button variant="tonal" icon={muted ? "mic_off" : "mic"} onClick={() => setMuted((v) => !v)}>
-              {muted ? L(locale, "Unmute", "إلغاء الكتم") : L(locale, "Mute", "كتم")}
-            </M3Button>
-            <M3Button variant="tonal" icon={camera ? "videocam" : "videocam_off"} onClick={() => setCamera((v) => !v)}>
-              {camera ? L(locale, "Camera", "الكاميرا") : L(locale, "Camera Off", "متوقفة")}
-            </M3Button>
-            <M3Button variant="tonal" icon="record" onClick={() => setRecording((v) => !v)}>
-              {recording ? L(locale, "Stop Recording", "إيقاف التسجيل") : L(locale, "Record", "تسجيل")}
-            </M3Button>
-            <M3Button variant="destructive" icon="call_end" onClick={() => router.push(`/doctor/notes/${sessionId}`)}>
-              {L(locale, "End & Sign Note", "إنهاء وتوقيع")}
-            </M3Button>
-          </div>
-        </section>
-
-        <div className="grid content-start gap-4">
-          <M3SafetyBanner
-            variant="critical"
-            title={L(locale, "Allergy: Penicillin", "حساسية: البنسلين")}
-            description={L(locale, "Severe · Active", "شديدة · نشطة")}
-          />
-          <M3Card variant="outlined" title={L(locale, "Live Visit Notes", "ملاحظات الزيارة المباشرة")}>
-            <div className="grid gap-3">
-              <M3TextField
-                label={L(locale, "Clinical Assessment", "التقييم السريري")}
-                value={assessment}
-                onChange={(e) => setAssessment(e.target.value)}
-              />
-              <div className="flex flex-wrap gap-2">
-                <Link href={`/doctor/notes/${sessionId}`}>
-                  <M3Button variant="filled">{L(locale, "Open Full Note", "فتح الملاحظة الكاملة")}</M3Button>
-                </Link>
-                <Link href="/doctor/prescriptions">
-                  <M3Button variant="tonal" icon="medication">{L(locale, "Write Prescription", "كتابة وصفة")}</M3Button>
-                </Link>
-              </div>
-            </div>
-          </M3Card>
-        </div>
-      </div>
     </M3AppShell>
   );
 }

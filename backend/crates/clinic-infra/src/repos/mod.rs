@@ -18,5 +18,7 @@ pub mod staff_repo;
 pub mod triage_repo;
 pub mod user_repo;
 pub mod verification_repo;
+pub mod video_chat_participants_repo;
+pub mod video_session_repo;
 pub mod waiting_room_repo;
 pub mod waitlist_repo;
