@@ -70,19 +70,26 @@ pub async fn get_encounter_follow_up_scope(
     Ok(row.map(row_to_scope))
 }
 
-/// Acquires `FOR UPDATE` on `encounters` in canonical lock order before evaluating quotas
-/// and inserting a new follow-up message.
+/// Serializes concurrent follow-up sends per encounter using a transaction-scoped advisory lock
+/// before reading the encounter under `rls_select_encounters`.
+///
+/// Why not `SELECT ... FROM encounters FOR UPDATE`?
+/// Under PostgreSQL 16 `NOBYPASSRLS`, `encounters` is clinician-only writable (`rls_update_encounters`
+/// excludes `Patient`), and `SELECT ... FOR UPDATE` enforces `FOR UPDATE` RLS policies (causing
+/// `Patient` senders to see 0 rows). Taking `pg_advisory_xact_lock` here serializes concurrent
+/// sends cleanly with zero RLS conflict and zero `FOR SHARE -> FOR UPDATE` upgrade deadlock when
+/// `SECURITY DEFINER` trigger `trg_01_follow_up_messages_limits` locks `encounters FOR UPDATE`.
 pub async fn lock_encounter_for_follow_up(
     tx: &mut Transaction<'_, Postgres>,
     encounter_id: Uuid,
 ) -> Result<Option<EncounterFollowUpScope>, DomainError> {
-    let sql = format!("SELECT {SCOPE_COLS} FROM encounters WHERE id = $1 FOR UPDATE");
-    let row = sqlx::query(&sql)
+    sqlx::query("SELECT pg_advisory_xact_lock(hashtextextended($1::text, 0))")
         .bind(encounter_id)
-        .fetch_optional(&mut **tx)
+        .execute(&mut **tx)
         .await
         .map_err(map_sqlx_error)?;
-    Ok(row.map(row_to_scope))
+
+    get_encounter_follow_up_scope(tx, encounter_id).await
 }
 
 pub async fn count_patient_messages(
