@@ -1,6 +1,10 @@
-import { getScreenSpec } from "@/lib/screen-registry";
-import { ScreenPlaceholder } from "@/ui/ScreenPlaceholder";
+import { PatientLiveVideoScreen } from "@/features/patient/PatientTelemedScreens";
 
-export default function ScreenSCR017Page() {
-  return <ScreenPlaceholder screen={getScreenSpec("SCR-017")} />;
+export default async function PatientVideoPage({
+  params,
+}: {
+  params: Promise<{ sessionId: string }>;
+}) {
+  const { sessionId } = await params;
+  return <PatientLiveVideoScreen sessionId={sessionId} />;
 }

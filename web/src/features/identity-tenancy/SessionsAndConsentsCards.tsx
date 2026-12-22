@@ -1,109 +1,214 @@
 "use client";
 
-import React from "react";
-import { Button, Card, StatusBadge } from "@/ui/primitives";
-import type { ConsentRecordDto, UserSessionDto } from "@/lib/api-client";
+/**
+ * SCR-008 sessions + consents — Sheet Active Devices & Sessions
+ * (63:1746/63:2520): DELETE /users/me/sessions/${id};
+ * consents: POST /consents/records/${id}/revoke.
+ */
+import { useState } from "react";
+import {
+  M3BottomSheet, M3Button, M3Card, M3Chip, M3Icon, M3SafetyBanner,
+} from "@/components/m3";
+import {
+  apiRequest, type ConsentRecordDto, type UserSessionDto,
+} from "@/lib/api-client";
+import { useAuth } from "@/lib/auth-context";
+import { useI18n } from "@/lib/i18n";
+import { L, errorMessage, pickString } from "@/features/auth/auth-api";
 
-export function ActiveSessionsCard({
-  sessions,
-  onRevoke,
+export function SessionsCard({
+  sessions, onChanged,
 }: {
   sessions: UserSessionDto[];
-  onRevoke: (sessionId: string) => void;
+  onChanged?: () => void;
 }) {
-  return (
-    <Card
-      title="Active Device Sessions"
-      subtitle="Rotating SHA-256 refresh tokens — revoking invalidates access tokens immediately"
-    >
-      {sessions.length === 0 ? (
-        <p style={{ color: "var(--m3-on-surface-variant)", margin: 0 }}>No active sessions.</p>
-      ) : (
-        <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: "0.7rem" }}>
-          {sessions.map((s) => (
-            <li
-              key={s.id}
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                padding: "0.7rem",
-                borderRadius: "var(--m3-radius-sm)",
-                background: "var(--m3-surface-container-low)",
-              }}
-            >
-              <div>
-                <div style={{ fontWeight: 600, fontSize: "0.9rem" }}>
-                  {s.device_name || "Web Session"}{" "}
-                  {s.is_current && <StatusBadge label="Current" tone="success" />}
-                </div>
-                <div style={{ fontSize: "0.78rem", color: "var(--m3-on-surface-variant)" }}>
-                  {s.ip_address || "IP hidden"} · Active {new Date(s.last_active_at).toLocaleString()}
-                </div>
-              </div>
-              <Button
-                variant="outlined"
-                style={{ padding: "0.35rem 0.7rem", fontSize: "0.78rem" }}
-                onClick={() => onRevoke(s.id)}
-              >
-                Revoke
-              </Button>
-            </li>
-          ))}
-        </ul>
+  const { locale } = useI18n();
+  const auth = useAuth();
+  const [open, setOpen] = useState(false);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [revoked, setRevoked] = useState<Set<string>>(new Set());
+  const visible = sessions.filter((s) => !revoked.has(s.id));
+
+  async function revoke(id: string) {
+    setBusyId(id); setError(null);
+    try {
+      await apiRequest(`/users/me/sessions/${id}`, {
+        method: "DELETE", ctx: auth.headersCtx(),
+      });
+      setRevoked((prev) => new Set(prev).add(id));
+      onChanged?.();
+    } catch (err) {
+      setError(errorMessage(err, locale));
+    } finally { setBusyId(null); }
+  }
+
+  const rows = (
+    <div className="flex flex-col gap-2">
+      {error && <M3SafetyBanner variant="critical" title={error} />}
+      {visible.length === 0 && (
+        <p className="text-body-md text-on-surface-variant">
+          {L(locale, "No active sessions.", "لا توجد جلسات نشطة.")}
+        </p>
       )}
-    </Card>
+      {visible.map((s) => {
+        const isCurrent = !!s.is_current;
+        return (
+          <div key={s.id}
+            className="flex items-center gap-3 rounded-m3-md bg-surface-container-low p-3">
+            <span className="grid size-10 shrink-0 place-items-center rounded-m3-full bg-surface-container-high text-on-surface-variant">
+              <M3Icon name="person" size={22} />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="flex flex-wrap items-center gap-2 text-title-sm text-on-surface">
+                {pickString(s, ["device_name", "device_type"],
+                  L(locale, "Web Browser", "متصفح الويب"))}
+                {isCurrent && (
+                  <M3Chip variant="success">
+                    {L(locale, "This Device", "هذا الجهاز")}
+                  </M3Chip>
+                )}
+              </p>
+              <p className="text-body-sm text-on-surface-variant">
+                {[pickString(s, ["ip_address"]),
+                  pickString(s, ["last_active_at", "last_seen_at", "created_at"])]
+                  .filter(Boolean).join(" · ")}
+              </p>
+            </div>
+            {!isCurrent && (
+              <M3Button variant="text" loading={busyId === s.id}
+                onClick={() => revoke(s.id)}>
+                {L(locale, "Revoke", "إلغاء")}
+              </M3Button>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+
+  return (
+    <M3Card variant="outlined" className="p-4">
+      <button type="button" onClick={() => setOpen(true)}
+        className="flex w-full items-center gap-3 text-start">
+        <span className="grid size-10 shrink-0 place-items-center rounded-m3-full bg-primary-container text-on-primary-container">
+          <M3Icon name="verified" size={22} />
+        </span>
+        <span className="flex-1">
+          <span className="block text-title-md text-on-surface">
+            {L(locale, "Active Devices", "الأجهزة النشطة")}
+          </span>
+          <span className="block text-body-sm text-on-surface-variant">
+            {L(locale, `${visible.length} signed-in session(s)`,
+              `${visible.length} جلسة مسجّلة`)}
+          </span>
+        </span>
+        <M3Icon name="chevron_right" className="text-on-surface-variant" />
+      </button>
+      <M3BottomSheet
+        open={open} onClose={() => setOpen(false)}
+        title={L(locale, `Active Devices (${visible.length})`,
+          `الأجهزة النشطة (${visible.length})`)}
+      >
+        <div className="flex max-h-[65dvh] flex-col gap-3 overflow-y-auto pb-2">
+          <p className="text-body-md text-on-surface-variant">
+            {L(locale,
+              "Revoke any session you don't recognize — that device will be signed out immediately.",
+              "ألغِ أي جلسة لا تعرفها — سيتم تسجيل خروج ذلك الجهاز فورًا.")}
+          </p>
+          {rows}
+          <M3Button fullWidth onClick={() => setOpen(false)}>
+            {L(locale, "Done", "تم")}
+          </M3Button>
+        </div>
+      </M3BottomSheet>
+    </M3Card>
   );
 }
 
-export function ConsentHistoryCard({
-  consents,
-  onRevoke,
+export function ConsentsCard({
+  records, onChanged,
 }: {
-  consents: ConsentRecordDto[];
-  onRevoke: (recordId: string) => void;
+  records: ConsentRecordDto[];
+  onChanged?: () => void;
 }) {
-  if (consents.length === 0) return null;
+  const { locale } = useI18n();
+  const auth = useAuth();
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [revoked, setRevoked] = useState<Set<string>>(new Set());
+
+  async function revoke(id: string) {
+    setBusyId(id); setError(null);
+    try {
+      await apiRequest(`/consents/records/${id}/revoke`, {
+        method: "POST", ctx: auth.headersCtx(), body: {},
+      });
+      setRevoked((prev) => new Set(prev).add(id));
+      onChanged?.();
+    } catch (err) {
+      setError(errorMessage(err, locale));
+    } finally { setBusyId(null); }
+  }
+
   return (
-    <Card
-      title="Signed Digital Consents"
-      subtitle="Append-only regulatory history (one-time revocation supported)"
-    >
-      <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: "0.65rem" }}>
-        {consents.map((c) => (
-          <li
-            key={c.id}
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              padding: "0.7rem",
-              borderRadius: "var(--m3-radius-sm)",
-              background: "var(--m3-surface-container-low)",
-            }}
-          >
-            <div>
-              <div style={{ fontWeight: 600, fontSize: "0.88rem" }}>
-                {c.consent_type} v{c.policy_version}
+    <M3Card variant="outlined" className="p-4">
+      <div className="flex items-start gap-3">
+        <span className="grid size-10 shrink-0 place-items-center rounded-m3-full bg-primary-container text-on-primary-container">
+          <M3Icon name="shield" size={22} />
+        </span>
+        <div>
+          <h2 className="text-title-md text-on-surface">
+            {L(locale, "My Consents", "موافقاتي")}
+          </h2>
+          <p className="pt-1 text-body-md text-on-surface-variant">
+            {L(locale, "Terms you have accepted. Revoking may limit care features.",
+              "الشروط التي قبلتها. قد يحدّ الإلغاء من ميزات الرعاية.")}
+          </p>
+        </div>
+      </div>
+      {error && (
+        <div className="pt-3">
+          <M3SafetyBanner variant="critical" title={error} />
+        </div>
+      )}
+      <div className="flex flex-col gap-2 pt-3">
+        {records.length === 0 && (
+          <p className="text-body-md text-on-surface-variant">
+            {L(locale, "No consent records yet.", "لا توجد سجلات موافقة بعد.")}
+          </p>
+        )}
+        {records.map((r) => {
+          const isRevoked = revoked.has(r.id) || !!r.revoked_at;
+          return (
+            <div key={r.id}
+              className="flex items-center gap-3 rounded-m3-md bg-surface-container-low p-3">
+              <div className="min-w-0 flex-1">
+                <p className="text-title-sm text-on-surface">
+                  {pickString(r, ["consent_type", "template_title", "title"],
+                    L(locale, "Patient Terms & Privacy",
+                      "شروط المريض والخصوصية"))}
+                  {r.policy_version ? ` · v${r.policy_version}` : ""}
+                </p>
+                <p className="text-body-sm text-on-surface-variant">
+                  {pickString(r, ["signed_at", "created_at"])}
+                </p>
               </div>
-              <div style={{ fontSize: "0.78rem", color: "var(--m3-on-surface-variant)" }}>
-                Signed {new Date(c.signed_at).toLocaleString()}
-              </div>
+              {isRevoked ? (
+                <M3Chip variant="neutral">{L(locale, "Revoked", "ملغاة")}</M3Chip>
+              ) : (
+                <>
+                  <M3Chip variant="success">{L(locale, "Active", "نشطة")}</M3Chip>
+                  <M3Button variant="text" loading={busyId === r.id}
+                    onClick={() => revoke(r.id)}>
+                    {L(locale, "Revoke", "إلغاء")}
+                  </M3Button>
+                </>
+              )}
             </div>
-            {c.revoked_at ? (
-              <StatusBadge label="Revoked" tone="warning" />
-            ) : (
-              <Button
-                variant="outlined"
-                style={{ padding: "0.35rem 0.7rem", fontSize: "0.78rem" }}
-                onClick={() => onRevoke(c.id)}
-              >
-                Revoke
-              </Button>
-            )}
-          </li>
-        ))}
-      </ul>
-    </Card>
+          );
+        })}
+      </div>
+    </M3Card>
   );
 }

@@ -94,12 +94,16 @@ export default function ReceptionRoomBoardPage() {
   return (
     <AppShell title={t("scr.046.title")} screenId="SCR-046">
       <WorkspaceGuard requireClinic>
-        <div style={{ display: "grid", gap: "1.25rem" }}>
+        <div className="grid min-w-0 grid-cols-1 gap-5">
           {error && <Banner tone="critical">{error}</Banner>}
           {notice && <Banner tone="success">{notice}</Banner>}
 
-          <div style={{ display: "flex", gap: "0.75rem", alignItems: "center", flexWrap: "wrap" }}>
-            <select className="m3-input" value={branchId} onChange={(e) => setBranchId(e.target.value)}>
+          <div className="flex min-w-0 flex-wrap items-center gap-3">
+            <select
+              className="m3-input w-full @min-[560px]:w-auto @min-[560px]:min-w-[220px]"
+              value={branchId}
+              onChange={(e) => setBranchId(e.target.value)}
+            >
               {branches.map((b) => (
                 <option key={b.id} value={b.id}>
                   {b.name}
@@ -123,7 +127,7 @@ export default function ReceptionRoomBoardPage() {
 
           {!loading && board && (
             <>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: "1rem" }}>
+              <div className="grid min-w-0 grid-cols-1 gap-4 @min-[640px]:grid-cols-2 @min-[960px]:grid-cols-3">
                 {board.rooms.map(({ room, current_appointment }) => (
                   <Card
                     key={room.id}
@@ -223,12 +227,12 @@ export default function ReceptionRoomBoardPage() {
                         <div>
                           <strong>{a.appointment_number}</strong> · {a.visit_type} · {formatLocalDateTime(a.scheduled_start_at)}
                         </div>
-                        <div style={{ display: "flex", gap: "0.5rem", alignItems: "center", flexWrap: "wrap" }}>
+                        <div className="flex min-w-0 flex-wrap items-center gap-2">
                           <StatusBadge label={a.status} tone={appointmentStatusTone(a.status)} />
                           {a.visit_type === "InPerson" && (
                             <>
                               <select
-                                className="m3-input"
+                                className="m3-input w-full @min-[520px]:w-auto"
                                 value={assignChoice[a.id] ?? a.room_id ?? availableRooms[0]?.room.id ?? ""}
                                 onChange={(e) =>
                                   setAssignChoice((prev) => ({ ...prev, [a.id]: e.target.value }))

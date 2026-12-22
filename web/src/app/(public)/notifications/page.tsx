@@ -1,6 +1,5 @@
-import { getScreenSpec } from "@/lib/screen-registry";
-import { ScreenPlaceholder } from "@/ui/ScreenPlaceholder";
+import { NotificationsCenterScreen } from "@/features/public/PublicUtilityScreens";
 
-export default function ScreenSCR009Page() {
-  return <ScreenPlaceholder screen={getScreenSpec("SCR-009")} />;
+export default function NotificationsPage() {
+  return <NotificationsCenterScreen />;
 }

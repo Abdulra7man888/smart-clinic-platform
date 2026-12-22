@@ -1,6 +1,7 @@
 "use client";
 
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import {
   apiRequest,
   type ApiHeadersContext,
@@ -9,6 +10,37 @@ import {
   type UserProfileDto,
 } from "./api-client";
 import { useI18n } from "./i18n";
+
+const PUBLIC_UNAUTH_PREFIXES = [
+  "/login",
+  "/signup",
+  "/reset-password",
+  "/verify-rx",
+  "/guest-join",
+];
+
+let sharedRefreshPromise: Promise<AuthTokenResponseDto | null> | null = null;
+
+async function fetchRefreshOnce(locale: string): Promise<AuthTokenResponseDto | null> {
+  if (!sharedRefreshPromise) {
+    sharedRefreshPromise = (async () => {
+      try {
+        const res = await fetch("/api/session/refresh", {
+          method: "POST",
+          headers: { "Accept-Language": locale },
+        });
+        if (!res.ok) return null;
+        const data = (await res.json()) as AuthTokenResponseDto;
+        return data.access_token ? data : null;
+      } catch {
+        return null;
+      } finally {
+        sharedRefreshPromise = null;
+      }
+    })();
+  }
+  return sharedRefreshPromise;
+}
 
 interface ActiveBreakGlassState {
   id: string;
@@ -56,7 +88,10 @@ export function workspaceHomeForRole(role?: UserProfileDto["role"]): string {
 }
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
   const { locale, setLocale } = useI18n();
+  const localeRef = useRef(locale);
+  localeRef.current = locale;
   const [accessToken, setAccessToken] = useState<string | null>(null);
   const [user, setUser] = useState<UserProfileDto | null>(null);
   const [isHydrating, setIsHydrating] = useState(true);
@@ -86,22 +121,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   );
 
   const refreshSession = useCallback(async (): Promise<boolean> => {
-    try {
-      const res = await fetch("/api/session/refresh", {
-        method: "POST",
-        headers: { "Accept-Language": locale },
-      });
-      if (!res.ok) {
-        return false;
-      }
-      const data = (await res.json()) as AuthTokenResponseDto;
-      if (!data.access_token) return false;
-      applyAuthResponse(data);
-      return true;
-    } catch {
-      return false;
-    }
-  }, [applyAuthResponse, locale]);
+    const data = await fetchRefreshOnce(localeRef.current);
+    if (!data?.access_token) return false;
+    applyAuthResponse(data);
+    return true;
+  }, [applyAuthResponse]);
 
   useEffect(() => {
     let active = true;
@@ -112,6 +136,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       active = false;
     };
   }, [refreshSession]);
+
+  const isPublicPath =
+    pathname === "/" ||
+    PUBLIC_UNAUTH_PREFIXES.some((prefix) => pathname?.startsWith(prefix));
 
   const logout = useCallback(async () => {
     await fetch("/api/session/logout", {
@@ -180,7 +208,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     ],
   );
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={value}>
+      {isHydrating && !isPublicPath ? (
+        <div
+          role="status"
+          className="grid min-h-dvh place-items-center bg-surface text-body-md text-on-surface-variant"
+        >
+          {locale === "ar" ? "جارٍ استعادة الجلسة…" : "Restoring session…"}
+        </div>
+      ) : (
+        children
+      )}
+    </AuthContext.Provider>
+  );
 }
 
 export function useAuth(): AuthContextValue {

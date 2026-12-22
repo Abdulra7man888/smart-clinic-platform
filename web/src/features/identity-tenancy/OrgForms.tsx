@@ -25,13 +25,13 @@ export function CreateClinicForm({
         setNameAr("");
         setSlug("");
       }}
-      style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "0.75rem" }}
+      className="grid min-w-0 grid-cols-1 gap-3 @min-[560px]:grid-cols-2 @min-[900px]:grid-cols-3"
     >
       <TextField label="Clinic Name (EN)" value={name} onChange={(e) => setName(e.target.value)} required />
       <TextField label="Clinic Name (AR)" value={nameAr} onChange={(e) => setNameAr(e.target.value)} required />
       <TextField label="Slug" placeholder="al-shifa-riyadh" value={slug} onChange={(e) => setSlug(e.target.value)} required />
       <TextField label="Brand Color" value={color} onChange={(e) => setColor(e.target.value)} />
-      <div style={{ display: "flex", alignItems: "flex-end" }}>
+      <div className="flex items-end">
         <Button type="submit" disabled={busy}>Provision Clinic</Button>
       </div>
     </form>
@@ -68,13 +68,13 @@ export function CreateBranchForm({
         setNameAr("");
         setCode("");
       }}
-      style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: "0.75rem" }}
+      className="grid min-w-0 grid-cols-1 gap-3 @min-[560px]:grid-cols-2 @min-[900px]:grid-cols-3"
     >
       <TextField label="Branch Name (EN)" value={name} onChange={(e) => setName(e.target.value)} required />
       <TextField label="Branch Name (AR)" value={nameAr} onChange={(e) => setNameAr(e.target.value)} required />
       <TextField label="Code" placeholder="RUH-OLAYA" value={code} onChange={(e) => setCode(e.target.value)} required />
-      <label style={{ display: "flex", flexDirection: "column", gap: "0.35rem", fontSize: "0.875rem" }}>
-        <span style={{ fontWeight: 600, color: "var(--m3-on-surface-variant)" }}>Type</span>
+      <label className="flex min-w-0 flex-col gap-1.5 text-body-sm">
+        <span className="text-label-sm uppercase tracking-[0.5px] text-on-surface-variant">Type</span>
         <select
           className="m3-input"
           value={branchType}
@@ -119,10 +119,10 @@ export function CreateDepartmentForm({
         setNameAr("");
         setCode("");
       }}
-      style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: "0.75rem" }}
+      className="grid min-w-0 grid-cols-1 gap-3 @min-[560px]:grid-cols-2 @min-[900px]:grid-cols-3"
     >
-      <label style={{ display: "flex", flexDirection: "column", gap: "0.35rem", fontSize: "0.875rem" }}>
-        <span style={{ fontWeight: 600, color: "var(--m3-on-surface-variant)" }}>Branch</span>
+      <label className="flex min-w-0 flex-col gap-1.5 text-body-sm">
+        <span className="text-label-sm uppercase tracking-[0.5px] text-on-surface-variant">Branch</span>
         <select className="m3-input" value={branchId || branches[0]?.id || ""} onChange={(e) => setBranchId(e.target.value)} required>
           {branches.map((b) => (
             <option key={b.id} value={b.id}>{b.name} ({b.code})</option>
@@ -132,7 +132,7 @@ export function CreateDepartmentForm({
       <TextField label="Department (EN)" value={name} onChange={(e) => setName(e.target.value)} required />
       <TextField label="Department (AR)" value={nameAr} onChange={(e) => setNameAr(e.target.value)} required />
       <TextField label="Specialty Code" placeholder="CARDIO" value={code} onChange={(e) => setCode(e.target.value)} required />
-      <div style={{ display: "flex", alignItems: "flex-end" }}>
+      <div className="flex items-end">
         <Button type="submit" disabled={busy || branches.length === 0}>Add Department</Button>
       </div>
     </form>
@@ -181,18 +181,18 @@ export function CreateRoomForm({
         setRoomNumber("");
         setName("");
       }}
-      style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: "0.75rem" }}
+      className="grid min-w-0 grid-cols-1 gap-3 @min-[560px]:grid-cols-2 @min-[900px]:grid-cols-3"
     >
-      <label style={{ display: "flex", flexDirection: "column", gap: "0.35rem", fontSize: "0.875rem" }}>
-        <span style={{ fontWeight: 600, color: "var(--m3-on-surface-variant)" }}>Branch</span>
+      <label className="flex min-w-0 flex-col gap-1.5 text-body-sm">
+        <span className="text-label-sm uppercase tracking-[0.5px] text-on-surface-variant">Branch</span>
         <select className="m3-input" value={branchId || branches[0]?.id || ""} onChange={(e) => setBranchId(e.target.value)} required>
           {branches.map((b) => (
             <option key={b.id} value={b.id}>{b.name}</option>
           ))}
         </select>
       </label>
-      <label style={{ display: "flex", flexDirection: "column", gap: "0.35rem", fontSize: "0.875rem" }}>
-        <span style={{ fontWeight: 600, color: "var(--m3-on-surface-variant)" }}>Department</span>
+      <label className="flex min-w-0 flex-col gap-1.5 text-body-sm">
+        <span className="text-label-sm uppercase tracking-[0.5px] text-on-surface-variant">Department</span>
         <select className="m3-input" value={deptId} onChange={(e) => setDeptId(e.target.value)}>
           <option value="">General</option>
           {departments.map((d) => (

@@ -20,11 +20,19 @@ import {
   type TriageSeverity,
   type VitalsDraft,
 } from "@/features/ehr-clinical";
+import { NurseVitalsHubScreen } from "@/features/nurse/NurseVitalsHubScreen";
 import { formatLocalDateTime, type AppointmentDto } from "@/features/scheduling";
 
 export default function NurseTriageEditorPage() {
   const params = useParams<{ appointmentId: string }>();
   const appointmentId = params?.appointmentId;
+  if (appointmentId === "vitals") {
+    return <NurseVitalsHubScreen />;
+  }
+  return <NurseTriageAppointmentEditor appointmentId={appointmentId} />;
+}
+
+function NurseTriageAppointmentEditor({ appointmentId }: { appointmentId?: string }) {
   const { user, activeClinicId, headersCtx, applyAuthResponse, isHydrating } = useAuth();
   const { t } = useI18n();
 

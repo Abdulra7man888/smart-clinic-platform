@@ -70,13 +70,13 @@ export default function ReceptionWaitlistPage() {
   return (
     <AppShell title={t("scr.047.title")} screenId="SCR-047">
       <WorkspaceGuard requireClinic>
-        <div style={{ display: "grid", gap: "1.25rem" }}>
+        <div className="grid min-w-0 grid-cols-1 gap-5">
           {error && <Banner tone="critical">{error}</Banner>}
           {notice && <Banner tone="success">{notice}</Banner>}
 
-          <div style={{ display: "flex", gap: "0.75rem", alignItems: "end", flexWrap: "wrap" }}>
-            <label style={{ display: "flex", flexDirection: "column", gap: "0.35rem", fontSize: "0.875rem" }}>
-              <span style={{ fontWeight: 600, color: "var(--m3-on-surface-variant)" }}>Queue Status</span>
+          <div className="flex min-w-0 flex-wrap items-end gap-3">
+            <label className="flex min-w-0 flex-1 basis-full flex-col gap-1.5 text-body-sm @min-[520px]:basis-[220px] @min-[520px]:flex-none">
+              <span className="text-label-sm uppercase tracking-[0.5px] text-on-surface-variant">Queue Status</span>
               <select
                 className="m3-input"
                 value={statusFilter}
@@ -90,7 +90,7 @@ export default function ReceptionWaitlistPage() {
                 <option value="Cancelled">Cancelled</option>
               </select>
             </label>
-            <div style={{ maxWidth: 160 }}>
+            <div className="w-full min-w-0 @min-[520px]:max-w-[160px]">
               <TextField
                 label="Offer TTL (10–120m)"
                 type="number"
@@ -149,7 +149,7 @@ export default function ReceptionWaitlistPage() {
                         <>
                           <input
                             type="datetime-local"
-                            className="m3-input"
+                            className="m3-input w-full @min-[520px]:w-auto"
                             value={offerStartByEntry[entry.id] ?? ""}
                             onChange={(e) =>
                               setOfferStartByEntry((prev) => ({ ...prev, [entry.id]: e.target.value }))

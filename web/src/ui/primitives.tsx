@@ -1,8 +1,19 @@
 "use client";
 
 import React from "react";
-import { AlertTriangle, CheckCircle2, Info, ShieldAlert } from "lucide-react";
+import { M3Button } from "@/components/m3/M3Button";
+import { M3Card } from "@/components/m3/M3Card";
+import { M3Badge } from "@/components/m3/M3DataDisplay";
+import { M3TextField } from "@/components/m3/M3Input";
+import { M3SafetyBanner } from "@/components/m3/M3SafetyBanner";
+import { M3StateView } from "@/components/m3/M3StateView";
 
+/**
+ * Unified Material 3 adapter for legacy @/ui/primitives consumers.
+ * Delegates every Button, Card, TextField, Banner, StatusBadge, and StateView
+ * directly to @/components/m3 so all 63 screens share identical Figma M3
+ * tokens, spacing, typography hierarchy, and Dark/RTL fidelity.
+ */
 export function Button({
   variant = "filled",
   children,
@@ -11,9 +22,12 @@ export function Button({
   variant?: "filled" | "tonal" | "outlined" | "critical";
 }) {
   return (
-    <button {...props} className={`m3-btn m3-btn-${variant} ${props.className ?? ""}`}>
+    <M3Button
+      variant={variant === "critical" ? "destructive" : variant}
+      {...props}
+    >
       {children}
-    </button>
+    </M3Button>
   );
 }
 
@@ -29,19 +43,19 @@ export function Card({
   style?: React.CSSProperties;
 }) {
   return (
-    <section className="m3-card" style={style}>
-      {title && (
-        <header style={{ marginBottom: "1rem" }}>
-          <h2 style={{ margin: 0, fontSize: "1.15rem", fontWeight: 700 }}>{title}</h2>
-          {subtitle && (
-            <p style={{ margin: "0.25rem 0 0", color: "var(--m3-on-surface-variant)", fontSize: "0.875rem" }}>
-              {subtitle}
-            </p>
-          )}
-        </header>
-      )}
-      {children}
-    </section>
+    <M3Card variant="outlined" className="min-w-0 max-w-full p-4 @min-[640px]:p-5">
+      <div className="min-w-0 max-w-full" style={style}>
+        {title && (
+          <header className="mb-3.5">
+            <h2 className="text-title-md text-on-surface">{title}</h2>
+            {subtitle && (
+              <p className="mt-1 text-body-sm text-on-surface-variant">{subtitle}</p>
+            )}
+          </header>
+        )}
+        {children}
+      </div>
+    </M3Card>
   );
 }
 
@@ -53,13 +67,7 @@ export function TextField({
   label: string;
   error?: string;
 }) {
-  return (
-    <label style={{ display: "flex", flexDirection: "column", gap: "0.35rem", fontSize: "0.875rem" }}>
-      <span style={{ fontWeight: 600, color: "var(--m3-on-surface-variant)" }}>{label}</span>
-      <input {...props} className={`m3-input ${props.className ?? ""}`} />
-      {error && <span style={{ color: "var(--clinical-critical)", fontSize: "0.8rem" }}>{error}</span>}
-    </label>
-  );
+  return <M3TextField label={label} errorText={error} {...props} />;
 }
 
 export function Banner({
@@ -71,29 +79,12 @@ export function Banner({
   children: React.ReactNode;
   action?: React.ReactNode;
 }) {
-  const styles: Record<string, React.CSSProperties> = {
-    info: { background: "var(--m3-primary-container)", color: "var(--m3-on-primary-container)" },
-    success: { background: "var(--clinical-success-container)", color: "var(--clinical-success)" },
-    warning: { background: "var(--clinical-warning-container)", color: "var(--clinical-warning)" },
-    critical: { background: "var(--clinical-critical-container)", color: "var(--clinical-critical)" },
-  };
-  const Icon =
-    tone === "success"
-      ? CheckCircle2
-      : tone === "warning"
-        ? AlertTriangle
-        : tone === "critical"
-          ? ShieldAlert
-          : Info;
-
   return (
-    <div className="m3-banner" style={styles[tone]} role={tone === "critical" ? "alert" : "status"}>
-      <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
-        <Icon size={18} />
-        <span>{children}</span>
-      </div>
-      {action}
-    </div>
+    <M3SafetyBanner
+      variant={tone}
+      title={children}
+      action={action}
+    />
   );
 }
 
@@ -104,33 +95,10 @@ export function StatusBadge({
   label: string;
   tone?: "neutral" | "success" | "warning" | "critical";
 }) {
-  const bg: Record<string, string> = {
-    neutral: "var(--m3-secondary-container)",
-    success: "var(--clinical-success-container)",
-    warning: "var(--clinical-warning-container)",
-    critical: "var(--clinical-critical-container)",
-  };
-  const fg: Record<string, string> = {
-    neutral: "var(--m3-on-secondary-container)",
-    success: "var(--clinical-success)",
-    warning: "var(--clinical-warning)",
-    critical: "var(--clinical-critical)",
-  };
   return (
-    <span
-      style={{
-        display: "inline-flex",
-        alignItems: "center",
-        padding: "0.2rem 0.65rem",
-        borderRadius: "var(--m3-radius-full)",
-        background: bg[tone],
-        color: fg[tone],
-        fontSize: "0.78rem",
-        fontWeight: 600,
-      }}
-    >
+    <M3Badge tone={tone === "critical" ? "error" : tone}>
       {label}
-    </span>
+    </M3Badge>
   );
 }
 
@@ -146,27 +114,14 @@ export function StateView({
   action?: React.ReactNode;
 }) {
   return (
-    <div
-      className="m3-card"
-      style={{
-        textAlign: "center",
-        padding: "2.5rem 1.5rem",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        gap: "0.6rem",
-      }}
-    >
-      <strong style={{ fontSize: "1.05rem" }}>
-        {state === "loading" ? "⏳ " : state === "error" ? "⚠️ " : "📭 "}
-        {title}
-      </strong>
-      {description && (
-        <p style={{ margin: 0, maxWidth: 480, color: "var(--m3-on-surface-variant)", fontSize: "0.9rem" }}>
-          {description}
-        </p>
-      )}
-      {action && <div style={{ marginTop: "0.5rem" }}>{action}</div>}
-    </div>
+    <M3Card variant="outlined" className="p-4">
+      <M3StateView
+        variant={state}
+        title={title}
+        description={description}
+        className="py-6"
+      />
+      {action && <div className="flex justify-center pb-3">{action}</div>}
+    </M3Card>
   );
 }

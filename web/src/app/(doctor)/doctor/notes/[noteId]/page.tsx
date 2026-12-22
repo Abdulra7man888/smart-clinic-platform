@@ -1,6 +1,5 @@
-import { getScreenSpec } from "@/lib/screen-registry";
-import { ScreenPlaceholder } from "@/ui/ScreenPlaceholder";
-
-export default function ScreenSCR032Page() {
-  return <ScreenPlaceholder screen={getScreenSpec("SCR-032")} />;
+import { DoctorNoteSignOffScreen } from "@/features/doctor/DoctorClinicalScreens";
+export default async function DoctorNotePage({ params }: { params: Promise<{ noteId: string }> }) {
+  const { noteId } = await params;
+  return <DoctorNoteSignOffScreen noteId={noteId} />;
 }

@@ -88,7 +88,7 @@ export default function WalkInRegistrationPage() {
   return (
     <AppShell title={t("scr.048.title")} screenId="SCR-048">
       <WorkspaceGuard requireClinic>
-      <div style={{ display: "grid", gap: "1.25rem" }}>
+      <div className="grid min-w-0 grid-cols-1 gap-5">
         {error && <Banner tone="critical">{error}</Banner>}
         {created && (
           <Banner tone="success">
@@ -98,17 +98,17 @@ export default function WalkInRegistrationPage() {
         )}
 
         <Card title="Duplicate Check (Clinic Patient Search)" subtitle="Search by MRN, exact National ID (HMAC blind index), phone, or bilingual name before creating a new MRN.">
-          <form onSubmit={handleSearch} style={{ display: "flex", gap: "0.75rem", alignItems: "flex-end", flexWrap: "wrap" }}>
-            <div style={{ flex: 1, minWidth: 240 }}>
+          <form onSubmit={handleSearch} className="flex min-w-0 flex-wrap items-end gap-3">
+            <div className="min-w-0 flex-1 basis-full @min-[520px]:basis-[240px]">
               <TextField label="MRN, National ID, Phone, or Name" value={searchQ} onChange={(e) => setSearchQ(e.target.value)} />
             </div>
             <Button type="submit" variant="tonal" disabled={searching}>Check Existing</Button>
           </form>
           {matches.length > 0 && (
-            <div style={{ display: "grid", gap: "0.45rem", marginTop: "0.9rem" }}>
+            <div className="mt-3.5 grid min-w-0 gap-2">
               {matches.map((m) => (
-                <div key={m.id} style={{ display: "flex", justifyContent: "space-between", padding: "0.5rem 0.65rem", borderBottom: "1px solid var(--m3-outline-variant)" }}>
-                  <span><strong>{m.first_name} {m.last_name}</strong> · {m.mrn} · DOB {m.date_of_birth}</span>
+                <div key={m.id} className="flex flex-wrap items-center justify-between gap-2 border-b border-outline-variant px-2 py-2">
+                  <span className="min-w-0 text-body-md"><strong>{m.first_name} {m.last_name}</strong> · {m.mrn} · DOB {m.date_of_birth}</span>
                   <StatusBadge label="Existing MRN" tone="warning" />
                 </div>
               ))}
@@ -117,13 +117,13 @@ export default function WalkInRegistrationPage() {
         </Card>
 
         <Card title="New Walk-In Patient" subtitle="Links registered_clinic_id automatically so the patient is immediately bookable and later claimable via OTP signup.">
-          <form onSubmit={handleRegister} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(195px, 1fr))", gap: "0.75rem" }}>
+          <form onSubmit={handleRegister} className="grid min-w-0 grid-cols-1 gap-3 @min-[560px]:grid-cols-2 @min-[900px]:grid-cols-3">
             <TextField label="First Name" value={firstName} onChange={(e) => setFirstName(e.target.value)} required />
             <TextField label="Last Name" value={lastName} onChange={(e) => setLastName(e.target.value)} required />
             <TextField label="Arabic Full Name" dir="rtl" value={fullNameAr} onChange={(e) => setFullNameAr(e.target.value)} />
             <TextField label="Date of Birth" type="date" value={dob} onChange={(e) => setDob(e.target.value)} required />
-            <label style={{ display: "flex", flexDirection: "column", gap: "0.35rem", fontSize: "0.875rem" }}>
-              <span style={{ fontWeight: 600 }}>Biological Sex</span>
+            <label className="flex min-w-0 flex-col gap-1.5 text-body-sm">
+              <span className="text-label-sm uppercase tracking-[0.5px] text-on-surface-variant">Biological Sex</span>
               <select className="m3-input" value={sex} onChange={(e) => setSex(e.target.value)}>
                 <option value="Male">Male</option>
                 <option value="Female">Female</option>
@@ -131,8 +131,8 @@ export default function WalkInRegistrationPage() {
             </label>
             <TextField label="Mobile (E.164)" value={phone} onChange={(e) => setPhone(e.target.value)} required />
             <TextField label="Email (Optional)" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-            <label style={{ display: "flex", flexDirection: "column", gap: "0.35rem", fontSize: "0.875rem" }}>
-              <span style={{ fontWeight: 600 }}>ID Type</span>
+            <label className="flex min-w-0 flex-col gap-1.5 text-body-sm">
+              <span className="text-label-sm uppercase tracking-[0.5px] text-on-surface-variant">ID Type</span>
               <select className="m3-input" value={nationalIdType} onChange={(e) => setNationalIdType(e.target.value)}>
                 <option value="NationalID">National ID</option>
                 <option value="Iqama">Iqama</option>
@@ -140,11 +140,11 @@ export default function WalkInRegistrationPage() {
               </select>
             </label>
             <TextField label="National ID / Iqama" value={nationalIdValue} onChange={(e) => setNationalIdValue(e.target.value)} />
-            <label style={{ display: "flex", alignItems: "center", gap: "0.45rem", fontSize: "0.875rem", paddingTop: "1.4rem" }}>
+            <label className="flex items-center gap-2 pt-2 text-body-md @min-[560px]:pt-6">
               <input type="checkbox" checked={vatExempt} onChange={(e) => setVatExempt(e.target.checked)} />
               <span>VAT-Exempt Citizen (KSA)</span>
             </label>
-            <div style={{ gridColumn: "1 / -1" }}>
+            <div className="col-span-full">
               <Button type="submit" disabled={busy}>Register Walk-In & Generate MRN</Button>
             </div>
           </form>

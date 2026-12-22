@@ -51,15 +51,15 @@ export default function DoctorRebacPatientsPage() {
   return (
     <AppShell title={t("scr.037.title")} screenId="SCR-037">
       <WorkspaceGuard requireClinic>
-      <div style={{ display: "grid", gap: "1rem" }}>
+      <div className="grid min-w-0 grid-cols-1 gap-4">
         {error && <Banner tone="critical">{error}</Banner>}
 
         <Card
           title="Search Assigned Patients"
           subtitle="Displays only patients with an active or historical care relationship. Need emergency access to an unassigned patient?"
         >
-          <div style={{ display: "flex", gap: "0.75rem", alignItems: "flex-end", flexWrap: "wrap" }}>
-            <div style={{ flex: 1, minWidth: 240 }}>
+          <div className="flex min-w-0 flex-wrap items-end gap-3">
+            <div className="min-w-0 flex-1 basis-full @min-[520px]:basis-[240px]">
               <TextField
                 label="Search by MRN or Name (EN/AR)"
                 placeholder="MRN-... or patient name"

@@ -49,15 +49,15 @@ export function PatientProfileForm({
         await onSave(payload);
         setNewNationalId("");
       }}
-      style={{ display: "grid", gap: "1rem" }}
+      className="grid min-w-0 grid-cols-1 gap-4"
     >
-      <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", alignItems: "center" }}>
+      <div className="flex flex-wrap items-center gap-2">
         <StatusBadge label={`MRN: ${profile.mrn}`} />
         <StatusBadge label={profile.national_id_masked ? `ID: ${profile.national_id_masked}` : "No National ID"} />
         {etag && <StatusBadge label={`ETag: ${etag}`} tone="success" />}
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "0.75rem" }}>
+      <div className="grid min-w-0 grid-cols-1 gap-3 @min-[560px]:grid-cols-2 @min-[900px]:grid-cols-3">
         <TextField label="First Name" value={firstName} onChange={(e) => setFirstName(e.target.value)} required />
         <TextField label="Last Name" value={lastName} onChange={(e) => setLastName(e.target.value)} required />
         <TextField label="Arabic Full Name" dir="rtl" value={fullNameAr} onChange={(e) => setFullNameAr(e.target.value)} />
@@ -66,9 +66,9 @@ export function PatientProfileForm({
         <TextField label="Encrypted Address" value={address} onChange={(e) => setAddress(e.target.value)} />
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "0.75rem" }}>
-        <label style={{ display: "flex", flexDirection: "column", gap: "0.35rem", fontSize: "0.875rem" }}>
-          <span style={{ fontWeight: 600, color: "var(--m3-on-surface-variant)" }}>ID Type</span>
+      <div className="grid min-w-0 grid-cols-1 gap-3 @min-[560px]:grid-cols-2">
+        <label className="flex min-w-0 flex-col gap-1.5 text-body-sm">
+          <span className="text-label-sm uppercase tracking-[0.5px] text-on-surface-variant">ID Type</span>
           <select className="m3-input" value={nationalIdType} onChange={(e) => setNationalIdType(e.target.value)}>
             <option value="NationalID">National ID (Saudi)</option>
             <option value="Iqama">Iqama</option>
@@ -83,7 +83,7 @@ export function PatientProfileForm({
         />
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "0.75rem" }}>
+      <div className="grid min-w-0 grid-cols-1 gap-3 @min-[560px]:grid-cols-2 @min-[900px]:grid-cols-3">
         <TextField label="Emergency Contact Name" value={emergencyName} onChange={(e) => setEmergencyName(e.target.value)} />
         <TextField label="Emergency Contact Phone" value={emergencyPhone} onChange={(e) => setEmergencyPhone(e.target.value)} />
         <TextField label="Relationship" value={emergencyRelation} onChange={(e) => setEmergencyRelation(e.target.value)} />

@@ -1,0 +1,323 @@
+/* Smart Clinic — Material Design 3 foundations (Batch 0)
+ * Source of truth: Figma file bFjgUC4qjt60gn9QDoKdyV
+ *   Light board 26:26, Dark board 26:180 (Page 01 — Foundations & Tokens).
+ * Hex values below were extracted via Figma MCP get_variable_defs and are
+ * preserved in ../../figma/vars-light.json + vars-dark.json.
+ * DISCREPANCY: Figma defines ~35-40 vars/board, not all 54 M3 roles.
+ * primary-fixed-dim, secondary/tertiary-fixed(+dim), on-*-fixed-variant,
+ * surface-variant, surface-tint, scrim, shadow, background/on-background are
+ * NOT defined in Figma; they are aliased to the nearest extracted token
+ * (fixed-dim=fixed/container, scrim/shadow=#000000, surface-tint=primary).
+ * No other hex values were invented. Shape: xs4 sm8 md12 lg16 xl28 full999
+ * (no 20px radius exists in the Figma boards).
+ * Theme contract (existing web/src/lib/theme.tsx): data-theme on <html>.
+ * i18n contract (existing i18n.tsx): dir + lang on <html>. Do not change.
+ */
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root,
+[data-theme="light"] {
+  --m3-primary: #006a67;
+  --m3-on-primary: #ffffff;
+  --m3-primary-container: #d2f2f0;
+  --m3-on-primary-container: #00201f;
+  --m3-secondary: #4a6362;
+  --m3-on-secondary: #ffffff;
+  --m3-secondary-container: #e2ecec;
+  --m3-on-secondary-container: #0e201f;
+  --m3-tertiary: #3b608f;
+  --m3-on-tertiary: #ffffff;
+  --m3-tertiary-container: #d6e3ff;
+  --m3-on-tertiary-container: #001b3d;
+  --m3-error: #ba1a1a;
+  --m3-on-error: #ffffff;
+  --m3-error-container: #ffdad6;
+  --m3-on-error-container: #410002;
+  --m3-surface: #fafafa;
+  --m3-surface-dim: #eaeaea;
+  --m3-surface-bright: #ffffff;
+  --m3-surface-container-lowest: #ffffff;
+  --m3-surface-container-low: #f5f5f6;
+  --m3-surface-container: #efeff1;
+  --m3-surface-container-high: #eaeaea;
+  --m3-surface-container-highest: #e0e0e4;
+  --m3-on-surface: #1a1a1c;
+  --m3-on-surface-variant: #52555a;
+  --m3-outline: #74777d;
+  --m3-outline-variant: #d4d6da;
+  --m3-inverse-surface: #2e2e30;
+  --m3-inverse-on-surface: #f5f5f6;
+  --m3-inverse-primary: #4cdada;
+  --m3-primary-fixed: #d2f2f0;
+  --m3-on-primary-fixed: #00201f;
+  --m3-success: #1b6d38;
+  --m3-on-success: #ffffff;
+  --m3-success-container: #d8f5e0;
+  --m3-on-success-container: #00210c;
+  --m3-warning: #9a5700;
+  --m3-on-warning: #ffffff;
+  --m3-warning-container: #ffecd6;
+  --m3-on-warning-container: #321900;
+  --m3-media-stage: #eaeced;
+  --m3-primary-fixed-dim: #d2f2f0;
+  --m3-on-primary-fixed-variant: #00201f;
+  --m3-secondary-fixed: #e2ecec;
+  --m3-secondary-fixed-dim: #e2ecec;
+  --m3-on-secondary-fixed: #0e201f;
+  --m3-on-secondary-fixed-variant: #0e201f;
+  --m3-tertiary-fixed: #d6e3ff;
+  --m3-tertiary-fixed-dim: #d6e3ff;
+  --m3-on-tertiary-fixed: #001b3d;
+  --m3-on-tertiary-fixed-variant: #001b3d;
+  --m3-surface-variant: #e0e0e4;
+  --m3-surface-tint: #006a67;
+  --m3-scrim: #000000;
+  --m3-shadow: #000000;
+  --m3-background: #fafafa;
+  --m3-on-background: #1a1a1c;
+}
+
+[data-theme="dark"] {
+  --m3-primary: #4cdada;
+  --m3-on-primary: #003735;
+  --m3-primary-container: #004f4d;
+  --m3-on-primary-container: #a2f0ed;
+  --m3-secondary: #b0ccca;
+  --m3-on-secondary: #1c3534;
+  --m3-secondary-container: #2e4342;
+  --m3-on-secondary-container: #cfe7e5;
+  --m3-tertiary: #a4c9fe;
+  --m3-on-tertiary: #00315c;
+  --m3-tertiary-container: #204876;
+  --m3-on-tertiary-container: #d6e3ff;
+  --m3-error: #ffb4ab;
+  --m3-on-error: #690005;
+  --m3-error-container: #93000a;
+  --m3-on-error-container: #ffdad6;
+  --m3-surface: #121212;
+  --m3-surface-dim: #0e0e0e;
+  --m3-surface-bright: #2e2e30;
+  --m3-surface-container-lowest: #0a0a0a;
+  --m3-surface-container-low: #1a1a1c;
+  --m3-surface-container: #1f1f22;
+  --m3-surface-container-high: #28282b;
+  --m3-surface-container-highest: #323236;
+  --m3-on-surface: #e6e6e8;
+  --m3-on-surface-variant: #a8abb0;
+  --m3-outline: #8e9196;
+  --m3-outline-variant: #3c3e42;
+  --m3-inverse-surface: #e6e6e8;
+  --m3-inverse-on-surface: #1a1a1c;
+  --m3-inverse-primary: #006a67;
+  --m3-primary-fixed: #d2f2f0;
+  --m3-on-primary-fixed: #00201f;
+  --m3-success: #7dda93;
+  --m3-on-success: #00210c;
+  --m3-success-container: #005224;
+  --m3-on-success-container: #b8f3c6;
+  --m3-warning: #ffb95c;
+  --m3-on-warning: #321900;
+  --m3-warning-container: #693c00;
+  --m3-on-warning-container: #ffddba;
+  --m3-media-stage: #0b0c0e;
+  --m3-primary-fixed-dim: #d2f2f0;
+  --m3-on-primary-fixed-variant: #a2f0ed;
+  --m3-secondary-fixed: #2e4342;
+  --m3-secondary-fixed-dim: #2e4342;
+  --m3-on-secondary-fixed: #cfe7e5;
+  --m3-on-secondary-fixed-variant: #cfe7e5;
+  --m3-tertiary-fixed: #204876;
+  --m3-tertiary-fixed-dim: #204876;
+  --m3-on-tertiary-fixed: #d6e3ff;
+  --m3-on-tertiary-fixed-variant: #d6e3ff;
+  --m3-surface-variant: #323236;
+  --m3-surface-tint: #4cdada;
+  --m3-scrim: #000000;
+  --m3-shadow: #000000;
+  --m3-background: #121212;
+  --m3-on-background: #e6e6e8;
+}
+
+:root {
+  --m3-radius-xs: 4px; --m3-radius-sm: 8px; --m3-radius-md: 12px;
+  --m3-radius-lg: 16px; --m3-radius-xl: 28px; --m3-radius-full: 999px;
+  /* M3 elevations 1-5, verbatim from Figma vars (both boards identical) */
+  --m3-elevation-1: 0 1px 3px 1px #0000001f, 0 1px 2px #0000002e;
+  --m3-elevation-2: 0 2px 6px 2px #0000001f, 0 1px 2px #00000033;
+  --m3-elevation-3: 0 4px 8px 3px #00000024, 0 1px 3px #00000038;
+  --m3-elevation-4: 0 6px 10px 4px #00000026, 0 2px 4px #00000038;
+  --m3-elevation-5: 0 8px 14px 6px #00000029, 0 4px 6px #0000003d;
+  --m3-font-latin: "Roboto", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --m3-font-arabic: "Cairo", "Roboto", system-ui, sans-serif;
+  --m3-font-icon: "Material Symbols Rounded", "Material Symbols Outlined";
+}
+
+@theme inline {
+  --color-primary: var(--m3-primary);
+  --color-on-primary: var(--m3-on-primary);
+  --color-primary-container: var(--m3-primary-container);
+  --color-on-primary-container: var(--m3-on-primary-container);
+  --color-secondary: var(--m3-secondary);
+  --color-on-secondary: var(--m3-on-secondary);
+  --color-secondary-container: var(--m3-secondary-container);
+  --color-on-secondary-container: var(--m3-on-secondary-container);
+  --color-tertiary: var(--m3-tertiary);
+  --color-on-tertiary: var(--m3-on-tertiary);
+  --color-tertiary-container: var(--m3-tertiary-container);
+  --color-on-tertiary-container: var(--m3-on-tertiary-container);
+  --color-error: var(--m3-error);
+  --color-on-error: var(--m3-on-error);
+  --color-error-container: var(--m3-error-container);
+  --color-on-error-container: var(--m3-on-error-container);
+  --color-surface: var(--m3-surface);
+  --color-surface-dim: var(--m3-surface-dim);
+  --color-surface-bright: var(--m3-surface-bright);
+  --color-surface-container-lowest: var(--m3-surface-container-lowest);
+  --color-surface-container-low: var(--m3-surface-container-low);
+  --color-surface-container: var(--m3-surface-container);
+  --color-surface-container-high: var(--m3-surface-container-high);
+  --color-surface-container-highest: var(--m3-surface-container-highest);
+  --color-on-surface: var(--m3-on-surface);
+  --color-on-surface-variant: var(--m3-on-surface-variant);
+  --color-outline: var(--m3-outline);
+  --color-outline-variant: var(--m3-outline-variant);
+  --color-inverse-surface: var(--m3-inverse-surface);
+  --color-inverse-on-surface: var(--m3-inverse-on-surface);
+  --color-inverse-primary: var(--m3-inverse-primary);
+  --color-primary-fixed: var(--m3-primary-fixed);
+  --color-on-primary-fixed: var(--m3-on-primary-fixed);
+  --color-success: var(--m3-success);
+  --color-on-success: var(--m3-on-success);
+  --color-success-container: var(--m3-success-container);
+  --color-on-success-container: var(--m3-on-success-container);
+  --color-warning: var(--m3-warning);
+  --color-on-warning: var(--m3-on-warning);
+  --color-warning-container: var(--m3-warning-container);
+  --color-on-warning-container: var(--m3-on-warning-container);
+  --color-media-stage: var(--m3-media-stage);
+  --color-primary-fixed-dim: var(--m3-primary-fixed-dim);
+  --color-on-primary-fixed-variant: var(--m3-on-primary-fixed-variant);
+  --color-secondary-fixed: var(--m3-secondary-fixed);
+  --color-secondary-fixed-dim: var(--m3-secondary-fixed-dim);
+  --color-on-secondary-fixed: var(--m3-on-secondary-fixed);
+  --color-on-secondary-fixed-variant: var(--m3-on-secondary-fixed-variant);
+  --color-tertiary-fixed: var(--m3-tertiary-fixed);
+  --color-tertiary-fixed-dim: var(--m3-tertiary-fixed-dim);
+  --color-on-tertiary-fixed: var(--m3-on-tertiary-fixed);
+  --color-on-tertiary-fixed-variant: var(--m3-on-tertiary-fixed-variant);
+  --color-surface-variant: var(--m3-surface-variant);
+  --color-surface-tint: var(--m3-surface-tint);
+  --color-scrim: var(--m3-scrim);
+  --color-shadow: var(--m3-shadow);
+  --color-background: var(--m3-background);
+  --color-on-background: var(--m3-on-background);
+  --radius-m3-xs: var(--m3-radius-xs);
+  --radius-m3-sm: var(--m3-radius-sm);
+  --radius-m3-md: var(--m3-radius-md);
+  --radius-m3-lg: var(--m3-radius-lg);
+  --radius-m3-xl: var(--m3-radius-xl);
+  --radius-m3-full: var(--m3-radius-full);
+  --shadow-m3-1: var(--m3-elevation-1);
+  --shadow-m3-2: var(--m3-elevation-2);
+  --shadow-m3-3: var(--m3-elevation-3);
+  --shadow-m3-4: var(--m3-elevation-4);
+  --shadow-m3-5: var(--m3-elevation-5);
+  --font-sans: var(--m3-font-latin);
+  --font-arabic: var(--m3-font-arabic);
+  --font-icon: var(--m3-font-icon);
+  --spacing-m3-1: 4px; --spacing-m3-2: 8px; --spacing-m3-3: 12px;
+  --spacing-m3-4: 16px; --spacing-m3-6: 24px; --spacing-m3-8: 32px;
+  --spacing-m3-12: 48px;
+}
+
+@layer base {
+  html { color-scheme: light; }
+  html[data-theme="dark"] { color-scheme: dark; }
+  body {
+    background: var(--m3-surface);
+    color: var(--m3-on-surface);
+    font-family: var(--m3-font-latin);
+    -webkit-font-smoothing: antialiased;
+  }
+  html[dir="rtl"] body { font-family: var(--m3-font-arabic); line-height: 1.6; }
+  html[dir="rtl"] * { letter-spacing: 0 !important; }
+  button:not(:disabled), select { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  select, textarea, input:not([type="checkbox"]):not([type="radio"]) {
+    min-width: 0;
+    max-width: 100%;
+  }
+  dialog::backdrop { background: rgb(0 0 0 / 42%); }
+  /* Material Symbols ligature icons (Figma 29:80, 24dp) */
+  .material-symbols-rounded {
+    font-family: var(--m3-font-icon);
+    font-weight: normal; font-style: normal; line-height: 1;
+    letter-spacing: normal; text-transform: none; white-space: nowrap;
+    direction: ltr; display: inline-block; flex-shrink: 0;
+    -webkit-font-smoothing: antialiased;
+    font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+  }
+  /* Crisp Figma stroke SVG mask — inherits currentColor cleanly in Light & Dark */
+  .m3-svg-mask {
+    display: inline-block;
+    flex-shrink: 0;
+    background-color: currentColor;
+    mask-repeat: no-repeat;
+    -webkit-mask-repeat: no-repeat;
+    mask-position: center;
+    -webkit-mask-position: center;
+    mask-size: contain;
+    -webkit-mask-size: contain;
+  }
+  /* RTL mirroring for directional glyphs (M3Icon adds this class) */
+  html[dir="rtl"] .m3-icon-mirror { transform: scaleX(-1); }
+  .m3-icon-mirror-always { transform: scaleX(-1); }
+  @keyframes m3-skeleton { 0% { opacity: 1; } 50% { opacity: 0.45; } 100% { opacity: 1; } }
+  .m3-skeleton { animation: m3-skeleton 1.6s ease-in-out infinite; }
+  @keyframes m3-fade-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes m3-slide-up { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .m3-animate-fade { animation: m3-fade-in 180ms ease-out; }
+  .m3-animate-slide-up { animation: m3-slide-up 220ms cubic-bezier(0.2, 0, 0, 1); }
+  @media (prefers-reduced-motion: reduce) {
+    .m3-skeleton, .m3-animate-fade, .m3-animate-slide-up { animation: none; }
+  }
+}
+
+/* ---- M3 typography scale (Roboto; values from Figma vars where present).
+   Display Large 57/64 -0.25 and Display Small 36/44 are standard M3 and were
+   not in the extracted vars (flagged in README); Display Medium 45/52 was. */
+@utility text-display-lg { font-size: 57px; line-height: 64px; font-weight: 400; letter-spacing: -0.25px; }
+@utility text-display-md { font-size: 45px; line-height: 52px; font-weight: 400; letter-spacing: 0px; }
+@utility text-display-sm { font-size: 36px; line-height: 44px; font-weight: 400; letter-spacing: 0px; }
+@utility text-headline-lg { font-size: 32px; line-height: 40px; font-weight: 400; letter-spacing: 0px; }
+@utility text-headline-md { font-size: 28px; line-height: 36px; font-weight: 400; letter-spacing: 0px; }
+@utility text-headline-sm { font-size: 24px; line-height: 32px; font-weight: 600; letter-spacing: 0px; }
+@utility text-title-lg { font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: 0px; }
+@utility text-title-md { font-size: 16px; line-height: 24px; font-weight: 600; letter-spacing: 0.1px; }
+@utility text-title-sm { font-size: 15px; line-height: 20px; font-weight: 600; letter-spacing: 0.1px; }
+@utility text-body-lg { font-size: 15px; line-height: 22px; font-weight: 400; letter-spacing: 0.25px; }
+@utility text-body-md { font-size: 13.5px; line-height: 20px; font-weight: 400; letter-spacing: 0.15px; }
+@utility text-body-sm { font-size: 12px; line-height: 17px; font-weight: 400; letter-spacing: 0.25px; }
+@utility text-label-lg { font-size: 14px; line-height: 20px; font-weight: 500; letter-spacing: 0.1px; }
+@utility text-label-md { font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.5px; }
+@utility text-label-sm { font-size: 11px; line-height: 16px; font-weight: 500; letter-spacing: 0.5px; }
+
+/* Cairo (Arabic RTL) overrides: taller line-heights, heavier headings.
+   Values: headline 32/48, 28/42, 24/36 bold; title 22/32, 16/26, 14/22
+   semibold; body 16/26, 14/22; label 14/22. Letter-spacing reset (Arabic
+   script must not be letter-spaced). */
+html[dir="rtl"] .text-display-lg, html[dir="rtl"] .text-display-md,
+html[dir="rtl"] .text-display-sm { font-family: var(--m3-font-arabic); letter-spacing: 0; }
+html[dir="rtl"] .text-headline-lg { font-family: var(--m3-font-arabic); font-size: 32px; line-height: 48px; font-weight: 700; letter-spacing: 0; }
+html[dir="rtl"] .text-headline-md { font-family: var(--m3-font-arabic); font-size: 28px; line-height: 42px; font-weight: 700; letter-spacing: 0; }
+html[dir="rtl"] .text-headline-sm { font-family: var(--m3-font-arabic); font-size: 24px; line-height: 36px; font-weight: 700; letter-spacing: 0; }
+html[dir="rtl"] .text-title-lg { font-family: var(--m3-font-arabic); font-size: 22px; line-height: 32px; font-weight: 600; letter-spacing: 0; }
+html[dir="rtl"] .text-title-md { font-family: var(--m3-font-arabic); font-size: 16px; line-height: 26px; font-weight: 600; letter-spacing: 0; }
+html[dir="rtl"] .text-title-sm { font-family: var(--m3-font-arabic); font-size: 14px; line-height: 22px; font-weight: 600; letter-spacing: 0; }
+html[dir="rtl"] .text-body-lg { font-family: var(--m3-font-arabic); font-size: 16px; line-height: 26px; letter-spacing: 0; }
+html[dir="rtl"] .text-body-md { font-family: var(--m3-font-arabic); font-size: 14px; line-height: 22px; letter-spacing: 0; }
+html[dir="rtl"] .text-body-sm { font-family: var(--m3-font-arabic); letter-spacing: 0; }
+html[dir="rtl"] .text-label-lg { font-family: var(--m3-font-arabic); font-size: 14px; line-height: 22px; letter-spacing: 0; }
+html[dir="rtl"] .text-label-md, html[dir="rtl"] .text-label-sm { font-family: var(--m3-font-arabic); letter-spacing: 0; }

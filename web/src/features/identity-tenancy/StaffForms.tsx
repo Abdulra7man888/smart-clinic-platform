@@ -46,12 +46,12 @@ export function ProvisionStaffForm({
         setEmployeeCode("");
         setJobTitle("");
       }}
-      style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "0.75rem" }}
+      className="grid min-w-0 grid-cols-1 gap-3 @min-[560px]:grid-cols-2 @min-[900px]:grid-cols-3"
     >
       <TextField label="Full Name" value={fullName} onChange={(e) => setFullName(e.target.value)} required />
       <TextField label="Work Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
-      <label style={{ display: "flex", flexDirection: "column", gap: "0.35rem", fontSize: "0.875rem" }}>
-        <span style={{ fontWeight: 600, color: "var(--m3-on-surface-variant)" }}>Role</span>
+      <label className="flex min-w-0 flex-col gap-1.5 text-body-sm">
+        <span className="text-label-sm uppercase tracking-[0.5px] text-on-surface-variant">Role</span>
         <select
           className="m3-input"
           value={staffRole}
@@ -63,8 +63,8 @@ export function ProvisionStaffForm({
           <option value="Admin">Admin</option>
         </select>
       </label>
-      <label style={{ display: "flex", flexDirection: "column", gap: "0.35rem", fontSize: "0.875rem" }}>
-        <span style={{ fontWeight: 600, color: "var(--m3-on-surface-variant)" }}>Branch</span>
+      <label className="flex min-w-0 flex-col gap-1.5 text-body-sm">
+        <span className="text-label-sm uppercase tracking-[0.5px] text-on-surface-variant">Branch</span>
         <select className="m3-input" value={branchId || branches[0]?.id || ""} onChange={(e) => setBranchId(e.target.value)} required>
           {branches.map((b) => (
             <option key={b.id} value={b.id}>{b.name} ({b.code})</option>
@@ -113,11 +113,11 @@ export function AssignClinicDoctorForm({
         });
         setDoctorId("");
       }}
-      style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "0.75rem" }}
+      className="grid min-w-0 grid-cols-1 gap-3 @min-[560px]:grid-cols-2 @min-[900px]:grid-cols-3"
     >
       <TextField label="Doctor UUID" placeholder="019..." value={doctorId} onChange={(e) => setDoctorId(e.target.value)} required />
-      <label style={{ display: "flex", flexDirection: "column", gap: "0.35rem", fontSize: "0.875rem" }}>
-        <span style={{ fontWeight: 600, color: "var(--m3-on-surface-variant)" }}>Branch</span>
+      <label className="flex min-w-0 flex-col gap-1.5 text-body-sm">
+        <span className="text-label-sm uppercase tracking-[0.5px] text-on-surface-variant">Branch</span>
         <select className="m3-input" value={branchId || branches[0]?.id || ""} onChange={(e) => setBranchId(e.target.value)}>
           <option value="">All Branches</option>
           {branches.map((b) => (
@@ -125,8 +125,8 @@ export function AssignClinicDoctorForm({
           ))}
         </select>
       </label>
-      <label style={{ display: "flex", flexDirection: "column", gap: "0.35rem", fontSize: "0.875rem" }}>
-        <span style={{ fontWeight: 600, color: "var(--m3-on-surface-variant)" }}>Primary Department</span>
+      <label className="flex min-w-0 flex-col gap-1.5 text-body-sm">
+        <span className="text-label-sm uppercase tracking-[0.5px] text-on-surface-variant">Primary Department</span>
         <select className="m3-input" value={deptId} onChange={(e) => setDeptId(e.target.value)}>
           <option value="">None</option>
           {departments.map((d) => (

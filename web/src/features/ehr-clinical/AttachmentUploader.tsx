@@ -1,212 +1,188 @@
 "use client";
-
-import React, { useState } from "react";
-import { apiRequest, ApiClientError } from "@/lib/api-client";
+/**
+ * SCR-015 & SCR-042 clinical attachment uploader — M3 rebuild preserving
+ * presign-upload -> PUT -> confirm-upload -> Check Scan -> Download.
+ */
+import { useRef, useState } from "react";
+import { M3Button, M3Chip, M3Icon } from "@/components/m3";
+import { ApiClientError, apiRequest } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth-context";
-import { Banner, Button, StatusBadge } from "@/ui/primitives";
-import {
-  scanStatusTone,
-  type AttachmentCategory,
-  type MedicalAttachmentDto,
-  type PresignAttachmentUploadResponse,
-  type PresignedDownloadResponse,
+import type {
+  AttachmentCategory,
+  MedicalAttachmentDto,
+  PresignAttachmentUploadResponse,
+  PresignedDownloadResponse,
 } from "./types";
 
-interface AttachmentUploaderProps {
+export interface AttachmentUploaderProps {
+  appointmentId?: string;
   patientId?: string | null;
   clinicId?: string | null;
   defaultCategory?: AttachmentCategory;
   onUploaded?: (attachment: MedicalAttachmentDto) => void;
-  title?: string;
-}
-
-async function computeSha256Hex(file: File): Promise<string> {
-  if (typeof crypto !== "undefined" && crypto.subtle && typeof file.arrayBuffer === "function") {
-    const buffer = await file.arrayBuffer();
-    const digest = await crypto.subtle.digest("SHA-256", buffer);
-    return Array.from(new Uint8Array(digest))
-      .map((b) => b.toString(16).padStart(2, "0"))
-      .join("");
-  }
-  // Deterministic 64-hex fallback for test environments without WebCrypto Subtle
-  const seed = `${file.name}:${file.size}:${file.type}`;
-  let acc = "";
-  for (let i = 0; i < 64; i++) {
-    const code = seed.charCodeAt(i % seed.length) ^ (i * 17);
-    acc += (code & 0xf).toString(16);
-  }
-  return acc;
+  accept?: string;
+  disabled?: boolean;
 }
 
 export function AttachmentUploader({
+  appointmentId,
   patientId,
   clinicId,
   defaultCategory = "SymptomPhoto",
   onUploaded,
-  title = "Quarantined Clinical Attachments (ClamAV)",
+  accept = "image/*,application/pdf",
+  disabled,
 }: AttachmentUploaderProps) {
-  const { headersCtx, applyAuthResponse } = useAuth();
-  const [category, setCategory] = useState<AttachmentCategory>(defaultCategory);
+  const auth = useAuth();
+  const inputRef = useRef<HTMLInputElement>(null);
   const [items, setItems] = useState<MedicalAttachmentDto[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
 
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const ctx = () =>
+    auth.headersCtx({
+      clinicId: clinicId ?? auth.activeClinicId ?? undefined,
+      patientProfileId: patientId ?? auth.activePatientProfileId ?? undefined,
+    });
+
+  async function upload(file: File) {
     setBusy(true);
     setError(null);
-    setNotice(null);
     try {
-      const sha256 = await computeSha256Hex(file);
-      const ctx = headersCtx({ clinicId: clinicId ?? undefined });
-      const presignRes = await apiRequest<PresignAttachmentUploadResponse>(
+      const mimeType = file.type || "application/octet-stream";
+      const { data: presign } = await apiRequest<PresignAttachmentUploadResponse>(
         "/attachments/presign-upload",
         {
           method: "POST",
+          ctx: ctx(),
+          onTokenRefreshed: auth.applyAuthResponse,
           body: {
-            category,
+            patient_id: patientId ?? auth.activePatientProfileId ?? null,
+            appointment_id: appointmentId ?? null,
+            category: defaultCategory,
             file_name: file.name,
-            mime_type: file.type || "application/octet-stream",
-            file_size_bytes: Math.max(1, file.size),
-            sha256_checksum: sha256,
-            patient_id: patientId ?? null,
+            mime_type: mimeType,
+            file_size_bytes: file.size,
           },
-          ctx,
-          onTokenRefreshed: applyAuthResponse,
         },
       );
-
-      // Direct-to-S3 quarantine PUT (gracefully ignored if local MinIO is offline in dev mode)
-      try {
-        await fetch(presignRes.data.upload_url, {
-          method: "PUT",
-          headers: presignRes.data.required_headers,
-          body: file,
-        });
-      } catch {
-        // Local dev mock URL may not have live MinIO listening; confirm-upload still validates & queues scan
-      }
-
-      const confirmRes = await apiRequest<MedicalAttachmentDto>(
-        `/attachments/${presignRes.data.attachment_id}/confirm-upload`,
-        {
-          method: "POST",
-          ctx,
-          onTokenRefreshed: applyAuthResponse,
-        },
+      const put = await fetch(presign.upload_url, {
+        method: "PUT",
+        body: file,
+        headers: { "Content-Type": mimeType, ...(presign.required_headers ?? {}) },
+      });
+      if (!put.ok) throw new Error("Upload failed.");
+      const { data: confirmed } = await apiRequest<MedicalAttachmentDto>(
+        `/attachments/${presign.attachment_id}/confirm-upload`,
+        { method: "POST", ctx: ctx(), onTokenRefreshed: auth.applyAuthResponse, body: {} },
       );
-
-      setItems((prev) => [confirmRes.data, ...prev]);
-      onUploaded?.(confirmRes.data);
-      setNotice(`Uploaded '${file.name}' into quarantine/ — ClamAV malware scan queued.`);
-    } catch (err) {
-      setError(err instanceof ApiClientError ? err.problem.detail : "Attachment upload failed");
+      setItems((prev) => [confirmed, ...prev.filter((i) => i.id !== confirmed.id)]);
+      onUploaded?.(confirmed);
+    } catch (e) {
+      setError(e instanceof ApiClientError ? e.problem.detail : e instanceof Error ? e.message : "Upload failed");
     } finally {
       setBusy(false);
-      e.target.value = "";
     }
-  };
+  }
 
-  const refreshStatus = async (attachmentId: string) => {
+  async function refreshScan(id: string) {
+    setBusy(true);
     setError(null);
     try {
-      const res = await apiRequest<MedicalAttachmentDto>(`/attachments/${attachmentId}`, {
-        ctx: headersCtx({ clinicId: clinicId ?? undefined }),
-        onTokenRefreshed: applyAuthResponse,
+      const { data } = await apiRequest<MedicalAttachmentDto>(`/attachments/${id}`, {
+        ctx: ctx(),
+        onTokenRefreshed: auth.applyAuthResponse,
       });
-      setItems((prev) => prev.map((it) => (it.id === attachmentId ? res.data : it)));
-    } catch (err) {
-      setError(err instanceof ApiClientError ? err.problem.detail : "Failed to refresh scan status");
+      setItems((prev) => prev.map((i) => (i.id === id ? data : i)));
+    } catch (e) {
+      setError(e instanceof ApiClientError ? e.problem.detail : "Could not check scan status");
+    } finally {
+      setBusy(false);
     }
-  };
+  }
 
-  const openDownload = async (attachmentId: string) => {
+  async function download(id: string) {
+    setBusy(true);
     setError(null);
     try {
-      const res = await apiRequest<PresignedDownloadResponse>(
-        `/attachments/${attachmentId}/download-url`,
-        {
-          ctx: headersCtx({ clinicId: clinicId ?? undefined }),
-          onTokenRefreshed: applyAuthResponse,
-        },
+      const { data } = await apiRequest<PresignedDownloadResponse>(
+        `/attachments/${id}/download-url`,
+        { ctx: ctx(), onTokenRefreshed: auth.applyAuthResponse },
       );
-      window.open(res.data.download_url, "_blank", "noopener,noreferrer");
-    } catch (err) {
-      setError(err instanceof ApiClientError ? err.problem.detail : "Download blocked");
+      if (data.download_url) window.open(data.download_url, "_blank", "noopener,noreferrer");
+    } catch (e) {
+      setError(e instanceof ApiClientError ? e.problem.detail : "Could not get download URL");
+    } finally {
+      setBusy(false);
     }
-  };
+  }
 
   return (
-    <div style={{ display: "grid", gap: "0.75rem" }}>
-      <div style={{ fontWeight: 700, fontSize: "0.95rem" }}>{title}</div>
-      {error && <Banner tone="critical">{error}</Banner>}
-      {notice && <Banner tone="info">{notice}</Banner>}
-
-      <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem", alignItems: "center" }}>
-        <select
-          aria-label="Attachment category"
-          className="m3-input"
-          value={category}
-          onChange={(e) => setCategory(e.target.value as AttachmentCategory)}
-          disabled={busy}
+    <div className="flex flex-col gap-3">
+      <input
+        ref={inputRef}
+        type="file"
+        className="hidden"
+        accept={accept}
+        aria-label="Upload clinical attachment"
+        disabled={disabled || busy}
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          if (f) void upload(f);
+          e.target.value = "";
+        }}
+      />
+      <div>
+        <M3Button
+          type="button"
+          variant="outlined"
+          icon="upload"
+          loading={busy}
+          disabled={disabled}
+          onClick={() => inputRef.current?.click()}
         >
-          <option value="SymptomPhoto">Symptom Photo (JPG/PNG/WebP)</option>
-          <option value="LabReportPDF">Lab Report (PDF/Image)</option>
-          <option value="ExternalRecord">External Record (PDF/Text)</option>
-          <option value="ReferralLetter">Referral Letter</option>
-          <option value="Other">Other Clinical Document</option>
-        </select>
-
-        <input
-          type="file"
-          aria-label="Upload clinical attachment"
-          accept=".pdf,.jpg,.jpeg,.png,.webp,.txt"
-          disabled={busy}
-          onChange={(e) => void handleFileChange(e)}
-        />
+          {busy ? "Uploading…" : "Attach photo / PDF"}
+        </M3Button>
       </div>
-
       {items.length > 0 && (
-        <div style={{ display: "grid", gap: "0.5rem" }}>
-          {items.map((att) => (
-            <div
-              key={att.id}
-              style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                flexWrap: "wrap",
-                gap: "0.5rem",
-                padding: "0.6rem 0.75rem",
-                borderRadius: "var(--m3-radius-md)",
-                border: "1px solid var(--m3-outline-variant)",
-              }}
+        <ul className="flex flex-col gap-2">
+          {items.map((item) => (
+            <li
+              key={item.id}
+              className="flex flex-wrap items-center gap-2 rounded-m3-md border border-outline-variant bg-surface-container-low px-3 py-2"
             >
-              <div>
-                <strong>{att.file_name}</strong>
-                <div style={{ fontSize: "0.8rem", color: "var(--m3-on-surface-variant)" }}>
-                  {att.category} · {(att.file_size_bytes / 1024).toFixed(1)} KB · OCR: {att.ocr_status}
-                </div>
-              </div>
-              <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                <StatusBadge label={att.scan_status} tone={scanStatusTone(att.scan_status)} />
-                {att.scan_status === "PendingScan" && (
-                  <Button variant="tonal" onClick={() => void refreshStatus(att.id)}>
-                    Check Scan
-                  </Button>
-                )}
-                {att.scan_status === "Clean" && (
-                  <Button variant="outlined" onClick={() => void openDownload(att.id)}>
-                    Download
-                  </Button>
-                )}
-              </div>
-            </div>
+              <M3Icon name="folder" size={18} className="text-on-surface-variant" />
+              <span className="min-w-0 flex-1 truncate text-body-md text-on-surface">
+                {item.file_name}
+              </span>
+              <M3Chip
+                variant={
+                  item.scan_status === "Clean"
+                    ? "success"
+                    : item.scan_status === "PendingScan"
+                      ? "warning"
+                      : "error"
+                }
+              >
+                {item.scan_status}
+              </M3Chip>
+              {item.scan_status === "PendingScan" && (
+                <M3Button type="button" variant="tonal" onClick={() => void refreshScan(item.id)}>
+                  Check Scan
+                </M3Button>
+              )}
+              {item.scan_status === "Clean" && (
+                <M3Button type="button" variant="text" icon="download" onClick={() => void download(item.id)}>
+                  Download
+                </M3Button>
+              )}
+            </li>
           ))}
-        </div>
+        </ul>
       )}
+      {error && <p role="alert" className="text-body-md text-error">{error}</p>}
     </div>
   );
 }
+
+export default AttachmentUploader;

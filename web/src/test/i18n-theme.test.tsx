@@ -75,25 +75,26 @@ describe("EN/AR i18n, RTL & Theme toggles", () => {
     expect(document.documentElement.lang).toBe("en");
     expect(document.documentElement.getAttribute("data-theme")).toBe("light");
 
-    // Receptionist navigation includes Room Board (SCR-046)
-    expect(screen.getByRole("link", { name: "Room Board" })).toHaveAttribute(
-      "href",
-      "/reception/rooms",
+    // Receptionist navigation includes Check-In & Rooms (SCR-046, Figma 31:429)
+    expect(screen.getByRole("button", { name: "Check-In & Rooms" })).toHaveAttribute(
+      "aria-current",
+      "page",
     );
 
-    // Toggle to Arabic RTL
-    await user.click(screen.getByRole("button", { name: "العربية" }));
+    // Toggle to Arabic RTL via top-bar bilingual pill
+    await user.click(screen.getByRole("button", { name: "التبديل إلى العربية" }));
     expect(document.documentElement.dir).toBe("rtl");
     expect(document.documentElement.lang).toBe("ar");
     expect(window.localStorage.getItem("sc_locale")).toBe("ar");
-    expect(screen.getByText("عيادات الشفاء الذكية")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "لوحة الغرف" })).toHaveAttribute(
-      "href",
-      "/reception/rooms",
+    expect(screen.getByText("عيادات الشفاء")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "الحضور والغرف" })).toHaveAttribute(
+      "aria-current",
+      "page",
     );
 
-    // Toggle Light -> Dark theme
-    await user.click(screen.getByRole("button", { name: "تبديل المظهر الفاتح/الداكن" }));
+    // Toggle Light -> Dark theme via Universal Account Menu (Figma 63:1812)
+    await user.click(screen.getByRole("button", { name: "قائمة الحساب" }));
+    await user.click(screen.getByRole("switch"));
     expect(document.documentElement.getAttribute("data-theme")).toBe("dark");
     expect(window.localStorage.getItem("sc_theme")).toBe("Dark");
   });

@@ -172,13 +172,13 @@ export default function ReceptionAssistedBookPage() {
   return (
     <AppShell title={t("scr.045.title")} screenId="SCR-045">
       <WorkspaceGuard requireClinic>
-        <div style={{ display: "grid", gap: "1.25rem" }}>
+        <div className="grid min-w-0 grid-cols-1 gap-5">
           {error && <Banner tone="critical">{error}</Banner>}
           {notice && <Banner tone="success">{notice}</Banner>}
 
           <Card title="1. Select Patient" subtitle="Search existing clinic patients or register a new walk-in patient first.">
-            <form onSubmit={handleSearchPatients} style={{ display: "flex", gap: "0.6rem", alignItems: "end", flexWrap: "wrap" }}>
-              <div style={{ flex: "1 1 240px" }}>
+            <form onSubmit={handleSearchPatients} className="flex min-w-0 flex-wrap items-end gap-2.5">
+              <div className="min-w-0 flex-1 basis-full @min-[520px]:basis-[240px]">
                 <TextField label="Patient Name or MRN" value={patientQuery} onChange={(e) => setPatientQuery(e.target.value)} placeholder="Search by name / MRN" />
               </div>
               <Button type="submit" variant="tonal" disabled={busy}>
@@ -190,7 +190,7 @@ export default function ReceptionAssistedBookPage() {
             </form>
 
             {patients.length > 0 && (
-              <div style={{ marginTop: "0.75rem" }}>
+              <div className="mt-3 min-w-0">
                 <select
                   className="m3-input"
                   value={selectedPatientId}
@@ -207,10 +207,10 @@ export default function ReceptionAssistedBookPage() {
           </Card>
 
           <Card title="2. Choose Branch, Doctor, Channel & Slot">
-            <div style={{ display: "grid", gap: "0.85rem" }}>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "0.75rem" }}>
-                <label style={{ display: "flex", flexDirection: "column", gap: "0.35rem", fontSize: "0.875rem" }}>
-                  <span style={{ fontWeight: 600, color: "var(--m3-on-surface-variant)" }}>Branch</span>
+            <div className="grid min-w-0 grid-cols-1 gap-4">
+              <div className="grid min-w-0 grid-cols-1 gap-3 @min-[560px]:grid-cols-2 @min-[900px]:grid-cols-3">
+                <label className="flex min-w-0 flex-col gap-1.5 text-body-sm">
+                  <span className="text-label-sm uppercase tracking-[0.5px] text-on-surface-variant">Branch</span>
                   <select className="m3-input" value={branchId} onChange={(e) => setBranchId(e.target.value)}>
                     {branches.map((b) => (
                       <option key={b.id} value={b.id}>
@@ -220,19 +220,19 @@ export default function ReceptionAssistedBookPage() {
                   </select>
                 </label>
 
-                <label style={{ display: "flex", flexDirection: "column", gap: "0.35rem", fontSize: "0.875rem" }}>
-                  <span style={{ fontWeight: 600, color: "var(--m3-on-surface-variant)" }}>Doctor</span>
+                <label className="flex min-w-0 flex-col gap-1.5 text-body-sm">
+                  <span className="text-label-sm uppercase tracking-[0.5px] text-on-surface-variant">Doctor</span>
                   <select className="m3-input" value={doctorId} onChange={(e) => setDoctorId(e.target.value)}>
                     {doctors.map((d) => (
                       <option key={d.id} value={d.id}>
-                        Dr. {d.full_name}
+                        {/^Dr\.?\s+/i.test(d.full_name) ? d.full_name : `Dr. ${d.full_name}`}
                       </option>
                     ))}
                   </select>
                 </label>
 
-                <label style={{ display: "flex", flexDirection: "column", gap: "0.35rem", fontSize: "0.875rem" }}>
-                  <span style={{ fontWeight: 600, color: "var(--m3-on-surface-variant)" }}>Visit Type</span>
+                <label className="flex min-w-0 flex-col gap-1.5 text-body-sm">
+                  <span className="text-label-sm uppercase tracking-[0.5px] text-on-surface-variant">Visit Type</span>
                   <select className="m3-input" value={visitType} onChange={(e) => setVisitType(e.target.value as VisitType)}>
                     <option value="InPerson">In-Person</option>
                     <option value="Video">Video</option>
@@ -240,8 +240,8 @@ export default function ReceptionAssistedBookPage() {
                   </select>
                 </label>
 
-                <label style={{ display: "flex", flexDirection: "column", gap: "0.35rem", fontSize: "0.875rem" }}>
-                  <span style={{ fontWeight: 600, color: "var(--m3-on-surface-variant)" }}>Booking Channel</span>
+                <label className="flex min-w-0 flex-col gap-1.5 text-body-sm">
+                  <span className="text-label-sm uppercase tracking-[0.5px] text-on-surface-variant">Booking Channel</span>
                   <select
                     className="m3-input"
                     value={bookingChannel}
@@ -253,8 +253,8 @@ export default function ReceptionAssistedBookPage() {
                 </label>
 
                 {visitType === "InPerson" && (
-                  <label style={{ display: "flex", flexDirection: "column", gap: "0.35rem", fontSize: "0.875rem" }}>
-                    <span style={{ fontWeight: 600, color: "var(--m3-on-surface-variant)" }}>Physical Room (Optional)</span>
+                  <label className="flex min-w-0 flex-col gap-1.5 text-body-sm">
+                    <span className="text-label-sm uppercase tracking-[0.5px] text-on-surface-variant">Physical Room (Optional)</span>
                     <select className="m3-input" value={roomId} onChange={(e) => setRoomId(e.target.value)}>
                       <option value="">Assign at Check-In</option>
                       {rooms.map((r) => (

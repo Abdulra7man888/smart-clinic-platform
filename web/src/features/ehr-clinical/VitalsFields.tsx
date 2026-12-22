@@ -1,7 +1,6 @@
 "use client";
-
-import React from "react";
-import { Banner, StatusBadge, TextField } from "@/ui/primitives";
+/** SCR-015 & SCR-042 vitals editor — M3 rebuild matching VitalsDraft & existing tests. */
+import { M3Chip, M3SafetyBanner, M3TextField } from "@/components/m3";
 import {
   computeBmi,
   evaluateVitalsRedFlags,
@@ -10,140 +9,80 @@ import {
   type VitalsDraft,
 } from "./types";
 
-interface VitalsFieldsProps {
-  value: VitalsDraft;
-  severity: TriageSeverity;
-  onChange: (next: VitalsDraft) => void;
-  disabled?: boolean;
-  labels: {
-    bpSystolic: string;
-    bpDiastolic: string;
-    heartRate: string;
-    temperature: string;
-    respRate: string;
-    spo2: string;
-    weight: string;
-    height: string;
-    bmiLabel: string;
-    redFlagPrefix: string;
-  };
+export interface VitalsFieldLabels {
+  bpSystolic?: string;
+  bpDiastolic?: string;
+  heartRate?: string;
+  temperature?: string;
+  respRate?: string;
+  spo2?: string;
+  weight?: string;
+  height?: string;
+  bmiLabel?: string;
+  redFlagPrefix?: string;
 }
 
-export function VitalsFields({ value, severity, onChange, disabled, labels }: VitalsFieldsProps) {
-  const update = (key: keyof VitalsDraft) => (e: React.ChangeEvent<HTMLInputElement>) =>
-    onChange({ ...value, [key]: e.target.value });
+export interface VitalsFieldsProps {
+  value: VitalsDraft;
+  severity?: TriageSeverity;
+  onChange: (value: VitalsDraft) => void;
+  disabled?: boolean;
+  labels?: VitalsFieldLabels;
+}
 
+const FIELDS: Array<[keyof VitalsDraft, keyof VitalsFieldLabels, string, string]> = [
+  ["bp_systolic", "bpSystolic", "Systolic BP (mmHg)", "120"],
+  ["bp_diastolic", "bpDiastolic", "Diastolic BP (mmHg)", "80"],
+  ["heart_rate_bpm", "heartRate", "Heart Rate (bpm)", "72"],
+  ["temperature_c", "temperature", "Temperature (°C)", "37.0"],
+  ["respiratory_rate", "respRate", "Resp Rate (/min)", "16"],
+  ["spo2_percent", "spo2", "SpO₂ (%)", "98"],
+  ["weight_kg", "weight", "Weight (kg)", "70"],
+  ["height_cm", "height", "Height (cm)", "170"],
+];
+
+export function VitalsFields({
+  value,
+  severity = "Moderate",
+  onChange,
+  disabled,
+  labels,
+}: VitalsFieldsProps) {
+  const flags = evaluateVitalsRedFlags(value, severity);
   const bmi = computeBmi(parseOptionalFloat(value.weight_kg), parseOptionalFloat(value.height_cm));
-  const alerts = evaluateVitalsRedFlags(value, severity);
+  const set = (k: keyof VitalsDraft, v: string) => onChange({ ...value, [k]: v });
 
   return (
-    <div style={{ display: "grid", gap: "0.85rem" }}>
-      <div
-        style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))",
-          gap: "0.75rem",
-        }}
-      >
-        <TextField
-          label={labels.bpSystolic}
-          type="number"
-          min={40}
-          max={300}
-          placeholder="120"
-          value={value.bp_systolic}
-          onChange={update("bp_systolic")}
-          disabled={disabled}
-        />
-        <TextField
-          label={labels.bpDiastolic}
-          type="number"
-          min={20}
-          max={200}
-          placeholder="80"
-          value={value.bp_diastolic}
-          onChange={update("bp_diastolic")}
-          disabled={disabled}
-        />
-        <TextField
-          label={labels.heartRate}
-          type="number"
-          min={20}
-          max={260}
-          placeholder="72"
-          value={value.heart_rate_bpm}
-          onChange={update("heart_rate_bpm")}
-          disabled={disabled}
-        />
-        <TextField
-          label={labels.temperature}
-          type="number"
-          step="0.1"
-          min={30}
-          max={45}
-          placeholder="36.8"
-          value={value.temperature_c}
-          onChange={update("temperature_c")}
-          disabled={disabled}
-        />
-        <TextField
-          label={labels.respRate}
-          type="number"
-          min={4}
-          max={80}
-          placeholder="16"
-          value={value.respiratory_rate}
-          onChange={update("respiratory_rate")}
-          disabled={disabled}
-        />
-        <TextField
-          label={labels.spo2}
-          type="number"
-          min={40}
-          max={100}
-          placeholder="98"
-          value={value.spo2_percent}
-          onChange={update("spo2_percent")}
-          disabled={disabled}
-        />
-        <TextField
-          label={labels.weight}
-          type="number"
-          step="0.1"
-          min={0.5}
-          max={500}
-          placeholder="74.5"
-          value={value.weight_kg}
-          onChange={update("weight_kg")}
-          disabled={disabled}
-        />
-        <TextField
-          label={labels.height}
-          type="number"
-          step="0.5"
-          min={20}
-          max={280}
-          placeholder="172"
-          value={value.height_cm}
-          onChange={update("height_cm")}
-          disabled={disabled}
-        />
-      </div>
-
-      {bmi != null && (
-        <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-          <StatusBadge
-            label={`${labels.bmiLabel}: ${bmi.toFixed(1)} kg/m²`}
-            tone={bmi >= 30 || bmi < 18.5 ? "warning" : "neutral"}
+    <div className="flex flex-col gap-4">
+      <div className="grid min-w-0 grid-cols-1 gap-3 @min-[360px]:grid-cols-2 @min-[640px]:grid-cols-4">
+        {FIELDS.map(([key, labelKey, fallbackLabel, ph]) => (
+          <M3TextField
+            key={key}
+            label={labels?.[labelKey] ?? fallbackLabel}
+            placeholder={ph}
+            inputMode="decimal"
+            disabled={disabled}
+            value={value[key] ?? ""}
+            onChange={(e) => set(key, e.target.value)}
           />
+        ))}
+      </div>
+      {bmi !== null && (
+        <div>
+          <M3Chip variant="info" icon="monitor_heart">
+            {`${labels?.bmiLabel ?? "BMI"}: ${bmi.toFixed(1)}`}
+          </M3Chip>
         </div>
       )}
-
-      {alerts.length > 0 && (
-        <Banner tone="critical">
-          <strong>{labels.redFlagPrefix}:</strong> {alerts.join(" · ")}
-        </Banner>
+      {flags.length > 0 && (
+        <M3SafetyBanner
+          variant="warning"
+          title={labels?.redFlagPrefix ?? "Clinical Red-Flag Alert"}
+          description={flags.join(" · ")}
+        />
       )}
     </div>
   );
 }
+
+export default VitalsFields;
