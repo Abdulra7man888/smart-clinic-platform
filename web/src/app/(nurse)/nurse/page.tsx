@@ -199,12 +199,12 @@ export default function NurseTriageKanbanBoardPage() {
   return (
     <AppShell title={t("scr.041.title")} screenId="SCR-041">
       <WorkspaceGuard requireClinic>
-        <div style={{ display: "grid", gap: "1.25rem" }}>
+        <div className="grid min-w-0 grid-cols-1 gap-5">
           {error && <Banner tone="critical">{error}</Banner>}
 
           <Card subtitle={t("scr.041.subtitle")}>
-            <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", alignItems: "flex-end" }}>
-              <div style={{ flex: "1 1 240px" }}>
+            <div className="flex min-w-0 flex-wrap items-end gap-3">
+              <div className="min-w-0 flex-1 basis-full @min-[520px]:basis-[240px]">
                 <TextField
                   label="Filter by appointment # or chief complaint"
                   value={search}
@@ -221,13 +221,7 @@ export default function NurseTriageKanbanBoardPage() {
           {loading ? (
             <StateView state="loading" title={t("common.loading")} />
           ) : (
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))",
-                gap: "1rem",
-              }}
-            >
+            <div className="grid min-w-0 grid-cols-1 gap-4 @min-[700px]:grid-cols-2 @min-[1024px]:grid-cols-3">
               {renderColumn(t("scr.041.colAwaiting"), awaiting, "neutral")}
               {renderColumn(t("scr.041.colSubmitted"), submitted, "warning")}
               {renderColumn(t("scr.041.colVerified"), verified, "success")}

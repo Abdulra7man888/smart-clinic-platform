@@ -76,29 +76,40 @@
   --clinical-critical-container: #690005;
 }
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
 
-html,
-body {
-  margin: 0;
-  padding: 0;
-  min-height: 100%;
-  background: var(--m3-surface);
-  color: var(--m3-on-surface);
-  font-family: var(--font-latin);
-  -webkit-font-smoothing: antialiased;
-}
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background: var(--m3-surface);
+    color: var(--m3-on-surface);
+    font-family: var(--font-latin);
+    -webkit-font-smoothing: antialiased;
+  }
 
-html[dir="rtl"] body {
-  font-family: var(--font-arabic);
-}
+  html[dir="rtl"] body {
+    font-family: var(--font-arabic);
+  }
 
-html[dir="rtl"] .rtl-flip {
-  transform: scaleX(-1);
+  html[dir="rtl"] .rtl-flip {
+    transform: scaleX(-1);
+  }
+
+  a {
+    color: var(--m3-primary);
+    text-decoration: none;
+  }
+
+  a:hover {
+    text-decoration: underline;
+  }
 }
 
 .m3-inline-cluster {
@@ -106,15 +117,6 @@ html[dir="rtl"] .rtl-flip {
   align-items: center;
   gap: 0.65rem;
   flex-wrap: wrap;
-}
-
-a {
-  color: var(--m3-primary);
-  text-decoration: none;
-}
-
-a:hover {
-  text-decoration: underline;
 }
 
 /* M3 Shell Layout */
@@ -226,12 +228,17 @@ a:hover {
 
 .m3-input {
   width: 100%;
-  padding: 0.7rem 0.9rem;
-  border-radius: var(--m3-radius-sm);
-  border: 1px solid var(--m3-outline);
+  min-width: 0;
+  max-width: 100%;
+  min-height: 48px;
+  box-sizing: border-box;
+  padding: 0.65rem 0.9rem;
+  border-radius: var(--m3-radius-md);
+  border: 1px solid var(--m3-outline-variant);
   background: var(--m3-surface-container-lowest);
   color: var(--m3-on-surface);
-  font-size: 0.95rem;
+  font-size: 0.9375rem;
+  text-overflow: ellipsis;
 }
 
 .m3-input:focus {

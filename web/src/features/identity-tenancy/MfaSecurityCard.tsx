@@ -1,169 +1,170 @@
 "use client";
 
-import React, { useState } from "react";
-import { Button, Card, StatusBadge, TextField } from "@/ui/primitives";
-import { ApiClientError, apiRequest, type UserProfileDto } from "@/lib/api-client";
+/**
+ * SCR-008 MFA security card — POST /auth/mfa/setup
+ * {otpauth_uri, secret_masked, backup_codes}; POST /auth/mfa/confirm
+ * {totp_code}; DELETE /auth/mfa {current_password, totp_code}
+ * (disabled for Admin / platform admin).
+ */
+import { useState } from "react";
+import {
+  M3Button, M3Card, M3Chip, M3Icon, M3SafetyBanner, M3TextField,
+} from "@/components/m3";
+import { apiRequest } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth-context";
+import { useI18n } from "@/lib/i18n";
+import { L, errorMessage } from "@/features/auth/auth-api";
 
-interface Props {
-  user: UserProfileDto;
-  onSuccess: (msg: string) => void;
-  onError: (msg: string) => void;
-  onReload: () => void;
+interface MfaSetup {
+  otpauth_uri?: string;
+  secret_masked?: string;
+  backup_codes?: string[];
 }
 
-export function MfaSecurityCard({ user, onSuccess, onError, onReload }: Props) {
-  const { headersCtx, applyAuthResponse } = useAuth();
-  const [mfaSetup, setMfaSetup] = useState<{
-    otpauth_uri: string;
-    secret_masked: string;
-    backup_codes: string[];
-  } | null>(null);
-  const [totpCode, setTotpCode] = useState("");
-  const [showDisable, setShowDisable] = useState(false);
-  const [disablePassword, setDisablePassword] = useState("");
-  const [disableTotp, setDisableTotp] = useState("");
+export function MfaSecurityCard({
+  mfaEnabled, onChanged,
+}: {
+  mfaEnabled?: boolean;
+  onChanged?: () => void;
+}) {
+  const { locale } = useI18n();
+  const auth = useAuth();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [setup, setSetup] = useState<MfaSetup | null>(null);
+  const [code, setCode] = useState("");
+  const [password, setPassword] = useState("");
+  const [enabled, setEnabled] = useState(!!mfaEnabled);
+  const isAdmin = auth.user?.role === "Admin" || !!auth.user?.is_platform_admin;
 
-  async function handleSetup() {
-    onError("");
-    try {
-      const { data } = await apiRequest<{
-        otpauth_uri: string;
-        secret_masked: string;
-        backup_codes: string[];
-      }>("/auth/mfa/setup", {
-        method: "POST",
-        ctx: headersCtx(),
-        onTokenRefreshed: applyAuthResponse,
-      });
-      setMfaSetup(data);
-    } catch (err) {
-      onError(err instanceof ApiClientError ? err.problem.detail : "Could not initialize MFA");
-    }
-  }
-
-  async function handleConfirm(e: React.FormEvent) {
-    e.preventDefault();
-    onError("");
-    try {
-      await apiRequest("/auth/mfa/confirm", {
-        method: "POST",
-        ctx: headersCtx(),
-        onTokenRefreshed: applyAuthResponse,
-        body: { totp_code: totpCode },
-      });
-      setMfaSetup(null);
-      setTotpCode("");
-      onSuccess("TOTP MFA activated on your account.");
-      onReload();
-    } catch (err) {
-      onError(err instanceof ApiClientError ? err.problem.detail : "Invalid TOTP code");
-    }
-  }
-
-  async function handleDisable(e: React.FormEvent) {
-    e.preventDefault();
-    onError("");
-    try {
-      await apiRequest("/auth/mfa", {
-        method: "DELETE",
-        ctx: headersCtx(),
-        onTokenRefreshed: applyAuthResponse,
-        body: { current_password: disablePassword, totp_code: disableTotp },
-      });
-      setShowDisable(false);
-      setDisablePassword("");
-      setDisableTotp("");
-      onSuccess("MFA disabled on your account.");
-      onReload();
-    } catch (err) {
-      onError(err instanceof ApiClientError ? err.problem.detail : "Could not disable MFA");
-    }
+  async function run(fn: () => Promise<void>) {
+    setBusy(true); setError(null);
+    try { await fn(); }
+    catch (err) { setError(errorMessage(err, locale)); }
+    finally { setBusy(false); }
   }
 
   return (
-    <Card
-      title="Multi-Factor Authentication (TOTP)"
-      subtitle="RFC 6238 authenticator + 8 AEAD-encrypted backup codes"
-    >
-      <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", marginBottom: "1rem" }}>
-        <StatusBadge
-          label={user.mfa_enabled ? "MFA Enabled" : "MFA Not Enabled"}
-          tone={user.mfa_enabled ? "success" : "warning"}
-        />
+    <M3Card variant="outlined" className="p-4">
+      <div className="flex items-start gap-3">
+        <span className="grid size-10 shrink-0 place-items-center rounded-m3-full bg-primary-container text-on-primary-container">
+          <M3Icon name="shield" size={22} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-title-md text-on-surface">
+              {L(locale, "Two-Factor Auth", "المصادقة الثنائية")}
+            </h2>
+            <M3Chip variant={enabled ? "success" : "neutral"}>
+              {enabled ? L(locale, "On", "مفعّلة") : L(locale, "Off", "غير مفعّلة")}
+            </M3Chip>
+          </div>
+          <p className="pt-1 text-body-md text-on-surface-variant">
+            {L(locale,
+              "Authenticator app codes protect sign-in, even if your password leaks.",
+              "رموز تطبيق المصادقة تحمي تسجيل الدخول حتى لو تسرّبت كلمة المرور.")}
+          </p>
+        </div>
       </div>
-
-      {!mfaSetup && !showDisable && (
-        <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-          <Button variant="tonal" onClick={handleSetup}>
-            {user.mfa_enabled ? "Re-enroll TOTP Secret" : "Enable Authenticator MFA"}
-          </Button>
-          {user.mfa_enabled && user.role !== "Admin" && !user.is_platform_admin && (
-            <Button variant="outlined" onClick={() => setShowDisable(true)}>
-              Disable MFA
-            </Button>
+      {error && (
+        <div className="pt-3">
+          <M3SafetyBanner variant="critical" title={error} />
+        </div>
+      )}
+      {setup && (
+        <div className="flex flex-col gap-3 pt-4">
+          {setup.secret_masked && (
+            <p className="text-body-md text-on-surface-variant">
+              {L(locale, "Secret", "المفتاح السري")}:{" "}
+              <span dir="ltr" className="text-on-surface">{setup.secret_masked}</span>
+            </p>
+          )}
+          {setup.otpauth_uri && (
+            <p className="break-all text-body-sm text-on-surface-variant" dir="ltr">
+              {setup.otpauth_uri}
+            </p>
+          )}
+          {!!setup.backup_codes?.length && (
+            <div>
+              <p className="text-label-lg text-on-surface">
+                {L(locale, "Backup Codes", "رموز الاحتياط")}
+              </p>
+              <ul className="grid grid-cols-2 gap-1 pt-1" dir="ltr">
+                {setup.backup_codes.map((c) => (
+                  <li key={c} className="text-body-md text-on-surface-variant">{c}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <M3TextField
+            label={L(locale, "6-digit code", "الرمز المكون من 6 أرقام")}
+            leadingIcon="lock" inputMode="numeric"
+            autoComplete="one-time-code"
+            value={code} onChange={(e) => setCode(e.target.value)}
+          />
+          <M3Button fullWidth loading={busy} disabled={code.length < 6}
+            onClick={() => run(async () => {
+              await apiRequest("/auth/mfa/confirm", {
+                method: "POST", ctx: auth.headersCtx(),
+                body: { totp_code: code },
+              });
+              setEnabled(true); setSetup(null); setCode("");
+              onChanged?.();
+            })}>
+            {L(locale, "Confirm & Enable", "تأكيد وتفعيل")}
+          </M3Button>
+        </div>
+      )}
+      {!setup && !enabled && (
+        <div className="pt-4">
+          <M3Button variant="tonal" fullWidth loading={busy} icon="shield"
+            onClick={() => run(async () => {
+              const { data } = await apiRequest<MfaSetup>("/auth/mfa/setup", {
+                method: "POST", ctx: auth.headersCtx(), body: {},
+              });
+              setSetup(data);
+            })}>
+            {L(locale, "Set Up Authenticator", "إعداد تطبيق المصادقة")}
+          </M3Button>
+        </div>
+      )}
+      {!setup && enabled && (
+        <div className="flex flex-col gap-3 pt-4">
+          {isAdmin ? (
+            <M3SafetyBanner variant="warning" icon="lock"
+              title={L(locale,
+                "MFA cannot be disabled for admin accounts.",
+                "لا يمكن تعطيل المصادقة الثنائية لحسابات المسؤولين.")} />
+          ) : (
+            <>
+              <M3TextField
+                label={L(locale, "Current Password", "كلمة المرور الحالية")}
+                leadingIcon="lock" type="password"
+                autoComplete="current-password"
+                value={password} onChange={(e) => setPassword(e.target.value)}
+              />
+              <M3TextField
+                label={L(locale, "6-digit code", "الرمز المكون من 6 أرقام")}
+                leadingIcon="lock" inputMode="numeric"
+                autoComplete="one-time-code"
+                value={code} onChange={(e) => setCode(e.target.value)}
+              />
+              <M3Button variant="destructive" fullWidth loading={busy}
+                disabled={!password || code.length < 6}
+                onClick={() => run(async () => {
+                  await apiRequest("/auth/mfa", {
+                    method: "DELETE", ctx: auth.headersCtx(),
+                    body: { current_password: password, totp_code: code },
+                  });
+                  setEnabled(false); setPassword(""); setCode("");
+                  onChanged?.();
+                })}>
+                {L(locale, "Disable Two-Factor Auth", "تعطيل المصادقة الثنائية")}
+              </M3Button>
+            </>
           )}
         </div>
       )}
-
-      {mfaSetup && (
-        <form onSubmit={handleConfirm} style={{ display: "flex", flexDirection: "column", gap: "0.8rem" }}>
-          <div
-            style={{
-              fontSize: "0.82rem",
-              wordBreak: "break-all",
-              background: "var(--m3-surface-container-low)",
-              padding: "0.65rem",
-              borderRadius: "var(--m3-radius-sm)",
-            }}
-          >
-            <div><strong>Masked Secret:</strong> {mfaSetup.secret_masked}</div>
-            <div style={{ marginTop: "0.35rem" }}><strong>Provisioning URI:</strong> {mfaSetup.otpauth_uri}</div>
-          </div>
-          <div style={{ fontSize: "0.8rem" }}>
-            <strong>Save these single-use backup codes:</strong>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.35rem", marginTop: "0.35rem", fontFamily: "monospace" }}>
-              {mfaSetup.backup_codes.map((c) => (
-                <span key={c}>{c}</span>
-              ))}
-            </div>
-          </div>
-          <TextField
-            label="Confirm 6-Digit Authenticator Code"
-            required
-            maxLength={6}
-            value={totpCode}
-            onChange={(e) => setTotpCode(e.target.value)}
-          />
-          <div style={{ display: "flex", gap: "0.5rem" }}>
-            <Button type="submit">Confirm & Activate MFA</Button>
-            <Button type="button" variant="outlined" onClick={() => setMfaSetup(null)}>Cancel</Button>
-          </div>
-        </form>
-      )}
-
-      {showDisable && (
-        <form onSubmit={handleDisable} style={{ display: "flex", flexDirection: "column", gap: "0.8rem" }}>
-          <TextField
-            label="Current Password"
-            type="password"
-            required
-            value={disablePassword}
-            onChange={(e) => setDisablePassword(e.target.value)}
-          />
-          <TextField
-            label="Current 6-Digit TOTP Code"
-            required
-            maxLength={6}
-            value={disableTotp}
-            onChange={(e) => setDisableTotp(e.target.value)}
-          />
-          <div style={{ display: "flex", gap: "0.5rem" }}>
-            <Button type="submit" variant="critical">Confirm Disable MFA</Button>
-            <Button type="button" variant="outlined" onClick={() => setShowDisable(false)}>Cancel</Button>
-          </div>
-        </form>
-      )}
-    </Card>
+    </M3Card>
   );
 }

@@ -1,11 +1,23 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { apiRequest, ApiClientError } from "@/lib/api-client";
+import {
+  M3ActionMenu,
+  M3Badge,
+  M3Button,
+  M3Card,
+  M3Dialog,
+  M3Row,
+  M3SafetyBanner,
+  M3StateView,
+  M3StatusBadge,
+} from "@/components/m3";
+import { apiRequest } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth-context";
+import { humanizeApiError } from "@/lib/error-messages";
 import { useI18n } from "@/lib/i18n";
+import { useToast } from "@/lib/toast";
 import { AppShell } from "@/ui/AppShell";
-import { Banner, Button, Card, StateView, StatusBadge } from "@/ui/primitives";
 import { WorkspaceGuard } from "@/ui/WorkspaceGuard";
 import {
   CreateBranchForm,
@@ -17,7 +29,10 @@ import type { BranchDto, ClinicDto, DepartmentDto, RoomDto } from "@/features/id
 
 export default function AdminOrganizationPage() {
   const { user, activeClinicId, setActiveClinicId, headersCtx, applyAuthResponse, isHydrating } = useAuth();
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
+  const { showToast } = useToast();
+  const ar = locale === "ar";
+
   const [clinics, setClinics] = useState<ClinicDto[]>([]);
   const [branches, setBranches] = useState<BranchDto[]>([]);
   const [departments, setDepartments] = useState<DepartmentDto[]>([]);
@@ -25,7 +40,7 @@ export default function AdminOrganizationPage() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [archiveRoom, setArchiveRoom] = useState<RoomDto | null>(null);
 
   const loadAll = useCallback(async () => {
     if (!user) return;
@@ -52,11 +67,11 @@ export default function AdminOrganizationPage() {
         setRooms(rRes.data.data);
       }
     } catch (err) {
-      setError(err instanceof ApiClientError ? err.problem.detail : "Failed to load organization structure");
+      setError(humanizeApiError(err, locale).detail);
     } finally {
       setLoading(false);
     }
-  }, [activeClinicId, applyAuthResponse, headersCtx, setActiveClinicId, user]);
+  }, [activeClinicId, applyAuthResponse, headersCtx, locale, setActiveClinicId, user]);
 
   useEffect(() => {
     if (!isHydrating && user) void loadAll();
@@ -65,192 +80,206 @@ export default function AdminOrganizationPage() {
   const mutate = async (fn: () => Promise<void>, successMsg: string) => {
     setBusy(true);
     setError(null);
-    setNotice(null);
     try {
       await fn();
-      setNotice(successMsg);
+      showToast(successMsg);
       await loadAll();
     } catch (err) {
-      setError(err instanceof ApiClientError ? err.problem.detail : "Operation failed");
+      setError(humanizeApiError(err, locale).detail);
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <AppShell title={t("scr.056.title")} screenId="SCR-056">
+    <AppShell title={t("scr.056.title")}>
       <WorkspaceGuard>
-      <div style={{ display: "grid", gap: "1.25rem" }}>
-        {error && <Banner tone="critical">{error}</Banner>}
-        {notice && <Banner tone="success">{notice}</Banner>}
-        {loading && <StateView state="loading" title="Loading organization structure..." />}
+        <div className="grid gap-5">
+          {error && <M3SafetyBanner variant="critical" title={error} />}
+          {loading && <M3StateView variant="loading" title={ar ? "جارٍ تحميل هيكل العيادة…" : "Loading organization structure…"} />}
 
-        {!loading && (
-          <>
-            <Card
-              title="Clinics"
-              subtitle={
-                user?.is_platform_admin
-                  ? "PlatformAdmin mode: provision new clinic tenants or switch active clinic."
-                  : "Clinics assigned to your administrator account."
-              }
-            >
-              <div style={{ display: "grid", gap: "0.75rem", marginBottom: "1rem" }}>
-                {clinics.map((c) => (
-                  <div
-                    key={c.id}
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      padding: "0.75rem",
-                      borderRadius: "var(--m3-radius-md)",
-                      border: "1px solid var(--m3-outline-variant)",
-                    }}
-                  >
-                    <div>
-                      <strong>{c.name}</strong> · <span dir="rtl">{c.name_ar}</span>
-                      <div style={{ fontSize: "0.8rem", color: "var(--m3-on-surface-variant)" }}>
-                        /{c.slug} · {c.default_timezone} · {c.default_currency}
-                      </div>
-                    </div>
-                    <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
-                      <StatusBadge label={c.status} tone={c.status === "Active" ? "success" : "warning"} />
-                      <Button
-                        variant={activeClinicId === c.id ? "filled" : "tonal"}
-                        onClick={() => setActiveClinicId(c.id)}
-                      >
-                        {activeClinicId === c.id ? "Active" : "Select"}
-                      </Button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-              {user?.is_platform_admin && (
-                <CreateClinicForm
+          {!loading && (
+            <>
+              <M3Card variant="outlined" title={ar ? `العيادات (${clinics.length})` : `Clinics (${clinics.length})`}>
+                <div className="mb-4 grid gap-3">
+                  {clinics.map((c) => (
+                    <M3Row
+                      key={c.id}
+                      icon="apartment"
+                      title={`${c.name}${c.name_ar ? ` · ${c.name_ar}` : ""}`}
+                      detail={`/${c.slug} · ${c.default_timezone} · ${c.default_currency}`}
+                      status={<M3StatusBadge status={c.status} locale={locale} />}
+                      actions={
+                        <M3Button
+                          variant={activeClinicId === c.id ? "filled" : "tonal"}
+                          onClick={() => {
+                            setActiveClinicId(c.id);
+                            showToast(ar ? `تم التبديل إلى ${c.name}` : `Switched active clinic to ${c.name}`);
+                          }}
+                        >
+                          {activeClinicId === c.id ? (ar ? "نشط" : "Active") : ar ? "تحديد" : "Select"}
+                        </M3Button>
+                      }
+                    />
+                  ))}
+                </div>
+                {user?.is_platform_admin && (
+                  <CreateClinicForm
+                    busy={busy}
+                    onSubmit={(payload) =>
+                      mutate(
+                        async () => {
+                          await apiRequest("/admin/clinics", {
+                            method: "POST",
+                            body: payload,
+                            ctx: headersCtx(),
+                            onTokenRefreshed: applyAuthResponse,
+                          });
+                        },
+                        ar ? "تم إنشاء العيادة بنجاح" : "Clinic tenant provisioned",
+                      )
+                    }
+                  />
+                )}
+              </M3Card>
+
+              <M3Card variant="outlined" title={ar ? `الفروع (${branches.length})` : `Branches (${branches.length})`}>
+                <div className="mb-4 grid gap-2.5">
+                  {branches.map((b) => (
+                    <M3Row
+                      key={b.id}
+                      icon="apartment"
+                      title={`${b.name} (${b.code})`}
+                      detail={`${b.city ?? "Virtual"} · ${b.timezone}`}
+                      status={<M3Badge tone="neutral">{b.branch_type}</M3Badge>}
+                    />
+                  ))}
+                </div>
+                <CreateBranchForm
                   busy={busy}
                   onSubmit={(payload) =>
                     mutate(
                       async () => {
-                        await apiRequest("/admin/clinics", {
+                        await apiRequest("/admin/branches", {
                           method: "POST",
                           body: payload,
                           ctx: headersCtx(),
                           onTokenRefreshed: applyAuthResponse,
                         });
                       },
-                      "Clinic tenant provisioned.",
+                      ar ? "تمت إضافة الفرع" : "Branch created",
                     )
                   }
                 />
-              )}
-            </Card>
+              </M3Card>
 
-            <Card title={`Branches (${branches.length})`} subtitle="Physical, virtual, and hybrid branch locations with IANA timezones.">
-              <div style={{ display: "grid", gap: "0.5rem", marginBottom: "1rem" }}>
-                {branches.map((b) => (
-                  <div key={b.id} style={{ display: "flex", justifyContent: "space-between", padding: "0.6rem 0.75rem", borderBottom: "1px solid var(--m3-outline-variant)" }}>
-                    <span><strong>{b.name}</strong> ({b.code}) — {b.city ?? "Virtual"} · {b.timezone}</span>
-                    <StatusBadge label={b.branch_type} tone="neutral" />
-                  </div>
-                ))}
-              </div>
-              <CreateBranchForm
-                busy={busy}
-                onSubmit={(payload) =>
-                  mutate(
-                    async () => {
-                      await apiRequest("/admin/branches", {
-                        method: "POST",
-                        body: payload,
-                        ctx: headersCtx(),
-                        onTokenRefreshed: applyAuthResponse,
-                      });
-                    },
-                    "Branch created.",
-                  )
-                }
-              />
-            </Card>
+              <M3Card variant="outlined" title={ar ? `الأقسام التخصصية (${departments.length})` : `Departments (${departments.length})`}>
+                <div className="mb-4 flex flex-wrap gap-2">
+                  {departments.map((d) => (
+                    <M3Badge key={d.id} tone="primary">
+                      {d.name} ({d.specialty_code})
+                    </M3Badge>
+                  ))}
+                </div>
+                <CreateDepartmentForm
+                  branches={branches}
+                  busy={busy}
+                  onSubmit={(payload) =>
+                    mutate(
+                      async () => {
+                        await apiRequest("/admin/departments", {
+                          method: "POST",
+                          body: payload,
+                          ctx: headersCtx(),
+                          onTokenRefreshed: applyAuthResponse,
+                        });
+                      },
+                      ar ? "تمت إضافة القسم" : "Department created",
+                    )
+                  }
+                />
+              </M3Card>
 
-            <Card title={`Departments (${departments.length})`} subtitle="Clinical specialties scoped per branch.">
-              <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", marginBottom: "1rem" }}>
-                {departments.map((d) => (
-                  <StatusBadge key={d.id} label={`${d.name} (${d.specialty_code})`} />
-                ))}
-              </div>
-              <CreateDepartmentForm
-                branches={branches}
-                busy={busy}
-                onSubmit={(payload) =>
-                  mutate(
-                    async () => {
-                      await apiRequest("/admin/departments", {
-                        method: "POST",
-                        body: payload,
-                        ctx: headersCtx(),
-                        onTokenRefreshed: applyAuthResponse,
-                      });
-                    },
-                    "Department created.",
-                  )
-                }
-              />
-            </Card>
-
-            <Card title={`Rooms (${rooms.length})`} subtitle="Physical consultation & procedure rooms (soft-deletable).">
-              <div style={{ display: "grid", gap: "0.5rem", marginBottom: "1rem" }}>
-                {rooms.map((r) => (
-                  <div key={r.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0.6rem 0.75rem", borderBottom: "1px solid var(--m3-outline-variant)" }}>
-                    <span>
-                      <strong>{r.room_number}</strong> · {r.name} ({r.room_type}{r.floor ? `, ${r.floor}` : ""})
-                    </span>
-                    <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
-                      <StatusBadge label={r.operational_status} tone={r.operational_status === "Available" ? "success" : "warning"} />
-                      <Button
-                        variant="outlined"
-                        disabled={busy}
-                        onClick={() =>
-                          mutate(
-                            async () => {
-                              await apiRequest(`/admin/rooms/${r.id}`, {
-                                method: "DELETE",
-                                ctx: headersCtx(),
-                                onTokenRefreshed: applyAuthResponse,
-                              });
+              <M3Card variant="outlined" title={ar ? `الغرف (${rooms.length})` : `Rooms (${rooms.length})`}>
+                <div className="mb-4 grid gap-3">
+                  {rooms.map((r) => (
+                    <M3Row
+                      key={r.id}
+                      icon="meeting_room"
+                      title={`${r.room_number} · ${r.name}`}
+                      detail={`${r.room_type}${r.floor ? ` · ${r.floor}` : ""}`}
+                      status={<M3StatusBadge status={r.operational_status === "Available" ? "Active" : "Pending"} locale={locale} />}
+                      menu={
+                        <M3ActionMenu
+                          ariaLabel={ar ? `إجراءات غرفة ${r.room_number}` : `Actions for room ${r.room_number}`}
+                          items={[
+                            {
+                              id: "archive",
+                              label: ar ? "أرشفة الغرفة" : "Archive Room",
+                              icon: "delete",
+                              danger: true,
+                              disabled: busy,
+                              onClick: () => setArchiveRoom(r),
                             },
-                            `Room ${r.room_number} archived.`,
-                          )
-                        }
-                      >
-                        Archive
-                      </Button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-              <CreateRoomForm
-                branches={branches}
-                departments={departments}
-                busy={busy}
-                onSubmit={(payload) =>
-                  mutate(
-                    async () => {
-                      await apiRequest("/admin/rooms", {
-                        method: "POST",
-                        body: payload,
-                        ctx: headersCtx(),
-                        onTokenRefreshed: applyAuthResponse,
-                      });
-                    },
-                    "Room provisioned.",
-                  )
-                }
-              />
-            </Card>
-          </>
-        )}
-      </div>
+                          ]}
+                        />
+                      }
+                    />
+                  ))}
+                </div>
+                <CreateRoomForm
+                  branches={branches}
+                  departments={departments}
+                  busy={busy}
+                  onSubmit={(payload) =>
+                    mutate(
+                      async () => {
+                        await apiRequest("/admin/rooms", {
+                          method: "POST",
+                          body: payload,
+                          ctx: headersCtx(),
+                          onTokenRefreshed: applyAuthResponse,
+                        });
+                      },
+                      ar ? "تمت إضافة الغرفة" : "Room provisioned",
+                    )
+                  }
+                />
+              </M3Card>
+            </>
+          )}
+        </div>
+
+        <M3Dialog
+          open={archiveRoom !== null}
+          onClose={() => setArchiveRoom(null)}
+          icon="delete"
+          destructive
+          title={ar ? "أرشفة الغرفة؟" : "Archive Room?"}
+          confirmLabel={ar ? "أرشفة" : "Archive"}
+          cancelLabel={ar ? "إلغاء" : "Cancel"}
+          onConfirm={() => {
+            if (!archiveRoom) return;
+            const target = archiveRoom;
+            setArchiveRoom(null);
+            void mutate(
+              async () => {
+                await apiRequest(`/admin/rooms/${target.id}`, {
+                  method: "DELETE",
+                  ctx: headersCtx(),
+                  onTokenRefreshed: applyAuthResponse,
+                });
+              },
+              ar ? `تمت أرشفة الغرفة ${target.room_number}` : `Room ${target.room_number} archived`,
+            );
+          }}
+        >
+          <p>
+            {ar
+              ? `أرشفة الغرفة ${archiveRoom?.room_number} (${archiveRoom?.name}) تزيلها من قائمة الغرف المتاحة للحجز الجديد.`
+              : `Archiving room ${archiveRoom?.room_number} (${archiveRoom?.name}) removes it from new check-ins while preserving past encounter history.`}
+          </p>
+        </M3Dialog>
       </WorkspaceGuard>
     </AppShell>
   );

@@ -1,6 +1,5 @@
-import { getScreenSpec } from "@/lib/screen-registry";
-import { ScreenPlaceholder } from "@/ui/ScreenPlaceholder";
+import { PatientAsyncVisitsScreen } from "@/features/patient/PatientTelemedScreens";
 
-export default function ScreenSCR018Page() {
-  return <ScreenPlaceholder screen={getScreenSpec("SCR-018")} />;
+export default function PatientAsyncVisitsPage() {
+  return <PatientAsyncVisitsScreen />;
 }

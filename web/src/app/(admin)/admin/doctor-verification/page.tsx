@@ -91,7 +91,7 @@ export default function DoctorVerificationQueuePage() {
   return (
     <AppShell title={t("scr.057.title")} screenId="SCR-057">
       <WorkspaceGuard requireClinic>
-      <div style={{ display: "grid", gap: "1rem" }}>
+      <div className="grid min-w-0 grid-cols-1 gap-4">
         {error && <Banner tone="critical">{error}</Banner>}
         {notice && <Banner tone="success">{notice}</Banner>}
 
@@ -116,7 +116,11 @@ export default function DoctorVerificationQueuePage() {
 
         {!loading &&
           doctors.map((doc) => (
-            <Card key={doc.id} title={`Dr. ${doc.full_name}`} subtitle={`${doc.license_issuing_authority} #${doc.license_number} · Expires ${doc.license_expires_at}`}>
+            <Card
+              key={doc.id}
+              title={/^Dr\.?\s+/i.test(doc.full_name) ? doc.full_name : `Dr. ${doc.full_name}`}
+              subtitle={`${doc.license_issuing_authority} #${doc.license_number} · Expires ${doc.license_expires_at}`}
+            >
               <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", marginBottom: "0.75rem" }}>
                 <StatusBadge
                   label={doc.verification_status}
@@ -138,19 +142,21 @@ export default function DoctorVerificationQueuePage() {
                 <Banner tone="warning">Previous rejection: {doc.verification_rejection_reason}</Banner>
               )}
 
-              <div style={{ display: "grid", gridTemplateColumns: "1fr auto auto", gap: "0.75rem", alignItems: "end", marginTop: "0.75rem" }}>
+              <div className="mt-3 grid min-w-0 grid-cols-1 items-end gap-3 @min-[640px]:grid-cols-[1fr_auto_auto]">
                 <TextField
                   label="Rejection Reason (mandatory if rejecting)"
                   placeholder="e.g., SCFHS license scan unreadable or expired"
                   value={reasons[doc.id] ?? ""}
                   onChange={(e) => setReasons((prev) => ({ ...prev, [doc.id]: e.target.value }))}
                 />
-                <Button variant="filled" disabled={busyId === doc.id} onClick={() => handleApprove(doc.id)}>
-                  Approve
-                </Button>
-                <Button variant="critical" disabled={busyId === doc.id} onClick={() => handleReject(doc.id)}>
-                  Reject
-                </Button>
+                <div className="flex flex-wrap gap-2 @min-[640px]:contents">
+                  <Button variant="filled" disabled={busyId === doc.id} onClick={() => handleApprove(doc.id)}>
+                    Approve
+                  </Button>
+                  <Button variant="critical" disabled={busyId === doc.id} onClick={() => handleReject(doc.id)}>
+                    Reject
+                  </Button>
+                </div>
               </div>
             </Card>
           ))}

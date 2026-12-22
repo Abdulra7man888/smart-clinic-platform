@@ -1,6 +1,4 @@
-import { getScreenSpec } from "@/lib/screen-registry";
-import { ScreenPlaceholder } from "@/ui/ScreenPlaceholder";
-
-export default function ScreenSCR054Page() {
-  return <ScreenPlaceholder screen={getScreenSpec("SCR-054")} />;
+import { BillingPricingScreen } from "@/features/billing-insurance/BillingScreens";
+export default function BillingPricingPage() {
+  return <BillingPricingScreen />;
 }

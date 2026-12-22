@@ -1,6 +1,4 @@
-import { getScreenSpec } from "@/lib/screen-registry";
-import { ScreenPlaceholder } from "@/ui/ScreenPlaceholder";
-
-export default function ScreenSCR061Page() {
-  return <ScreenPlaceholder screen={getScreenSpec("SCR-061")} />;
+import { AdminBreakGlassReviewScreen } from "@/features/admin/AdminGovernanceScreens";
+export default function AdminBreakGlassPage() {
+  return <AdminBreakGlassReviewScreen />;
 }

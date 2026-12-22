@@ -33,7 +33,7 @@ export function ClinicPolicyForm({
           retention_years_financial: Number(financialYrs),
         });
       }}
-      style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: "0.9rem" }}
+      className="grid min-w-0 grid-cols-1 gap-3.5 @min-[560px]:grid-cols-2 @min-[900px]:grid-cols-3"
     >
       <TextField label="Free Cancellation Window (hrs)" type="number" min={0} value={freeWindow} onChange={(e) => setFreeWindow(e.target.value)} />
       <TextField label="No-Show Grace (mins)" type="number" min={0} value={graceMins} onChange={(e) => setGraceMins(e.target.value)} />
@@ -41,7 +41,7 @@ export function ClinicPolicyForm({
       <TextField label="Break-Glass TTL (15–60 mins)" type="number" min={15} max={60} value={bgTtl} onChange={(e) => setBgTtl(e.target.value)} />
       <TextField label="Clinical Retention (yrs ≥ 5)" type="number" min={5} value={clinicalYrs} onChange={(e) => setClinicalYrs(e.target.value)} />
       <TextField label="Financial Retention (yrs ≥ 5)" type="number" min={5} value={financialYrs} onChange={(e) => setFinancialYrs(e.target.value)} />
-      <div style={{ gridColumn: "1 / -1" }}>
+      <div className="col-span-full">
         <Button type="submit" disabled={busy}>Save Governance Settings</Button>
       </div>
     </form>
@@ -89,11 +89,11 @@ export function PublishConsentForm({
         setBody("");
         setBodyAr("");
       }}
-      style={{ display: "grid", gap: "0.75rem" }}
+      className="grid min-w-0 grid-cols-1 gap-3"
     >
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "0.75rem" }}>
-        <label style={{ display: "flex", flexDirection: "column", gap: "0.35rem", fontSize: "0.875rem" }}>
-          <span style={{ fontWeight: 600, color: "var(--m3-on-surface-variant)" }}>Consent Type</span>
+      <div className="grid min-w-0 grid-cols-1 gap-3 @min-[560px]:grid-cols-2">
+        <label className="flex min-w-0 flex-col gap-1.5 text-body-sm">
+          <span className="text-label-sm uppercase tracking-[0.5px] text-on-surface-variant">Consent Type</span>
           <select className="m3-input" value={consentType} onChange={(e) => setConsentType(e.target.value)}>
             <option value="Telemedicine">Telemedicine</option>
             <option value="PrivacyPolicy">PrivacyPolicy</option>

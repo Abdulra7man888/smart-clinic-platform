@@ -107,13 +107,17 @@ export default function ReceptionMasterCalendarPage() {
   return (
     <AppShell title={t("scr.044.title")} screenId="SCR-044">
       <WorkspaceGuard requireClinic>
-        <div style={{ display: "grid", gap: "1.25rem" }}>
+        <div className="grid min-w-0 grid-cols-1 gap-5">
           {error && <Banner tone="critical">{error}</Banner>}
           {notice && <Banner tone="success">{notice}</Banner>}
 
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "0.75rem", flexWrap: "wrap" }}>
-            <div style={{ display: "flex", gap: "0.6rem", alignItems: "center", flexWrap: "wrap" }}>
-              <select className="m3-input" value={branchId} onChange={(e) => setBranchId(e.target.value)}>
+          <div className="flex min-w-0 flex-wrap items-center justify-between gap-3">
+            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+              <select
+                className="m3-input w-full @min-[560px]:w-auto @min-[560px]:min-w-[200px]"
+                value={branchId}
+                onChange={(e) => setBranchId(e.target.value)}
+              >
                 {branches.map((b) => (
                   <option key={b.id} value={b.id}>
                     {b.name}
@@ -122,18 +126,20 @@ export default function ReceptionMasterCalendarPage() {
               </select>
               <input
                 type="date"
-                className="m3-input"
+                className="m3-input w-full @min-[560px]:w-auto"
                 value={baseDate}
                 onChange={(e) => setBaseDate(e.target.value)}
               />
-              <Button variant={viewMode === "day" ? "filled" : "outlined"} onClick={() => setViewMode("day")}>
-                Day
-              </Button>
-              <Button variant={viewMode === "week" ? "filled" : "outlined"} onClick={() => setViewMode("week")}>
-                Week
-              </Button>
+              <div className="flex flex-wrap gap-2">
+                <Button variant={viewMode === "day" ? "filled" : "outlined"} onClick={() => setViewMode("day")}>
+                  Day
+                </Button>
+                <Button variant={viewMode === "week" ? "filled" : "outlined"} onClick={() => setViewMode("week")}>
+                  Week
+                </Button>
+              </div>
             </div>
-            <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+            <div className="flex flex-wrap gap-2">
               <Link href="/reception/book">
                 <Button>+ Assisted / Walk-In Book</Button>
               </Link>

@@ -60,11 +60,11 @@ export function CreateScheduleTemplateForm({
           is_active: true,
         });
       }}
-      style={{ display: "grid", gap: "0.75rem" }}
+      className="grid min-w-0 grid-cols-1 gap-3"
     >
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "0.75rem" }}>
-        <label style={{ display: "flex", flexDirection: "column", gap: "0.35rem", fontSize: "0.875rem" }}>
-          <span style={{ fontWeight: 600, color: "var(--m3-on-surface-variant)" }}>Branch</span>
+      <div className="grid min-w-0 grid-cols-1 gap-3 @min-[560px]:grid-cols-2 @min-[900px]:grid-cols-3">
+        <label className="flex min-w-0 flex-col gap-1.5 text-body-sm">
+          <span className="text-label-sm uppercase tracking-[0.5px] text-on-surface-variant">Branch</span>
           <select
             className="m3-input"
             value={effectiveBranchId}
@@ -79,8 +79,8 @@ export function CreateScheduleTemplateForm({
           </select>
         </label>
 
-        <label style={{ display: "flex", flexDirection: "column", gap: "0.35rem", fontSize: "0.875rem" }}>
-          <span style={{ fontWeight: 600, color: "var(--m3-on-surface-variant)" }}>Day of Week</span>
+        <label className="flex min-w-0 flex-col gap-1.5 text-body-sm">
+          <span className="text-label-sm uppercase tracking-[0.5px] text-on-surface-variant">Day of Week</span>
           <select
             className="m3-input"
             value={dayOfWeek}
@@ -164,11 +164,11 @@ export function CreateScheduleOverrideForm({
         });
         setReason("");
       }}
-      style={{ display: "grid", gap: "0.75rem" }}
+      className="grid min-w-0 grid-cols-1 gap-3"
     >
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: "0.75rem" }}>
-        <label style={{ display: "flex", flexDirection: "column", gap: "0.35rem", fontSize: "0.875rem" }}>
-          <span style={{ fontWeight: 600, color: "var(--m3-on-surface-variant)" }}>Override Type</span>
+      <div className="grid min-w-0 grid-cols-1 gap-3 @min-[560px]:grid-cols-2">
+        <label className="flex min-w-0 flex-col gap-1.5 text-body-sm">
+          <span className="text-label-sm uppercase tracking-[0.5px] text-on-surface-variant">Override Type</span>
           <select
             className="m3-input"
             value={isAvailable ? "extra" : "block"}
@@ -179,8 +179,8 @@ export function CreateScheduleOverrideForm({
           </select>
         </label>
 
-        <label style={{ display: "flex", flexDirection: "column", gap: "0.35rem", fontSize: "0.875rem" }}>
-          <span style={{ fontWeight: 600, color: "var(--m3-on-surface-variant)" }}>Branch Scope</span>
+        <label className="flex min-w-0 flex-col gap-1.5 text-body-sm">
+          <span className="text-label-sm uppercase tracking-[0.5px] text-on-surface-variant">Branch Scope</span>
           <select className="m3-input" value={branchId} onChange={(e) => setBranchId(e.target.value)}>
             <option value="">All Branches</option>
             {branches.map((b) => (

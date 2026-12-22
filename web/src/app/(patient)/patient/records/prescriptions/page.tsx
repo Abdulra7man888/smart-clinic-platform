@@ -1,6 +1,5 @@
-import { getScreenSpec } from "@/lib/screen-registry";
-import { ScreenPlaceholder } from "@/ui/ScreenPlaceholder";
+import { PatientPrescriptionsScreen } from "@/features/patient/PatientRecordsBillingScreens";
 
-export default function ScreenSCR022Page() {
-  return <ScreenPlaceholder screen={getScreenSpec("SCR-022")} />;
+export default function PatientPrescriptionsPage() {
+  return <PatientPrescriptionsScreen />;
 }

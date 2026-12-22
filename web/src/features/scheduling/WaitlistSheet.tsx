@@ -1,108 +1,98 @@
 "use client";
-
-import React, { useState } from "react";
-import { apiRequest, ApiClientError } from "@/lib/api-client";
+/** SCR-012 Sheet — Join Waitlist (Figma 157:1711 / dark 157:1724). */
+import { useState } from "react";
+import {
+  M3BottomSheet, M3Button, M3SegmentedButton, M3TextField,
+} from "@/components/m3";
+import { apiRequest } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth-context";
-import { Banner, Button, TextField } from "@/ui/primitives";
-import { addDaysIso, toIsoDate, type VisitType, type WaitlistEntryDto } from "./types";
+import { useI18n } from "@/lib/i18n";
+import { L, errorMessage } from "@/features/auth/auth-api";
+import { toIsoDate, type VisitType, type WaitlistEntryDto } from "./types";
 
-export function WaitlistSheet({
-  clinicId,
-  branchId,
-  doctorId,
-  defaultVisitType = "Video",
-  onJoined,
-}: {
-  clinicId: string;
-  branchId: string;
-  doctorId: string;
-  defaultVisitType?: VisitType;
+export interface WaitlistSheetProps {
+  open: boolean; onClose: () => void;
+  clinicId?: string | null; branchId?: string | null; doctorId: string;
+  doctorName?: string; defaultVisitType?: VisitType | string;
   onJoined?: (entry: WaitlistEntryDto) => void;
-}) {
-  const { user, headersCtx, applyAuthResponse } = useAuth();
-  const [visitType, setVisitType] = useState<VisitType>(defaultVisitType);
-  const [dateFrom, setDateFrom] = useState(() => toIsoDate(new Date()));
-  const [dateTo, setDateTo] = useState(() => addDaysIso(toIsoDate(new Date()), 7));
-  const [windowPref, setWindowPref] = useState("Any");
+}
+export function WaitlistSheet(props: WaitlistSheetProps) {
+  const auth = useAuth(); const { locale } = useI18n();
+  const [visitType, setVisitType] = useState<string>(
+    String(props.defaultVisitType ?? "Video"));
+  const [from, setFrom] = useState(toIsoDate(new Date()));
+  const [to, setTo] = useState("");
+  const [window_, setWindow] = useState("Any");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [joinedEntry, setJoinedEntry] = useState<WaitlistEntryDto | null>(null);
-
-  if (!user) {
-    return (
-      <Banner tone="info">
-        Sign in as a Patient to join this doctor&apos;s waitlist for automatic slot-release alerts.
-      </Banner>
-    );
+  const [done, setDone] = useState(false);
+  async function submit() {
+    setBusy(true); setError(null);
+    try {
+      const { data } = await apiRequest<WaitlistEntryDto>("/waitlist", {
+        method: "POST", ctx: auth.headersCtx(),
+        body: {
+          clinic_id: props.clinicId ?? auth.activeClinicId,
+          branch_id: props.branchId ?? null,
+          doctor_id: props.doctorId,
+          preferred_visit_type: visitType,
+          preferred_date_from: from,
+          preferred_date_to: to || from,
+          preferred_time_window: window_,
+        },
+      });
+      setDone(true); props.onJoined?.(data);
+    } catch (e) { setError(errorMessage(e, locale)); }
+    finally { setBusy(false); }
   }
-
   return (
-    <form
-      onSubmit={async (e) => {
-        e.preventDefault();
-        setBusy(true);
-        setError(null);
-        try {
-          const res = await apiRequest<WaitlistEntryDto>("/waitlist", {
-            method: "POST",
-            body: {
-              clinic_id: clinicId,
-              branch_id: branchId,
-              doctor_id: doctorId,
-              preferred_visit_type: visitType,
-              preferred_date_from: dateFrom,
-              preferred_date_to: dateTo,
-              preferred_time_window: windowPref,
-            },
-            ctx: headersCtx(),
-            onTokenRefreshed: applyAuthResponse,
-          });
-          setJoinedEntry(res.data);
-          onJoined?.(res.data);
-        } catch (err) {
-          setError(err instanceof ApiClientError ? err.problem.detail : "Failed to join waitlist");
-        } finally {
-          setBusy(false);
-        }
-      }}
-      style={{ display: "grid", gap: "0.75rem" }}
-    >
-      {error && <Banner tone="critical">{error}</Banner>}
-      {joinedEntry && (
-        <Banner tone="success">
-          Waitlist enrollment confirmed! You will receive a 30-minute priority offer if a matching slot opens.
-        </Banner>
-      )}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: "0.75rem" }}>
-        <label style={{ display: "flex", flexDirection: "column", gap: "0.35rem", fontSize: "0.875rem" }}>
-          <span style={{ fontWeight: 600, color: "var(--m3-on-surface-variant)" }}>Visit Type</span>
-          <select
-            className="m3-input"
-            value={visitType}
-            onChange={(e) => setVisitType(e.target.value as VisitType)}
-          >
-            <option value="Video">Video</option>
-            <option value="AudioOnly">Audio Only</option>
-            <option value="InPerson">In-Person</option>
-          </select>
-        </label>
-        <TextField label="From Date" type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} required />
-        <TextField label="To Date" type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} required />
-        <label style={{ display: "flex", flexDirection: "column", gap: "0.35rem", fontSize: "0.875rem" }}>
-          <span style={{ fontWeight: 600, color: "var(--m3-on-surface-variant)" }}>Time Preference</span>
-          <select className="m3-input" value={windowPref} onChange={(e) => setWindowPref(e.target.value)}>
-            <option value="Any">Any time</option>
-            <option value="Morning">Morning</option>
-            <option value="Afternoon">Afternoon</option>
-            <option value="Evening">Evening</option>
-          </select>
-        </label>
+    <M3BottomSheet open={props.open} onClose={props.onClose}
+      title={L(locale, "Join Waitlist", "الانضمام لقائمة الانتظار")}>
+      <div className="flex flex-col gap-4">
+        {props.doctorName && <p className="text-body-md text-on-surface-variant">
+          {props.doctorName}</p>}
+        {done ? (
+          <>
+            <p className="text-body-lg text-on-surface">
+              {L(locale, "You're on the waitlist. We'll notify you when a slot opens.",
+                "أنت الآن في قائمة الانتظار. سنعلمك عند توفر موعد.")}</p>
+            <M3Button fullWidth onClick={props.onClose}>
+              {L(locale, "Done", "تم")}</M3Button>
+          </>
+        ) : (
+          <>
+            <M3SegmentedButton ariaLabel={L(locale, "Visit type", "نوع الزيارة")}
+              value={visitType} onChange={(v) => setVisitType(String(v))}
+              segments={[
+                { value: "Video", label: L(locale, "Video", "مرئي") },
+                { value: "InClinic", label: L(locale, "In-Clinic", "حضوري") },
+                { value: "Audio", label: L(locale, "Audio", "صوتي") },
+              ]} />
+            <div className="grid grid-cols-1 gap-3 @min-[380px]:grid-cols-2">
+              <M3TextField label={L(locale, "From date", "من تاريخ")} type="date"
+                value={from} onChange={(e) => setFrom(e.target.value)} />
+              <M3TextField label={L(locale, "To date", "إلى تاريخ")} type="date"
+                value={to} onChange={(e) => setTo(e.target.value)} />
+            </div>
+            <M3SegmentedButton ariaLabel={L(locale, "Preferred time", "الوقت المفضل")}
+              value={window_} onChange={(v) => setWindow(String(v))}
+              segments={[
+                { value: "Any", label: L(locale, "Any time", "أي وقت") },
+                { value: "Morning", label: L(locale, "Morning", "صباحًا") },
+                { value: "Afternoon", label: L(locale, "Afternoon", "ظهرًا") },
+                { value: "Evening", label: L(locale, "Evening", "مساءً") },
+              ]} />
+            {error && <p role="alert" className="text-body-md text-error">{error}</p>}
+            <div className="flex gap-3">
+              <M3Button variant="outlined" fullWidth onClick={props.onClose}>
+                {L(locale, "Cancel", "إلغاء")}</M3Button>
+              <M3Button fullWidth loading={busy} onClick={() => void submit()}>
+                {L(locale, "Submit", "إرسال")}</M3Button>
+            </div>
+          </>
+        )}
       </div>
-      <div>
-        <Button type="submit" variant="tonal" disabled={busy}>
-          {busy ? "Joining Waitlist..." : "Join Auto-Backfill Waitlist"}
-        </Button>
-      </div>
-    </form>
+    </M3BottomSheet>
   );
 }
+export default WaitlistSheet;

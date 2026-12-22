@@ -61,14 +61,17 @@ export default function DoctorCredentialsPage() {
   return (
     <AppShell title={t("scr.040.title")} screenId="SCR-040">
       <WorkspaceGuard>
-      <div style={{ display: "grid", gap: "1.25rem" }}>
+      <div className="grid min-w-0 grid-cols-1 gap-5">
         {error && <Banner tone="critical">{error}</Banner>}
         {notice && <Banner tone="success">{notice}</Banner>}
         {loading && <StateView state="loading" title="Loading doctor profile..." />}
 
         {!loading && doctor && (
           <>
-            <Card title={`Dr. ${doctor.full_name}`} subtitle="Manage your public bilingual profile and real-time availability.">
+            <Card
+              title={/^Dr\.?\s+/i.test(doctor.full_name) ? doctor.full_name : `Dr. ${doctor.full_name}`}
+              subtitle="Manage your public bilingual profile and real-time availability."
+            >
               <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap", marginBottom: "1rem" }}>
                 <StatusBadge
                   label={`Status: ${doctor.verification_status}`}
@@ -163,13 +166,13 @@ export default function DoctorCredentialsPage() {
                     setBusy(false);
                   }
                 }}
-                style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "0.75rem" }}
+                className="grid min-w-0 grid-cols-1 gap-3 @min-[560px]:grid-cols-2"
               >
                 <TextField label="License Number" value={licenseNumber} onChange={(e) => setLicenseNumber(e.target.value)} required />
                 <TextField label="Issuing Authority" value={authority} onChange={(e) => setAuthority(e.target.value)} required />
                 <TextField label="Expiration Date" type="date" value={expiresAt} onChange={(e) => setExpiresAt(e.target.value)} required />
                 <TextField label="Uploaded Document Key (S3/MinIO)" value={docKey} onChange={(e) => setDocKey(e.target.value)} required />
-                <div style={{ gridColumn: "1 / -1" }}>
+                <div className="col-span-full">
                   <Button type="submit" variant="tonal" disabled={busy}>Submit for Verification</Button>
                 </div>
               </form>
