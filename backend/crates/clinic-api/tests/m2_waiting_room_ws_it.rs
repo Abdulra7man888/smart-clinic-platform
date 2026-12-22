@@ -318,19 +318,26 @@ async fn waiting_room_nurse_readiness_admission_and_leave_queue_e2e() {
                     })),
                 )
                 .await;
-            assert_eq!(ck.status, StatusCode::CREATED);
+            assert_eq!(ck.status, StatusCode::CREATED, "checkout: {}", ck.body);
             let appt_id = Uuid::parse_str(ck.body["appointment"]["id"].as_str().unwrap()).unwrap();
             let inv_id = Uuid::parse_str(ck.body["invoice"]["id"].as_str().unwrap()).unwrap();
+            let total = ck.body["invoice"]["patient_responsibility_amount"]
+                .as_f64()
+                .expect("patient_responsibility_amount");
             let pay = h_ref
                 .request(
                     Method::POST,
                     &format!("/api/v1/invoices/{inv_id}/payments"),
                     Some(&tok),
                     &[("Idempotency-Key", &format!("wr-pay-{}", Uuid::now_v7()))],
-                    Some(json!({ "method": "Mada", "source_token": "tok_ok" })),
+                    Some(json!({
+                        "payment_method": "Mada",
+                        "amount": total,
+                        "gateway_source_token": "tok_test_mada_ok",
+                    })),
                 )
                 .await;
-            assert_eq!(pay.status, StatusCode::CREATED);
+            assert_eq!(pay.status, StatusCode::CREATED, "pay: {}", pay.body);
             let ci = h_ref
                 .request(
                     Method::POST,
@@ -340,7 +347,7 @@ async fn waiting_room_nurse_readiness_admission_and_leave_queue_e2e() {
                     Some(json!({ "device_check_passed": true })),
                 )
                 .await;
-            assert_eq!(ci.status, StatusCode::OK);
+            assert_eq!(ci.status, StatusCode::OK, "check-in: {}", ci.body);
             let entry_id = Uuid::parse_str(ci.body["id"].as_str().unwrap()).unwrap();
             (tok, appt_id, entry_id)
         }
