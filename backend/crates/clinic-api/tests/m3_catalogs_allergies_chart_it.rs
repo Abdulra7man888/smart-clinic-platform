@@ -281,15 +281,13 @@ async fn m3_s1_clinical_catalogs_allergies_chart_and_timeline_e2e() {
         r#"
         INSERT INTO appointments (
             clinic_id, branch_id, department_id, patient_id, doctor_id,
-            appointment_number, visit_type, status, booking_channel,
-            scheduled_start_at, scheduled_end_at, buffer_end_at,
-            created_by_user_id
+            booked_by_user_id, appointment_number, visit_type, status, booking_channel,
+            scheduled_start_at, scheduled_end_at, buffer_end_at, occupied_range
         )
         VALUES (
             $1, $2, $3, $4, $5,
-            $6, 'Video'::visit_type, 'InProgress'::appointment_status, 'PatientPortal'::booking_channel,
-            $7, $8, $8,
-            $9
+            $6, $7, 'Video'::visit_type, 'InProgress'::appointment_status, 'PatientPortal'::booking_channel,
+            $8, $9, $9, tstzrange($8, $9, '[)')
         )
         RETURNING id
         "#,
@@ -299,10 +297,10 @@ async fn m3_s1_clinical_catalogs_allergies_chart_and_timeline_e2e() {
     .bind(fix_a.department_id)
     .bind(patient_id)
     .bind(fix_a.doctor_id)
+    .bind(fix_a.doctor_user_id)
     .bind(format!("APT-{suffix}"))
     .bind(appt_start)
     .bind(appt_end)
-    .bind(fix_a.doctor_user_id)
     .fetch_one(&h.owner_pool)
     .await
     .expect("seed appointment");
