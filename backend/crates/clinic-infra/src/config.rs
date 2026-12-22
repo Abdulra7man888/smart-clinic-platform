@@ -25,6 +25,9 @@ pub struct AppConfig {
     pub s3_endpoint: String,
     pub s3_bucket: String,
     pub livekit_url: String,
+    pub livekit_api_key: String,
+    pub livekit_api_secret: String,
+    pub web_app_url: String,
     pub cors_allowed_origins: Vec<String>,
 }
 
@@ -55,6 +58,10 @@ impl fmt::Debug for AppConfig {
             .field("clamav_host", &self.clamav_host)
             .field("clamav_port", &self.clamav_port)
             .field("s3_bucket", &self.s3_bucket)
+            .field("livekit_url", &self.livekit_url)
+            .field("livekit_api_key", &self.livekit_api_key)
+            .field("livekit_api_secret", &"[REDACTED]")
+            .field("web_app_url", &self.web_app_url)
             .finish()
     }
 }
@@ -112,6 +119,13 @@ impl AppConfig {
             s3_bucket: env::var("S3_BUCKET").unwrap_or_else(|_| "smart-clinic-private".to_string()),
             livekit_url: env::var("LIVEKIT_URL")
                 .unwrap_or_else(|_| "ws://localhost:7880".to_string()),
+            livekit_api_key: env::var("LIVEKIT_API_KEY").unwrap_or_else(|_| "devkey".to_string()),
+            livekit_api_secret: env::var("LIVEKIT_API_SECRET")
+                .unwrap_or_else(|_| "secret_dev_key_32_chars_minimum_1234".to_string()),
+            web_app_url: env::var("WEB_APP_URL")
+                .unwrap_or_else(|_| "http://localhost:3000".to_string())
+                .trim_end_matches('/')
+                .to_string(),
             cors_allowed_origins: cors_raw
                 .split(',')
                 .map(|s| s.trim().to_string())
@@ -147,6 +161,9 @@ impl AppConfig {
             s3_endpoint: "http://localhost:9000".to_string(),
             s3_bucket: "smart-clinic-private".to_string(),
             livekit_url: "ws://localhost:7880".to_string(),
+            livekit_api_key: "devkey".to_string(),
+            livekit_api_secret: "secret_dev_key_32_chars_minimum_1234".to_string(),
+            web_app_url: "http://localhost:3000".to_string(),
             cors_allowed_origins: vec!["http://localhost:3000".to_string()],
         }
     }

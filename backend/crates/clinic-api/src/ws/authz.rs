@@ -30,14 +30,56 @@ pub struct WsAuthState {
     pub token_expires_at: DateTime<Utc>,
 }
 
-/// Verifies an Access JWT, checks Redis/PG session revocation, and validates optional
-/// `clinic_id` / `patient_profile_id` context overrides.
+/// Verifies a User Access JWT or single-session Guest JWT, checks Redis/PG revocation,
+/// and validates optional `clinic_id` / `patient_profile_id` context overrides.
 pub async fn authenticate_ws_token(
     state: &AppState,
     access_token: &str,
     requested_clinic_id: Option<Uuid>,
     requested_patient_profile_id: Option<Uuid>,
 ) -> Result<WsAuthState, WsAuthError> {
+    match state.tokens.verify_guest_session_token(access_token) {
+        Ok(guest) => {
+            if state.cache.is_jti_revoked(guest.jti).await == Some(true) {
+                return Err(WsAuthError::new(
+                    WsErrorCode::Unauthorized,
+                    "Guest session has been revoked",
+                ));
+            }
+            let token_expires_at = Utc
+                .timestamp_opt(guest.exp, 0)
+                .single()
+                .unwrap_or_else(Utc::now);
+            let ctx = RequestContext {
+                request_id: Uuid::now_v7(),
+                token_jti: Some(guest.jti),
+                token_exp: Some(guest.exp),
+                clinic_id: Some(guest.clinic_id),
+                clinic_ids: vec![guest.clinic_id],
+                user_id: None,
+                role: Some(ActorRole::Guest),
+                video_session_id: Some(guest.video_session_id),
+                participant_id: Some(guest.participant_id),
+                ..Default::default()
+            };
+            return Ok(WsAuthState {
+                ctx,
+                role: ActorRole::Guest,
+                token_expires_at,
+            });
+        }
+        Err(clinic_domain::shared::error::DomainError::UnauthorizedWithReason {
+            reason: "TOKEN_EXPIRED",
+            ..
+        }) => {
+            return Err(WsAuthError::new(
+                WsErrorCode::TokenExpired,
+                "Guest session token has expired",
+            ));
+        }
+        Err(_) => {}
+    }
+
     let claims = state
         .tokens
         .verify_access_token(access_token)
@@ -290,6 +332,16 @@ pub async fn authorize_channel_subscription(
         }
 
         WsChannel::VideoSession { session_id } => {
+            if auth.role == ActorRole::Guest {
+                return if auth.ctx.video_session_id == Some(session_id) {
+                    Ok(())
+                } else {
+                    Err(WsAuthError::new(
+                        WsErrorCode::RebacForbidden,
+                        "Guest session is strictly scoped to its invited video session",
+                    ))
+                };
+            }
             let mut tx = state.db.begin_tx(&auth.ctx).await.map_err(|_| {
                 WsAuthError::new(
                     WsErrorCode::RebacForbidden,

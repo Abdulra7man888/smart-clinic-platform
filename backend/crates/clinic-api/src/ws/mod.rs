@@ -12,6 +12,7 @@
 
 pub mod authz;
 pub mod protocol;
+pub mod video_commands;
 
 use crate::state::AppState;
 use crate::ws::authz::{authenticate_ws_token, authorize_channel_subscription, WsAuthState};
@@ -266,6 +267,12 @@ async fn handle_control_text(
     subscriptions: &mut HashMap<String, JoinHandle<()>>,
     raw: &str,
 ) -> bool {
+    if let Some(keep_open) =
+        video_commands::try_handle_video_command(state, auth, out_tx, subscriptions, raw).await
+    {
+        return keep_open;
+    }
+
     let cmd = match serde_json::from_str::<ControlCommand>(raw) {
         Ok(c) => c,
         Err(_) => {
@@ -320,7 +327,10 @@ async fn handle_control_text(
             match authenticate_ws_token(state, &access_token, current_clinic, current_patient).await
             {
                 Ok(refreshed) => {
-                    if refreshed.ctx.user_id != auth.ctx.user_id {
+                    if refreshed.ctx.user_id != auth.ctx.user_id
+                        || refreshed.ctx.participant_id != auth.ctx.participant_id
+                        || refreshed.ctx.video_session_id != auth.ctx.video_session_id
+                    {
                         let _ = try_enqueue_json(
                             out_tx,
                             &ProtocolErrorFrame::new(

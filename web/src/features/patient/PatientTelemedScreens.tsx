@@ -3,7 +3,6 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  M3Badge,
   M3Button,
   M3Card,
   M3ChatThread,
@@ -18,103 +17,7 @@ import { useI18n } from "@/lib/i18n";
 import { L, PatientShell } from "./patient-shared";
 
 export { PatientWaitingRoomScreen } from "./PatientWaitingRoomScreen";
-
-export function PatientLiveVideoScreen({ sessionId }: { sessionId: string }) {
-  const { locale } = useI18n();
-  const router = useRouter();
-  const [muted, setMuted] = useState(false);
-  const [camera, setCamera] = useState(true);
-  const [audioOnly, setAudioOnly] = useState(false);
-  const [chatOpen, setChatOpen] = useState(false);
-  const [messages, setMessages] = useState<M3ChatMessage[]>([
-    {
-      id: "c1",
-      sender: L(locale, "Dr. Omar Hassan", "د. عمر حسن"),
-      body: L(locale, "Hello! I can hear you clearly.", "مرحبًا! أسمعك بوضوح."),
-      time: "08:20",
-      outgoing: false,
-    },
-  ]);
-
-  return (
-    <PatientShell
-      activePath="/patient/appointments"
-      title={L(locale, "Live Video Visit", "الاستشارة المرئية المباشرة")}
-    >
-      <div className="grid gap-4 @min-[900px]:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)]">
-        <section className="grid gap-4 rounded-m3-lg bg-inverse-surface p-6 text-inverse-on-surface">
-          <div className="flex items-center justify-between gap-2">
-            <M3Badge tone="primary">
-              {audioOnly
-                ? L(locale, "Live · Audio-Only", "مباشر · صوت فقط")
-                : L(locale, "Live · Encrypted HD", "مباشر · مشفّر HD")}
-            </M3Badge>
-            <span className="text-label-md opacity-80">08:24 · #{sessionId}</span>
-          </div>
-
-          <div className="grid min-h-64 place-items-center gap-3 py-6 text-center">
-            <span className="grid size-20 place-items-center rounded-m3-full bg-primary-container text-title-lg text-on-primary-container">
-              OH
-            </span>
-            <h2 className="text-title-lg">{L(locale, "Dr. Omar Hassan", "د. عمر حسن")}</h2>
-            <p className="max-w-md text-body-sm opacity-80">
-              {L(
-                locale,
-                "Cardiology Consultant · Media controls ready for WebRTC token binding.",
-                "استشاري أمراض القلب · عناصر التحكم جاهزة لربط البث الحي.",
-              )}
-            </p>
-          </div>
-
-          <div className="flex flex-wrap justify-center gap-2">
-            <M3Button variant="tonal" icon={muted ? "mic_off" : "mic"} onClick={() => setMuted((v) => !v)}>
-              {muted ? L(locale, "Unmute", "إلغاء الكتم") : L(locale, "Mute", "كتم")}
-            </M3Button>
-            <M3Button
-              variant="tonal"
-              disabled={audioOnly}
-              icon={camera && !audioOnly ? "videocam" : "videocam_off"}
-              onClick={() => setCamera((v) => !v)}
-            >
-              {camera && !audioOnly ? L(locale, "Camera", "الكاميرا") : L(locale, "Camera Off", "الكاميرا متوقفة")}
-            </M3Button>
-            <M3Button variant="tonal" icon="hearing" onClick={() => setAudioOnly((v) => !v)}>
-              {L(locale, "Audio-Only", "صوت فقط")}
-            </M3Button>
-            <M3Button variant="tonal" icon="chat" onClick={() => setChatOpen((v) => !v)}>
-              {L(locale, "Chat", "المحادثة")}
-            </M3Button>
-            <M3Button
-              variant="destructive"
-              icon="call_end"
-              onClick={() => router.push(`/patient/follow-up/${sessionId}`)}
-            >
-              {L(locale, "End Call", "إنهاء الاتصال")}
-            </M3Button>
-          </div>
-        </section>
-
-        <M3Card
-          variant="outlined"
-          title={L(locale, "In-Call Chat", "المحادثة أثناء الاتصال")}
-          aside={<M3Badge tone={chatOpen ? "primary" : "neutral"}>{messages.length}</M3Badge>}
-        >
-          <M3ChatThread
-            messages={messages}
-            onSend={(text) =>
-              setMessages((prev) => [
-                ...prev,
-                { id: `c-${Date.now()}`, sender: L(locale, "You", "أنت"), body: text, time: L(locale, "Now", "الآن"), outgoing: true },
-              ])
-            }
-            placeholder={L(locale, "Message your doctor…", "اكتب رسالة للطبيب…")}
-            sendLabel={L(locale, "Send", "إرسال")}
-          />
-        </M3Card>
-      </div>
-    </PatientShell>
-  );
-}
+export { PatientLiveVideoScreen } from "./PatientLiveVideoScreen";
 
 export function PatientAsyncVisitsScreen() {
   const { locale } = useI18n();

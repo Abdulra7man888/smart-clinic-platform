@@ -1,5 +1,5 @@
 use clinic_domain::shared::{
-    auth::{AccessTokenClaims, MfaChallengeClaims},
+    auth::{AccessTokenClaims, GuestSessionClaims, MfaChallengeClaims},
     error::DomainError,
     ports::TokenSigner,
 };
@@ -128,6 +128,36 @@ impl TokenSigner for Ed25519TokenSigner {
         Ok(data.claims)
     }
 
+    fn mint_guest_session_token(&self, claims: &GuestSessionClaims) -> Result<String, DomainError> {
+        jsonwebtoken::encode(&Header::new(Algorithm::EdDSA), claims, &self.encoding_key)
+            .map_err(|e| DomainError::Internal(format!("guest jwt encode failed: {e}")))
+    }
+
+    fn verify_guest_session_token(&self, token: &str) -> Result<GuestSessionClaims, DomainError> {
+        let data = jsonwebtoken::decode::<GuestSessionClaims>(
+            token,
+            &self.decoding_key,
+            &self.validation(),
+        )
+        .map_err(|e| match e.kind() {
+            jsonwebtoken::errors::ErrorKind::ExpiredSignature => {
+                DomainError::UnauthorizedWithReason {
+                    detail: "Guest session token expired".to_string(),
+                    reason: "TOKEN_EXPIRED",
+                }
+            }
+            _ => DomainError::Unauthorized("Invalid guest session token".to_string()),
+        })?;
+        if data.claims.purpose != "guest_video_session"
+            || data.claims.role != clinic_domain::shared::auth::ActorRole::Guest
+        {
+            return Err(DomainError::Unauthorized(
+                "Invalid guest session token scope".to_string(),
+            ));
+        }
+        Ok(data.claims)
+    }
+
     fn access_ttl_seconds(&self) -> u64 {
         self.access_ttl_seconds
     }
@@ -180,5 +210,48 @@ mod tests {
         assert_eq!(verified.sub, claims.sub);
         assert_eq!(verified.role, ActorRole::Doctor);
         assert!(verified.mfa);
+    }
+
+    #[test]
+    fn ed25519_guest_session_jwt_round_trip_and_isolation() {
+        let signer = Ed25519TokenSigner::from_pem_or_ephemeral(
+            None,
+            "test",
+            "smart-clinic-test".to_string(),
+            900,
+            2_592_000,
+        )
+        .expect("signer");
+
+        let now = Utc::now().timestamp();
+        let pid = Uuid::now_v7();
+        let vs_id = Uuid::now_v7();
+        let claims = GuestSessionClaims {
+            sub: pid,
+            jti: Uuid::now_v7(),
+            iss: signer.issuer().to_string(),
+            iat: now,
+            exp: now + 900,
+            role: ActorRole::Guest,
+            purpose: "guest_video_session".to_string(),
+            clinic_id: Uuid::now_v7(),
+            video_session_id: vs_id,
+            participant_id: pid,
+            participant_role: "Interpreter".to_string(),
+            display_name: "Medical Interpreter".to_string(),
+        };
+
+        let token = signer
+            .mint_guest_session_token(&claims)
+            .expect("mint guest");
+        // Must NEVER pass standard user access token verification
+        assert!(signer.verify_access_token(&token).is_err());
+
+        let verified = signer
+            .verify_guest_session_token(&token)
+            .expect("verify guest");
+        assert_eq!(verified.video_session_id, vs_id);
+        assert_eq!(verified.participant_id, pid);
+        assert_eq!(verified.role, ActorRole::Guest);
     }
 }

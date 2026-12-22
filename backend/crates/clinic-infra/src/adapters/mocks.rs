@@ -290,6 +290,23 @@ impl LiveKitAdapter for MockLiveKitAdapter {
     ) -> Result<String, DomainError> {
         Ok(format!("mock_lk_jwt_{room_name}_{identity}"))
     }
+
+    fn verify_webhook_token(
+        &self,
+        authorization_header: &str,
+        _raw_body: &[u8],
+    ) -> Result<(), DomainError> {
+        if authorization_header.trim().is_empty() {
+            return Err(DomainError::Unauthorized(
+                "Missing LiveKit webhook authorization".to_string(),
+            ));
+        }
+        Ok(())
+    }
+
+    fn end_room<'a>(&'a self, _room_name: &'a str) -> BoxFuture<'a, Result<(), DomainError>> {
+        Box::pin(async move { Ok(()) })
+    }
 }
 
 pub struct MockZatcaAdapter;

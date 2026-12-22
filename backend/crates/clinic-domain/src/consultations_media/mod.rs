@@ -3,4 +3,5 @@
 //! async_consultations, follow_up_messages.
 
 pub mod realtime;
+pub mod video;
 pub mod waiting_room;

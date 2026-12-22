@@ -3,9 +3,11 @@
 //! stay 100% decoupled from vendor SDKs and run deterministically with local dev mocks.
 
 pub mod clamav;
+pub mod livekit;
 pub mod mocks;
 
 use crate::adapters::clamav::{ClamAvOrMockScannerAdapter, MalwareScannerAdapter};
+use crate::adapters::livekit::HmacLiveKitAdapter;
 use crate::config::AppConfig;
 use crate::security::cipher::LocalDevFieldCipher;
 use clinic_domain::shared::error::DomainError;
@@ -62,7 +64,7 @@ pub trait ObjectStorageAdapter: Send + Sync {
     fn delete_object<'a>(&'a self, storage_key: &'a str) -> BoxFuture<'a, Result<(), DomainError>>;
 }
 
-/// 4. LiveKit WebRTC SFU Adapter (DTLS-SRTP rooms, scoped <=15m JWTs, Egress).
+/// 4. LiveKit WebRTC SFU Adapter (DTLS-SRTP rooms, scoped <=15m JWTs, Webhook verification, Egress).
 pub trait LiveKitAdapter: Send + Sync {
     fn mint_room_token(
         &self,
@@ -72,6 +74,14 @@ pub trait LiveKitAdapter: Send + Sync {
         can_publish: bool,
         ttl_seconds: u64,
     ) -> Result<String, DomainError>;
+
+    fn verify_webhook_token(
+        &self,
+        authorization_header: &str,
+        raw_body: &[u8],
+    ) -> Result<(), DomainError>;
+
+    fn end_room<'a>(&'a self, room_name: &'a str) -> BoxFuture<'a, Result<(), DomainError>>;
 }
 
 /// 5. Multi-Channel Notification Adapter (Email/Mailpit, SMS, Push, WhatsApp).
@@ -146,7 +156,10 @@ impl AdapterRegistry {
                 cfg.clamav_host.clone(),
                 cfg.clamav_port,
             )),
-            livekit: Arc::new(mocks::MockLiveKitAdapter),
+            livekit: Arc::new(HmacLiveKitAdapter::new(
+                cfg.livekit_api_key.clone(),
+                cfg.livekit_api_secret.clone(),
+            )),
             notifications: Arc::new(mocks::MailpitNotificationAdapter::new(
                 cfg.smtp_host.clone(),
                 cfg.smtp_port,

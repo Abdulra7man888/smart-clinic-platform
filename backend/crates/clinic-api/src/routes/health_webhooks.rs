@@ -1,13 +1,17 @@
 //! Route handlers for `health_webhooks` — aligned 1:1 with `api/openapi.yaml`.
 
-use crate::{error::ApiError, state::AppState};
+use crate::{
+    error::ApiError, middleware::auth::PublicContext, services::livekit_webhooks, state::AppState,
+};
 use axum::{
+    body::Bytes,
     extract::State,
-    http::StatusCode,
+    http::{header, HeaderMap, StatusCode},
     routing::{get, post},
     Json, Router,
 };
 use chrono::Utc;
+use clinic_domain::consultations_media::video::LiveKitWebhookAck;
 use clinic_domain::shared::error::DomainError;
 use serde_json::{json, Value};
 
@@ -74,12 +78,20 @@ async fn ingest_lab_results_webhook() -> Result<(), ApiError> {
     }))
 }
 
-/// POST /webhooks/livekit [Milestone 2]
-async fn ingest_live_kit_webhook() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 2,
-        endpoint: "POST /webhooks/livekit",
-    }))
+/// POST /webhooks/livekit — Signed LiveKit SFU webhook (room_started, participant_joined/left, egress_ended, room_finished)
+async fn ingest_live_kit_webhook(
+    State(state): State<AppState>,
+    PublicContext(ctx): PublicContext,
+    headers: HeaderMap,
+    raw_body: Bytes,
+) -> Result<Json<LiveKitWebhookAck>, ApiError> {
+    let auth_header = headers
+        .get(header::AUTHORIZATION)
+        .and_then(|v| v.to_str().ok());
+    let ack = livekit_webhooks::ingest_livekit_webhook(&state, &ctx, auth_header, &raw_body)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(ack))
 }
 
 /// POST /webhooks/payments/{provider}/{clinicId} [Milestone 4]

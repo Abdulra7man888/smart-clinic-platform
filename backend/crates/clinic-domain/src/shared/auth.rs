@@ -83,6 +83,24 @@ pub struct MfaChallengeClaims {
     pub device_type: Option<String>,
 }
 
+/// Scoped single-session Guest JWT claims minted via `POST /public/guest-invites/{token}/join` (`SCR-006`).
+/// Strictly restricted to `video_session.{video_session_id}` and guest-allowed session endpoints.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct GuestSessionClaims {
+    pub sub: Uuid,
+    pub jti: Uuid,
+    pub iss: String,
+    pub iat: i64,
+    pub exp: i64,
+    pub role: ActorRole,
+    pub purpose: String,
+    pub clinic_id: Uuid,
+    pub video_session_id: Uuid,
+    pub participant_id: Uuid,
+    pub participant_role: String,
+    pub display_name: String,
+}
+
 /// Request-scoped RLS & audit context bound to every PostgreSQL transaction via `SET LOCAL app.*`.
 #[derive(Debug, Clone, Default)]
 pub struct RequestContext {
@@ -100,6 +118,7 @@ pub struct RequestContext {
     pub break_glass_patient_id: Option<Uuid>,
     pub break_glass_expires_at: Option<DateTime<Utc>>,
     pub video_session_id: Option<Uuid>,
+    pub participant_id: Option<Uuid>,
     pub is_platform_admin: bool,
     pub mfa_verified: bool,
     pub locale: Locale,

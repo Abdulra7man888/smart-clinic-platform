@@ -64,6 +64,9 @@ pub enum DomainError {
     #[error("resource not found: {0}")]
     NotFound(String),
 
+    #[error("resource gone: {0}")]
+    Gone(String),
+
     #[error("slot conflict: {0}")]
     SlotConflict(String),
 
@@ -139,6 +142,7 @@ impl DomainError {
             Self::Unauthorized(_) | Self::UnauthorizedWithReason { .. } => StatusCode::UNAUTHORIZED,
             Self::RebacForbidden { .. } | Self::BreakGlassReadOnly { .. } => StatusCode::FORBIDDEN,
             Self::NotFound(_) => StatusCode::NOT_FOUND,
+            Self::Gone(_) => StatusCode::GONE,
             Self::SlotConflict(_)
             | Self::SlotConflictDetailed { .. }
             | Self::DuplicateAccount
@@ -162,6 +166,7 @@ impl DomainError {
             Self::RebacForbidden { .. } => "REBAC_FORBIDDEN",
             Self::BreakGlassReadOnly { .. } => "BREAK_GLASS_READ_ONLY",
             Self::NotFound(_) => "RESOURCE_NOT_FOUND",
+            Self::Gone(_) => "RESOURCE_GONE",
             Self::SlotConflict(_) | Self::SlotConflictDetailed { .. } => "SLOT_CONFLICT",
             Self::DuplicateAccount => "DUPLICATE_ACCOUNT",
             Self::IdempotencyConflict(_) => "IDEMPOTENCY_CONFLICT",

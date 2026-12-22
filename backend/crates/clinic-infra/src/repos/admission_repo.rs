@@ -126,11 +126,7 @@ pub async fn create_or_get_video_session(
     {
         r
     } else {
-        let room_name = format!(
-            "clinic-{}-appt-{}",
-            &appt.clinic_id.simple().to_string()[..8],
-            &appt.id.simple().to_string()[20..]
-        );
+        let room_name = format!("clinic-{}-appt-{}", appt.clinic_id, appt.id);
         let insert_sql = format!(
             r#"
             INSERT INTO video_sessions (clinic_id, appointment_id, livekit_room_name, status)
@@ -178,7 +174,12 @@ pub async fn create_or_get_video_session(
     .map_err(map_sqlx_error)?;
 
     if let Some(p_row) = sqlx::query(
-        "SELECT user_id, first_name, last_name FROM patients WHERE id = $1 AND user_id IS NOT NULL",
+        r#"
+        SELECT COALESCE(p.user_id, g.user_id) AS user_id, p.first_name, p.last_name
+        FROM patients p
+        LEFT JOIN patients g ON g.id = p.guardian_patient_id
+        WHERE p.id = $1 AND COALESCE(p.user_id, g.user_id) IS NOT NULL
+        "#,
     )
     .bind(appt.patient_id)
     .fetch_optional(&mut **tx)

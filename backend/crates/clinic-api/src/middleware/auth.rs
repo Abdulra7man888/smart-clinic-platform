@@ -296,6 +296,90 @@ impl FromRequestParts<AppState> for AuthContext {
     }
 }
 
+/// Request context extractor for endpoints accepting either a standard User Access JWT
+/// (`bearerAuth`) OR a single-session Guest JWT (`guestInviteToken`, `SCR-006`).
+/// Strictly enforces that Guest JWTs can only carry `ActorRole::Guest` + their bound
+/// `video_session_id` / `participant_id` and can NEVER access non-video endpoints.
+pub struct VideoAuthContext(pub RequestContext);
+
+#[async_trait]
+impl FromRequestParts<AppState> for VideoAuthContext {
+    type Rejection = ApiError;
+
+    async fn from_request_parts(
+        parts: &mut Parts,
+        state: &AppState,
+    ) -> Result<Self, Self::Rejection> {
+        let request_id = extract_request_id(parts);
+        let bearer = header_str(parts, header::AUTHORIZATION.as_str())
+            .and_then(|v| {
+                v.strip_prefix("Bearer ")
+                    .or_else(|| v.strip_prefix("bearer "))
+            })
+            .ok_or_else(|| {
+                ApiError::new(
+                    DomainError::Unauthorized("Missing Bearer authorization token".to_string()),
+                    request_id,
+                )
+            })?;
+
+        match state.tokens.verify_guest_session_token(bearer) {
+            Ok(guest) => {
+                if state.cache.is_jti_revoked(guest.jti).await == Some(true) {
+                    return Err(ApiError::new(
+                        DomainError::UnauthorizedWithReason {
+                            detail: "Guest session token has been revoked".to_string(),
+                            reason: "SESSION_REVOKED",
+                        },
+                        request_id,
+                    ));
+                }
+                let rl_key = format!("gst:{}", guest.participant_id);
+                let decision = state.rate_limiter.check_gcra(&rl_key, 240, 60, 60).await;
+                if !decision.allowed {
+                    return Err(ApiError::new(
+                        DomainError::RateLimited {
+                            retry_after_seconds: decision.retry_after_seconds,
+                        },
+                        request_id,
+                    ));
+                }
+                return Ok(Self(RequestContext {
+                    request_id,
+                    token_jti: Some(guest.jti),
+                    token_exp: Some(guest.exp),
+                    clinic_id: Some(guest.clinic_id),
+                    clinic_ids: vec![guest.clinic_id],
+                    user_id: None,
+                    role: Some(ActorRole::Guest),
+                    video_session_id: Some(guest.video_session_id),
+                    participant_id: Some(guest.participant_id),
+                    locale: Locale::from_header(header_str(
+                        parts,
+                        header::ACCEPT_LANGUAGE.as_str(),
+                    )),
+                    ip_address: extract_client_ip(parts),
+                    user_agent: header_str(parts, header::USER_AGENT.as_str())
+                        .map(ToString::to_string),
+                    idempotency_key: header_str(parts, "idempotency-key").map(ToString::to_string),
+                    if_match: header_str(parts, header::IF_MATCH.as_str()).map(ToString::to_string),
+                    ..Default::default()
+                }));
+            }
+            Err(
+                err @ DomainError::UnauthorizedWithReason {
+                    reason: "TOKEN_EXPIRED",
+                    ..
+                },
+            ) => return Err(ApiError::new(err, request_id)),
+            Err(_) => {}
+        }
+
+        let AuthContext(ctx) = AuthContext::from_request_parts(parts, state).await?;
+        Ok(Self(ctx))
+    }
+}
+
 fn extract_request_id(parts: &Parts) -> Uuid {
     parts
         .extensions
