@@ -20,10 +20,10 @@ import {
 import { L, LoadingOrError, money, pickStr, useLoad } from "./patient-shared";
 
 type Tab = "upcoming" | "past" | "cancelled";
-const STATUS: Record<Tab, string> = {
-  upcoming: "Scheduled,CheckedIn,InProgress,PendingPayment",
-  past: "Completed",
-  cancelled: "Cancelled,NoShow",
+const TAB_STATUSES: Record<Tab, Set<string>> = {
+  upcoming: new Set(["Scheduled", "CheckedIn", "InProgress", "PendingPayment"]),
+  past: new Set(["Completed"]),
+  cancelled: new Set(["Cancelled", "NoShow"]),
 };
 
 export function isUpcoming(a: AppointmentDto): boolean {
@@ -48,9 +48,10 @@ export function VisitsScreen({ initialAppointments }: {
   const [notice, setNotice] = useState<string | null>(null);
 
   const { data, error: loadError, loading, reload } = useLoad(async () => {
+    const query = tab === "past" ? "/appointments?status=Completed&limit=50" : "/appointments?limit=50";
     const [a, w] = await Promise.all([
       apiRequest<{ data: AppointmentDto[]; meta: CursorPageMetaDto }>(
-        `/appointments?status=${encodeURIComponent(STATUS[tab])}&limit=20`,
+        query,
         { ctx: auth.headersCtx(), onTokenRefreshed: auth.applyAuthResponse },
       ),
       apiRequest<{ data: WaitlistEntryDto[] }>("/waitlist?limit=20", {
@@ -58,8 +59,10 @@ export function VisitsScreen({ initialAppointments }: {
         onTokenRefreshed: auth.applyAuthResponse,
       }).catch(() => ({ data: { data: [] as WaitlistEntryDto[] } })),
     ]);
-    return { appointments: a.data.data ?? [], waitlist: w.data.data ?? [] };
-  }, [tab], initialAppointments
+    const allowed = TAB_STATUSES[tab];
+    const filtered = (a.data.data ?? []).filter((appt) => allowed.has(appt.status));
+    return { appointments: filtered, waitlist: w.data.data ?? [] };
+  }, [tab, auth.activePatientProfileId], initialAppointments
     ? { appointments: initialAppointments, waitlist: [] as WaitlistEntryDto[] }
     : undefined);
 
@@ -301,7 +304,12 @@ export function VisitsScreen({ initialAppointments }: {
             await apiRequest(`/appointments/${cancelTarget.id}/cancel`, {
               method: "POST",
               ctx: auth.headersCtx(),
-              body: { reason },
+              onTokenRefreshed: auth.applyAuthResponse,
+              body: {
+                cancellation_reason: reason.trim().length >= 3
+                  ? reason.trim()
+                  : "Cancelled by patient",
+              },
             });
           }, L(locale, "Visit cancelled.", "تم إلغاء الزيارة."))
         }
