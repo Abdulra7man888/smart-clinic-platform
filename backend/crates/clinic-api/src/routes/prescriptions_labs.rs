@@ -1,12 +1,16 @@
 //! Route skeleton for `prescriptions_labs` — generated 1:1 from `api/openapi.yaml`.
 //! Every OpenAPI operation is pre-registered so no endpoint is missed across Milestones 1–4.
 
-use crate::{error::ApiError, state::AppState};
-use axum::{
-    routing::{get, patch, post},
-    Router,
+use crate::{
+    error::ApiError, middleware::auth::AuthContext, services::clinical_catalogs, state::AppState,
 };
-use clinic_domain::shared::error::DomainError;
+use axum::{
+    extract::{Query, State},
+    routing::{get, patch, post},
+    Json, Router,
+};
+use clinic_domain::{prescriptions_labs::formulary::FormularyDrugView, shared::error::DomainError};
+use serde::{Deserialize, Serialize};
 
 pub fn router() -> Router<AppState> {
     Router::new()
@@ -78,12 +82,27 @@ async fn create_draft_prescription() -> Result<(), ApiError> {
         endpoint: "POST /encounters/{id}/prescriptions",
     }))
 }
-/// GET /formulary/drugs [Milestone 3] — Bilingual EN/AR trigram autocomplete against active FormularyDrug catalog (SCR-033)
-async fn search_formulary_drugs() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 3,
-        endpoint: "GET /formulary/drugs",
-    }))
+#[derive(Debug, Serialize)]
+struct ListEnvelope<T> {
+    data: Vec<T>,
+}
+
+#[derive(Debug, Deserialize)]
+struct FormularySearchQuery {
+    q: String,
+    limit: Option<i64>,
+}
+
+/// GET /formulary/drugs — Bilingual EN/AR trigram autocomplete against active FormularyDrug catalog (SCR-033)
+async fn search_formulary_drugs(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Query(q): Query<FormularySearchQuery>,
+) -> Result<Json<ListEnvelope<FormularyDrugView>>, ApiError> {
+    let data = clinical_catalogs::search_formulary_drugs(&state, &ctx, &q.q, q.limit.unwrap_or(20))
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(ListEnvelope { data }))
 }
 /// GET /lab-orders [Milestone 3] — Doctor diagnostic orders & Priority Abnormal Review queue (SCR-028, SCR-034)
 async fn list_doctor_lab_orders() -> Result<(), ApiError> {

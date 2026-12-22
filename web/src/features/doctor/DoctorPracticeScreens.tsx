@@ -1,16 +1,11 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
 import {
   M3ActionMenu,
-  M3BottomSheet,
   M3Button,
   M3Card,
-  M3Dialog,
   M3Row,
-  M3SafetyBanner,
-  M3Select,
   M3StatusBadge,
   M3TextField,
 } from "@/components/m3";
@@ -22,6 +17,7 @@ export {
   DoctorFollowUpInboxScreen,
   DoctorPayoutsScreen,
 } from "./DoctorInboxPayoutsScreens";
+export { DoctorPatientChartScreen } from "./DoctorPatientChartScreen";
 
 const L = (locale: "en" | "ar", en: string, ar: string) => (locale === "ar" ? ar : en);
 
@@ -180,199 +176,6 @@ export function DoctorCarePlansScreen() {
           </div>
         </M3Card>
       </div>
-    </M3AppShell>
-  );
-}
-
-export function DoctorPatientChartScreen({ patientId }: { patientId: string }) {
-  const { locale } = useI18n();
-  const { showToast } = useToast();
-  const [allergies, setAllergies] = useState([
-    { id: "al1", substance: "Penicillin", severity: "Severe", reaction: "Anaphylaxis / Rash" },
-  ]);
-  const [conditions, setConditions] = useState([
-    { id: "c1", name: "Essential Hypertension", status: "Active" as "Active" | "Completed" },
-    { id: "c2", name: "Hyperlipidemia", status: "Active" as "Active" | "Completed" },
-  ]);
-  const [sheetOpen, setSheetOpen] = useState<"allergy" | "condition" | null>(null);
-  const [substance, setSubstance] = useState("");
-  const [severity, setSeverity] = useState("Severe");
-  const [reaction, setReaction] = useState("");
-  const [conditionName, setConditionName] = useState("");
-  const [removeAllergy, setRemoveAllergy] = useState<{ id: string; substance: string } | null>(null);
-
-  return (
-    <M3AppShell title={L(locale, "Patient Chart", "ملف المريض السريري")} activePath="/doctor/patients">
-      <div className="grid gap-4">
-        {allergies.length > 0 && (
-          <M3SafetyBanner
-            variant="critical"
-            title={`${L(locale, "Allergies", "الحساسية")}: ${allergies.map((a) => `${a.substance} (${a.severity})`).join(", ")}`}
-            description={`Patient ID: ${patientId} · Blood Type: O+`}
-          />
-        )}
-
-        <div className="grid gap-4 @min-[820px]:grid-cols-2">
-          <M3Card
-            variant="outlined"
-            title={L(locale, "Documented Allergies", "الحساسية الموثقة")}
-            aside={
-              <M3Button variant="tonal" icon="add" onClick={() => setSheetOpen("allergy")}>
-                {L(locale, "Add Allergy", "إضافة حساسية")}
-              </M3Button>
-            }
-          >
-            <div className="grid gap-2.5">
-              {allergies.map((al) => (
-                <M3Row
-                  key={al.id}
-                  icon="warning"
-                  title={al.substance}
-                  detail={`${al.severity} · ${al.reaction}`}
-                  menu={
-                    <M3ActionMenu
-                      ariaLabel={L(locale, `Actions for ${al.substance}`, `إجراءات ${al.substance}`)}
-                      items={[
-                        {
-                          id: "remove",
-                          label: L(locale, "Remove Allergy", "إزالة الحساسية"),
-                          icon: "delete",
-                          danger: true,
-                          onClick: () => setRemoveAllergy(al),
-                        },
-                      ]}
-                    />
-                  }
-                />
-              ))}
-            </div>
-          </M3Card>
-
-          <M3Card
-            variant="outlined"
-            title={L(locale, "Chronic Conditions", "الحالات المزمنة")}
-            aside={
-              <M3Button variant="tonal" icon="add" onClick={() => setSheetOpen("condition")}>
-                {L(locale, "Add Condition", "إضافة حالة")}
-              </M3Button>
-            }
-          >
-            <div className="grid gap-2.5">
-              {conditions.map((c) => (
-                <M3Row
-                  key={c.id}
-                  icon="monitor_heart"
-                  title={c.name}
-                  status={<M3StatusBadge status={c.status} locale={locale} />}
-                  menu={
-                    <M3ActionMenu
-                      ariaLabel={L(locale, `Actions for ${c.name}`, `إجراءات ${c.name}`)}
-                      items={[
-                        {
-                          id: "toggle",
-                          label: c.status === "Active" ? L(locale, "Mark Resolved", "تمييز كمحلولة") : L(locale, "Reopen Condition", "إعادة فتح الحالة"),
-                          icon: "check_circle",
-                          onClick: () => {
-                            const next = c.status === "Active" ? "Completed" : "Active";
-                            setConditions((prev) => prev.map((x) => (x.id === c.id ? { ...x, status: next } : x)));
-                            showToast(L(locale, `Updated ${c.name}`, `تم تحديث ${c.name}`));
-                          },
-                        },
-                      ]}
-                    />
-                  }
-                />
-              ))}
-            </div>
-          </M3Card>
-        </div>
-
-        <M3Card variant="outlined" title={L(locale, "Active Medications & Quick Actions", "الأدوية النشطة والإجراءات")}>
-          <div className="grid gap-3">
-            <M3Row icon="medication" title="Atorvastatin 20 mg" detail="1 tablet nightly · Started Jan 2026" status={<M3StatusBadge status="Active" locale={locale} />} />
-            <div className="flex flex-wrap gap-2">
-              <Link href="/doctor/prescriptions">
-                <M3Button variant="filled" icon="medication">{L(locale, "Write Prescription", "كتابة وصفة")}</M3Button>
-              </Link>
-              <Link href="/doctor/care-plans">
-                <M3Button variant="tonal" icon="folder">{L(locale, "Care Plan", "خطة رعاية")}</M3Button>
-              </Link>
-              <Link href="/doctor/labs">
-                <M3Button variant="outlined" icon="science">{L(locale, "Order Lab", "طلب تحليل")}</M3Button>
-              </Link>
-            </div>
-          </div>
-        </M3Card>
-      </div>
-
-      <M3BottomSheet
-        open={sheetOpen === "allergy"}
-        onClose={() => setSheetOpen(null)}
-        title={L(locale, "Document Allergy", "توثيق حساسية جديدة")}
-      >
-        <div className="grid gap-3">
-          <M3TextField label={L(locale, "Allergen / Drug", "المادة أو الدواء")} value={substance} onChange={(e) => setSubstance(e.target.value)} />
-          <M3Select label={L(locale, "Severity", "الشدة")} value={severity} onChange={(e) => setSeverity(e.target.value)}>
-            <option value="Mild">{L(locale, "Mild", "خفيفة")}</option>
-            <option value="Moderate">{L(locale, "Moderate", "متوسطة")}</option>
-            <option value="Severe">{L(locale, "Severe", "شديدة")}</option>
-          </M3Select>
-          <M3TextField label={L(locale, "Reaction", "الأعراض")} value={reaction} onChange={(e) => setReaction(e.target.value)} />
-          <M3Button
-            variant="filled"
-            disabled={!substance.trim()}
-            onClick={() => {
-              setAllergies((prev) => [...prev, { id: `al-${Date.now()}`, substance: substance.trim(), severity, reaction: reaction.trim() || "Documented reaction" }]);
-              setSubstance("");
-              setReaction("");
-              setSheetOpen(null);
-              showToast(L(locale, "Allergy recorded on patient chart", "تم توثيق الحساسية في ملف المريض"));
-            }}
-          >
-            {L(locale, "Save Allergy", "حفظ الحساسية")}
-          </M3Button>
-        </div>
-      </M3BottomSheet>
-
-      <M3BottomSheet
-        open={sheetOpen === "condition"}
-        onClose={() => setSheetOpen(null)}
-        title={L(locale, "Add Chronic Condition", "إضافة حالة مزمنة")}
-      >
-        <div className="grid gap-3">
-          <M3TextField label={L(locale, "Condition Name", "اسم الحالة")} value={conditionName} onChange={(e) => setConditionName(e.target.value)} />
-          <M3Button
-            variant="filled"
-            disabled={!conditionName.trim()}
-            onClick={() => {
-              setConditions((prev) => [...prev, { id: `c-${Date.now()}`, name: conditionName.trim(), status: "Active" }]);
-              setConditionName("");
-              setSheetOpen(null);
-              showToast(L(locale, "Condition added to patient chart", "تمت إضافة الحالة لملف المريض"));
-            }}
-          >
-            {L(locale, "Save Condition", "حفظ الحالة")}
-          </M3Button>
-        </div>
-      </M3BottomSheet>
-
-      <M3Dialog
-        open={removeAllergy !== null}
-        onClose={() => setRemoveAllergy(null)}
-        icon="warning"
-        destructive
-        title={L(locale, "Remove Documented Allergy?", "إزالة الحساسية الموثقة؟")}
-        confirmLabel={L(locale, "Remove", "إزالة")}
-        cancelLabel={L(locale, "Keep", "إبقاء")}
-        onConfirm={() => {
-          if (!removeAllergy) return;
-          setAllergies((prev) => prev.filter((a) => a.id !== removeAllergy.id));
-          showToast(L(locale, `Removed ${removeAllergy.substance} allergy`, `تمت إزالة حساسية ${removeAllergy.substance}`));
-          setRemoveAllergy(null);
-        }}
-      >
-        <p>{L(locale, `Confirm removing ${removeAllergy?.substance} from this patient's active allergy list.`, `تأكيد إزالة ${removeAllergy?.substance} من قائمة الحساسية النشطة.`)}</p>
-      </M3Dialog>
     </M3AppShell>
   );
 }

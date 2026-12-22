@@ -3,10 +3,8 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import {
-  M3ActionMenu,
   M3Badge,
   M3BarTrendChart,
-  M3BottomSheet,
   M3Button,
   M3Card,
   M3Chip,
@@ -21,16 +19,9 @@ import {
 import { M3AppShell } from "@/components/m3/M3AppShell";
 import { useI18n } from "@/lib/i18n";
 import { useToast } from "@/lib/toast";
+export { AdminCatalogScreen } from "./AdminCatalogScreen";
 
 const L = (locale: "en" | "ar", en: string, ar: string) => (locale === "ar" ? ar : en);
-
-interface DrugItem {
-  id: string;
-  name: string;
-  code: string;
-  drugClass: string;
-  status: "Active" | "Voided";
-}
 
 export function AdminOverviewScreen() {
   const { locale } = useI18n();
@@ -90,150 +81,6 @@ export function AdminOverviewScreen() {
           </M3Card>
         </div>
       </div>
-    </M3AppShell>
-  );
-}
-
-export function AdminCatalogScreen() {
-  const { locale } = useI18n();
-  const { showToast } = useToast();
-  const [query, setQuery] = useState("");
-  const [catalog, setCatalog] = useState<DrugItem[]>([
-    { id: "d1", name: "Atorvastatin 20 mg", code: "SFDA-10482", drugClass: "Statin", status: "Active" },
-    { id: "d2", name: "Amlodipine 5 mg", code: "SFDA-20911", drugClass: "Calcium Channel Blocker", status: "Active" },
-    { id: "d3", name: "Amoxicillin 500 mg", code: "SFDA-33104", drugClass: "Penicillin Antibiotic", status: "Active" },
-  ]);
-  const [sheetOpen, setSheetOpen] = useState(false);
-  const [editing, setEditing] = useState<DrugItem | null>(null);
-  const [name, setName] = useState("");
-  const [code, setCode] = useState("");
-  const [drugClass, setDrugClass] = useState("");
-  const [archiveTarget, setArchiveTarget] = useState<DrugItem | null>(null);
-
-  const visible = catalog.filter(
-    (d) =>
-      !query.trim() ||
-      `${d.name} ${d.code} ${d.drugClass}`.toLowerCase().includes(query.trim().toLowerCase()),
-  );
-
-  const openCreate = () => {
-    setEditing(null);
-    setName("");
-    setCode("SFDA-");
-    setDrugClass("");
-    setSheetOpen(true);
-  };
-
-  const openEdit = (d: DrugItem) => {
-    setEditing(d);
-    setName(d.name);
-    setCode(d.code);
-    setDrugClass(d.drugClass);
-    setSheetOpen(true);
-  };
-
-  const saveDrug = () => {
-    if (!name.trim() || !code.trim()) return;
-    if (editing) {
-      setCatalog((prev) =>
-        prev.map((x) => (x.id === editing.id ? { ...x, name: name.trim(), code: code.trim(), drugClass: drugClass.trim() || x.drugClass } : x)),
-      );
-      showToast(L(locale, "Medication updated in catalog", "تم تحديث الدواء في الدليل"));
-    } else {
-      setCatalog((prev) => [
-        { id: `d-${Date.now()}`, name: name.trim(), code: code.trim(), drugClass: drugClass.trim() || "General", status: "Active" },
-        ...prev,
-      ]);
-      showToast(L(locale, "Medication added to catalog", "تمت إضافة الدواء للدليل"));
-    }
-    setSheetOpen(false);
-  };
-
-  return (
-    <M3AppShell title={L(locale, "Drug Catalog", "دليل الأدوية")} activePath="/admin/catalog">
-      <div className="grid gap-4">
-        <div className="flex min-w-0 flex-wrap items-end justify-between gap-3">
-          <div className="min-w-0 flex-1 basis-full @min-[520px]:basis-[220px]">
-            <M3TextField label={L(locale, "Search Medication Catalog", "بحث في دليل الأدوية")} leadingIcon="search" value={query} onChange={(e) => setQuery(e.target.value)} />
-          </div>
-          <M3Button variant="filled" icon="add" onClick={openCreate}>
-            {L(locale, "Add Medication", "إضافة دواء")}
-          </M3Button>
-        </div>
-
-        <M3ResponsiveTable
-          ariaLabel={L(locale, "Drug catalog", "دليل الأدوية")}
-          columns={[L(locale, "Medication", "الدواء"), "SFDA Code", L(locale, "Class", "التصنيف"), L(locale, "Status", "الحالة"), L(locale, "Actions", "إجراءات")]}
-          rows={visible.map((d) => ({
-            id: d.id,
-            cells: [
-              d.name,
-              d.code,
-              d.drugClass,
-              <M3StatusBadge key={`st-${d.id}`} status={d.status} locale={locale} />,
-              <M3ActionMenu
-                key={`act-${d.id}`}
-                ariaLabel={L(locale, `Actions for ${d.name}`, `إجراءات ${d.name}`)}
-                items={[
-                  { id: "edit", label: L(locale, "Edit Medication", "تعديل الدواء"), icon: "edit", onClick: () => openEdit(d) },
-                  ...(d.status === "Active"
-                    ? [{ id: "archive", label: L(locale, "Archive Medication", "أرشفة الدواء"), icon: "delete" as const, danger: true, onClick: () => setArchiveTarget(d) }]
-                    : [{
-                        id: "restore",
-                        label: L(locale, "Restore Medication", "استعادة الدواء"),
-                        icon: "check_circle" as const,
-                        onClick: () => {
-                          setCatalog((prev) => prev.map((x) => (x.id === d.id ? { ...x, status: "Active" } : x)));
-                          showToast(L(locale, `Reactivated ${d.name}`, `تم إعادة تفعيل ${d.name}`));
-                        },
-                      }]),
-                ]}
-              />,
-            ],
-          }))}
-        />
-      </div>
-
-      <M3BottomSheet
-        open={sheetOpen}
-        onClose={() => setSheetOpen(false)}
-        title={editing ? L(locale, "Edit Medication", "تعديل الدواء") : L(locale, "Add Medication to Formulary", "إضافة دواء جديد")}
-      >
-        <div className="grid gap-3">
-          <M3TextField label={L(locale, "Medication & Strength", "اسم الدواء والتركيز")} value={name} onChange={(e) => setName(e.target.value)} />
-          <M3TextField label="SFDA Code" value={code} onChange={(e) => setCode(e.target.value)} />
-          <M3TextField label={L(locale, "Therapeutic Class", "التصنيف العلاجي")} value={drugClass} onChange={(e) => setDrugClass(e.target.value)} />
-          <div className="flex gap-2 pt-2">
-            <M3Button variant="outlined" fullWidth onClick={() => setSheetOpen(false)}>{L(locale, "Cancel", "إلغاء")}</M3Button>
-            <M3Button variant="filled" fullWidth disabled={!name.trim() || !code.trim()} onClick={saveDrug}>
-              {L(locale, "Save Medication", "حفظ")}
-            </M3Button>
-          </div>
-        </div>
-      </M3BottomSheet>
-
-      <M3Dialog
-        open={archiveTarget !== null}
-        onClose={() => setArchiveTarget(null)}
-        icon="warning"
-        destructive
-        title={L(locale, "Archive Medication?", "أرشفة الدواء؟")}
-        confirmLabel={L(locale, "Archive", "أرشفة")}
-        cancelLabel={L(locale, "Cancel", "إلغاء")}
-        onConfirm={() => {
-          if (!archiveTarget) return;
-          const item = archiveTarget;
-          setCatalog((prev) => prev.map((x) => (x.id === item.id ? { ...x, status: "Voided" } : x)));
-          setArchiveTarget(null);
-          showToast({
-            message: L(locale, `Archived ${item.name}`, `تمت أرشفة ${item.name}`),
-            actionLabel: L(locale, "Undo", "تراجع"),
-            onAction: () => setCatalog((prev) => prev.map((x) => (x.id === item.id ? { ...x, status: "Active" } : x))),
-          });
-        }}
-      >
-        <p>{L(locale, `Archiving "${archiveTarget?.name}" prevents clinicians from selecting it on new prescriptions.`, `أرشفة "${archiveTarget?.name}" تمنع اختياره في الوصفات الجديدة مع الحفاظ على السجل السابق.`)}</p>
-      </M3Dialog>
     </M3AppShell>
   );
 }

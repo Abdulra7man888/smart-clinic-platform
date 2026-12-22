@@ -1,5 +1,7 @@
 //! Thin HTTP adapters for `admin_governance` — aligned 1:1 with `api/openapi.yaml`.
-//! Business rules live in `services::org` and `services::doctor_staff`.
+//! Business rules live in `services::org`, `services::doctor_staff`, and `services::clinical_catalogs`.
+
+mod clinical_catalogs;
 
 use crate::{
     error::ApiError,
@@ -30,6 +32,7 @@ use uuid::Uuid;
 
 pub fn router() -> Router<AppState> {
     Router::new()
+        .merge(clinical_catalogs::router())
         .route("/admin/analytics/kpis", get(get_admin_kpis))
         .route("/admin/audit-logs", get(search_audit_logs))
         .route("/admin/audit-logs/export", get(export_audit_logs))
@@ -50,14 +53,6 @@ pub fn router() -> Router<AppState> {
         .route(
             "/admin/clinic-doctors/:id",
             delete(unassign_doctor_from_clinic_branch),
-        )
-        .route(
-            "/admin/clinical-note-templates",
-            get(list_clinical_note_templates).post(create_clinical_note_template),
-        )
-        .route(
-            "/admin/clinical-note-templates/:id",
-            patch(update_clinical_note_template).delete(delete_clinical_note_template),
         )
         .route(
             "/admin/clinics",
@@ -88,11 +83,6 @@ pub fn router() -> Router<AppState> {
             "/admin/doctors/verification-queue",
             get(list_doctor_verification_queue),
         )
-        .route(
-            "/admin/formulary-drugs",
-            get(list_admin_formulary_drugs).post(create_formulary_drug),
-        )
-        .route("/admin/formulary-drugs/:id", patch(update_formulary_drug))
         .route("/admin/privacy-requests", get(list_admin_privacy_requests))
         .route(
             "/admin/privacy-requests/:id/process",
@@ -105,14 +95,6 @@ pub fn router() -> Router<AppState> {
             get(list_staff_members).post(provision_staff_member),
         )
         .route("/admin/staff-members/:id", patch(update_staff_member))
-        .route(
-            "/admin/triage-questionnaires",
-            get(list_admin_triage_questionnaires).post(create_triage_questionnaire),
-        )
-        .route(
-            "/admin/triage-questionnaires/:id",
-            patch(update_triage_questionnaire).delete(delete_triage_questionnaire),
-        )
 }
 
 #[derive(Debug, Serialize)]
@@ -432,7 +414,7 @@ async fn unassign_doctor_from_clinic_branch(
     Ok(StatusCode::NO_CONTENT)
 }
 
-// --- Upcoming Milestone 3 & 4 Admin Endpoints (Registered for OpenAPI Contract Integrity) ---
+// --- Upcoming Milestone 4 Admin Endpoints (Registered for OpenAPI Contract Integrity) ---
 
 async fn get_admin_kpis() -> Result<(), ApiError> {
     Err(ApiError::from(DomainError::NotImplemented {
@@ -464,48 +446,6 @@ async fn get_break_glass_event_detail() -> Result<(), ApiError> {
         endpoint: "GET /admin/break-glass-events/{id}",
     }))
 }
-async fn list_clinical_note_templates() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 3,
-        endpoint: "GET /admin/clinical-note-templates",
-    }))
-}
-async fn create_clinical_note_template() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 3,
-        endpoint: "POST /admin/clinical-note-templates",
-    }))
-}
-async fn update_clinical_note_template() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 3,
-        endpoint: "PATCH /admin/clinical-note-templates/{id}",
-    }))
-}
-async fn delete_clinical_note_template() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 3,
-        endpoint: "DELETE /admin/clinical-note-templates/{id}",
-    }))
-}
-async fn list_admin_formulary_drugs() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 3,
-        endpoint: "GET /admin/formulary-drugs",
-    }))
-}
-async fn create_formulary_drug() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 3,
-        endpoint: "POST /admin/formulary-drugs",
-    }))
-}
-async fn update_formulary_drug() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 3,
-        endpoint: "PATCH /admin/formulary-drugs/{id}",
-    }))
-}
 async fn list_admin_privacy_requests() -> Result<(), ApiError> {
     Err(ApiError::from(DomainError::NotImplemented {
         milestone: 4,
@@ -516,29 +456,5 @@ async fn process_admin_privacy_request() -> Result<(), ApiError> {
     Err(ApiError::from(DomainError::NotImplemented {
         milestone: 4,
         endpoint: "POST /admin/privacy-requests/{id}/process",
-    }))
-}
-async fn list_admin_triage_questionnaires() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 3,
-        endpoint: "GET /admin/triage-questionnaires",
-    }))
-}
-async fn create_triage_questionnaire() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 3,
-        endpoint: "POST /admin/triage-questionnaires",
-    }))
-}
-async fn update_triage_questionnaire() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 3,
-        endpoint: "PATCH /admin/triage-questionnaires/{id}",
-    }))
-}
-async fn delete_triage_questionnaire() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 3,
-        endpoint: "DELETE /admin/triage-questionnaires/{id}",
     }))
 }

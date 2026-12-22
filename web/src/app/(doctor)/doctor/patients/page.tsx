@@ -108,7 +108,7 @@ export default function DoctorRebacPatientsPage() {
                   </div>
                   <div style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
                     <StatusBadge label={p.guardian_relationship} />
-                    <Link href={`/doctor/patients/${p.id}`}>
+                    <Link href={`/doctor/patients/${p.id}/chart`}>
                       <Button variant="tonal">Open Chart</Button>
                     </Link>
                   </div>
