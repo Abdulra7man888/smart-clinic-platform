@@ -11,94 +11,13 @@ import {
   M3Row,
   M3SafetyBanner,
   M3StatusBadge,
-  M3Switch,
   M3TextField,
   type M3ChatMessage,
 } from "@/components/m3";
 import { useI18n } from "@/lib/i18n";
 import { L, PatientShell } from "./patient-shared";
 
-export function PatientWaitingRoomScreen({ appointmentId }: { appointmentId: string }) {
-  const { locale } = useI18n();
-  const router = useRouter();
-  const [cameraOk, setCameraOk] = useState(true);
-  const [micOk, setMicOk] = useState(true);
-  const [audioOnly, setAudioOnly] = useState(false);
-
-  return (
-    <PatientShell
-      activePath="/patient/appointments"
-      title={L(locale, "Virtual Waiting Room", "غرفة الانتظار الافتراضية")}
-    >
-      <div className="grid gap-5 @min-[760px]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <M3Card
-          variant="outlined"
-          title={L(locale, "Ready for Your Video Visit", "جاهز للاستشارة المرئية")}
-          aside={<M3StatusBadge status="Waiting" locale={locale} />}
-        >
-          <div className="grid gap-3">
-            <M3Row
-              icon="stethoscope"
-              title={L(locale, "Dr. Omar Hassan · Cardiology", "د. عمر حسن · أمراض القلب")}
-              detail={L(locale, "Estimated wait: ~4 minutes · Position #1 in queue", "الانتظار المتوقع: ~٤ دقائق · رقم ١ في القائمة")}
-            />
-            <div className="grid gap-1 rounded-m3-lg border border-outline-variant bg-surface-container-low px-4 py-2">
-              <M3Switch
-                label={L(locale, "Camera ready (HD)", "الكاميرا جاهزة")}
-                checked={cameraOk && !audioOnly}
-                onChange={setCameraOk}
-              />
-              <M3Switch
-                label={L(locale, "Microphone ready", "الميكروفون جاهز")}
-                checked={micOk}
-                onChange={setMicOk}
-              />
-              <M3Switch
-                label={L(locale, "Low-bandwidth Audio-Only mode", "وضع الصوت فقط للاتصال البطيء")}
-                checked={audioOnly}
-                onChange={setAudioOnly}
-              />
-            </div>
-            <div className="flex flex-wrap gap-2 pt-1">
-              <M3Button
-                variant="filled"
-                icon="videocam"
-                onClick={() => router.push(`/patient/video/${appointmentId}`)}
-              >
-                {L(locale, "Enter Live Consultation", "دخول الاستشارة المباشرة")}
-              </M3Button>
-              <M3Button
-                variant="outlined"
-                onClick={() => router.push(`/patient/appointments/${appointmentId}/triage`)}
-              >
-                {L(locale, "Update Pre-Visit Symptoms", "تحديث أعراض الفرز")}
-              </M3Button>
-            </div>
-          </div>
-        </M3Card>
-
-        <aside className="grid content-start gap-4">
-          <M3SafetyBanner
-            variant="info"
-            title={L(locale, "Private & Encrypted", "اتصال خاص ومشفّر")}
-            description={L(
-              locale,
-              "Your consultation is encrypted end-to-end. You can switch to audio-only anytime.",
-              "استشارتك مشفّرة بالكامل ويمكنك التبديل للصوت فقط في أي وقت.",
-            )}
-          />
-          <M3Card variant="outlined" title={L(locale, "Visit Checklist", "قائمة الاستعداد")}>
-            <ul className="grid gap-2 text-body-sm text-on-surface-variant">
-              <li>• {L(locale, "Keep your current medications nearby", "أحضر قائمة أدويتك الحالية")}</li>
-              <li>• {L(locale, "Choose a quiet, well-lit space", "اختر مكانًا هادئًا ومضاءً جيدًا")}</li>
-              <li>• {L(locale, "Pre-visit triage synced with doctor", "تمت مزامنة نموذج الفرز مع الطبيب")}</li>
-            </ul>
-          </M3Card>
-        </aside>
-      </div>
-    </PatientShell>
-  );
-}
+export { PatientWaitingRoomScreen } from "./PatientWaitingRoomScreen";
 
 export function PatientLiveVideoScreen({ sessionId }: { sessionId: string }) {
   const { locale } = useI18n();

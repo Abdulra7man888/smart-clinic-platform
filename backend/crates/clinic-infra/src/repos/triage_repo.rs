@@ -11,7 +11,7 @@ use serde_json::Value;
 use sqlx::{postgres::PgRow, Postgres, Row, Transaction};
 use uuid::Uuid;
 
-const TRIAGE_COLUMNS: &str = r#"
+pub(crate) const TRIAGE_COLUMNS: &str = r#"
     id, appointment_id, encounter_id, patient_id, reviewed_by_staff_id,
     chief_complaint, symptom_severity::TEXT AS symptom_severity,
     questionnaire_responses, ai_intake_summary,
@@ -320,7 +320,7 @@ pub async fn resolve_staff_member_id(
     .map_err(map_sqlx_error)
 }
 
-fn row_to_triage_view(row: PgRow) -> Result<TriageIntakeView, DomainError> {
+pub(crate) fn row_to_triage_view(row: PgRow) -> Result<TriageIntakeView, DomainError> {
     let sev_raw: String = row.get("symptom_severity");
     let src_raw: String = row.get("vitals_source");
     Ok(TriageIntakeView {

@@ -1,12 +1,32 @@
 //! Route skeleton for `consultations_media` — generated 1:1 from `api/openapi.yaml`.
 //! Every OpenAPI operation is pre-registered so no endpoint is missed across Milestones 1–4.
 
-use crate::{error::ApiError, state::AppState};
-use axum::{
-    routing::{get, patch, post},
-    Router,
+use crate::{
+    error::ApiError, middleware::auth::AuthContext, services::waiting_room, state::AppState,
 };
+use axum::{
+    extract::{Path, Query, State},
+    routing::{get, patch, post},
+    Json, Router,
+};
+use clinic_domain::consultations_media::waiting_room::{
+    UpdateWaitingRoomStatusRequest, WaitingRoomQueueItemView, WaitingRoomViewKind,
+};
+use clinic_domain::scheduling::models::WaitingRoomEntryView;
 use clinic_domain::shared::error::DomainError;
+use serde::{Deserialize, Serialize};
+use uuid::Uuid;
+
+#[derive(Debug, Deserialize)]
+struct WaitingRoomListQuery {
+    view: Option<WaitingRoomViewKind>,
+    branch_id: Option<Uuid>,
+}
+
+#[derive(Debug, Serialize)]
+struct WaitingRoomListResponse {
+    data: Vec<WaitingRoomQueueItemView>,
+}
 
 pub fn router() -> Router<AppState> {
     Router::new()
@@ -73,19 +93,28 @@ pub fn router() -> Router<AppState> {
         )
 }
 
-/// GET /appointments/{id}/waiting-room [Milestone 2] — Patient waiting room queue position, ETA, and Nurse readiness badge (SCR-016)
-async fn get_patient_waiting_room_state() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 2,
-        endpoint: "GET /appointments/{id}/waiting-room",
-    }))
+/// GET /appointments/{id}/waiting-room — Patient waiting room queue position, ETA, and Nurse readiness badge (SCR-016)
+async fn get_patient_waiting_room_state(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Path(id): Path<Uuid>,
+) -> Result<Json<WaitingRoomEntryView>, ApiError> {
+    let entry = waiting_room::get_patient_waiting_room_state(&state, &ctx, id)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(entry))
 }
-/// POST /appointments/{id}/waiting-room/leave [Milestone 2] — Patient abandons waiting room queue (CheckedIn -> Cancelled, WaitingRoom -> LeftQueue) (SCR-016)
-async fn leave_waiting_room() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 2,
-        endpoint: "POST /appointments/{id}/waiting-room/leave",
-    }))
+
+/// POST /appointments/{id}/waiting-room/leave — Patient abandons waiting room queue (CheckedIn -> Cancelled, WaitingRoom -> LeftQueue) (SCR-016)
+async fn leave_waiting_room(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Path(id): Path<Uuid>,
+) -> Result<Json<WaitingRoomEntryView>, ApiError> {
+    let entry = waiting_room::leave_waiting_room(&state, &ctx, id)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(entry))
 }
 /// GET /async-consultations [Milestone 2] — List store-and-forward E-Visits for Patient or Doctor queue (SCR-018, SCR-035)
 async fn list_async_consultations() -> Result<(), ApiError> {
@@ -206,24 +235,39 @@ async fn mint_live_kit_token() -> Result<(), ApiError> {
         endpoint: "POST /video-sessions/{id}/token",
     }))
 }
-/// GET /waiting-room [Milestone 2] — Unified role-aware Waiting Room feed (`view=doctor_queue` for SCR-028/030 or `view=nurse_board` for SCR-041)
-async fn list_waiting_room() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 2,
-        endpoint: "GET /waiting-room",
-    }))
+/// GET /waiting-room — Unified role-aware Waiting Room feed (`view=doctor_queue` for SCR-028/030 or `view=nurse_board` for SCR-041)
+async fn list_waiting_room(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Query(q): Query<WaitingRoomListQuery>,
+) -> Result<Json<WaitingRoomListResponse>, ApiError> {
+    let data = waiting_room::list_waiting_room(&state, &ctx, q.view, q.branch_id)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(WaitingRoomListResponse { data }))
 }
-/// POST /waiting-room/{entryId}/mark-ready [Milestone 2] — Nurse marks patient ReadyForDoctor and notifies Doctor via WebSocket (SCR-042)
-async fn mark_waiting_room_triage_ready() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 2,
-        endpoint: "POST /waiting-room/{entryId}/mark-ready",
-    }))
+
+/// POST /waiting-room/{entryId}/mark-ready — Nurse marks patient ReadyForDoctor and notifies Doctor via WebSocket (SCR-042)
+async fn mark_waiting_room_triage_ready(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Path(entry_id): Path<Uuid>,
+) -> Result<Json<WaitingRoomEntryView>, ApiError> {
+    let entry = waiting_room::mark_waiting_room_triage_ready(&state, &ctx, entry_id)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(entry))
 }
-/// PATCH /waiting-room/{entryId}/status [Milestone 2] — Nurse updates waiting room Kanban column status (SCR-041)
-async fn update_waiting_room_status() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 2,
-        endpoint: "PATCH /waiting-room/{entryId}/status",
-    }))
+
+/// PATCH /waiting-room/{entryId}/status — Nurse updates waiting room Kanban column status (SCR-041)
+async fn update_waiting_room_status(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Path(entry_id): Path<Uuid>,
+    Json(req): Json<UpdateWaitingRoomStatusRequest>,
+) -> Result<Json<WaitingRoomEntryView>, ApiError> {
+    let entry = waiting_room::update_waiting_room_status(&state, &ctx, entry_id, req)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(entry))
 }

@@ -24,4 +24,6 @@ uuid.workspace = true
 [dev-dependencies]
 clinic-worker = { path = "../clinic-worker" }
 data-encoding.workspace = true
+futures-util.workspace = true
 redis.workspace = true
+tokio-tungstenite = "0.24"

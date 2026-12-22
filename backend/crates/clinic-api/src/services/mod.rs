@@ -1,3 +1,4 @@
+pub mod admission;
 pub mod appointments;
 pub mod attachments;
 pub mod auth;
@@ -7,6 +8,8 @@ pub mod discovery;
 pub mod doctor_staff;
 pub mod org;
 pub mod patients;
+pub mod realtime_events;
 pub mod schedules;
 pub mod triage;
+pub mod waiting_room;
 pub mod waitlist;

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { apiRequest, ApiClientError } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth-context";
 import { useI18n } from "@/lib/i18n";
+import { useClinicRealtime } from "@/lib/ws-client";
 import { AppShell } from "@/ui/AppShell";
 import { Banner, Button, Card, StateView, StatusBadge, TextField } from "@/ui/primitives";
 import { WorkspaceGuard } from "@/ui/WorkspaceGuard";
@@ -17,12 +18,21 @@ import {
   appointmentStatusTone,
   formatLocalDateTime,
   type AppointmentDto,
-  type CursorPageMetaDto,
 } from "@/features/scheduling";
+import type { BranchDto } from "@/features/identity-tenancy/types";
+import {
+  formatPatientDisplayName,
+  waitingRoomStatusLabel,
+  type WaitingRoomEntryDto,
+  type WaitingRoomQueueItemDto,
+  type WaitingRoomStatus,
+} from "@/features/consultations/types";
 
 interface TriageBoardCard {
   appointment: AppointmentDto;
   triage: TriageIntakeDto | null;
+  entry: WaitingRoomEntryDto | null;
+  patientName?: string;
 }
 
 function sortBoardCards(cards: TriageBoardCard[]): TriageBoardCard[] {
@@ -41,11 +51,14 @@ function sortBoardCards(cards: TriageBoardCard[]): TriageBoardCard[] {
 }
 
 export default function NurseTriageKanbanBoardPage() {
-  const { user, activeClinicId, headersCtx, applyAuthResponse, isHydrating } = useAuth();
-  const { t } = useI18n();
+  const { accessToken, user, activeClinicId, headersCtx, applyAuthResponse, isHydrating } =
+    useAuth();
+  const { locale, t } = useI18n();
   const [cards, setCards] = useState<TriageBoardCard[]>([]);
+  const [branchIds, setBranchIds] = useState<string[]>([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
+  const [busyEntryId, setBusyEntryId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const loadBoard = useCallback(async () => {
@@ -54,46 +67,79 @@ export default function NurseTriageKanbanBoardPage() {
     setError(null);
     try {
       const ctx = headersCtx();
-      const apptRes = await apiRequest<{ data: AppointmentDto[]; meta: CursorPageMetaDto }>(
-        "/appointments?limit=40",
+      const res = await apiRequest<{ data: WaitingRoomQueueItemDto[] }>(
+        "/waiting-room?view=nurse_board",
         { ctx, onTokenRefreshed: applyAuthResponse },
       );
-
-      const activeAppts = apptRes.data.data.filter(
-        (a) => a.status === "Scheduled" || a.status === "CheckedIn" || a.status === "InProgress",
-      );
-
-      // Hydrate triage state in bounded batches of 8 concurrent requests
-      const combined: TriageBoardCard[] = [];
-      for (let i = 0; i < activeAppts.length; i += 8) {
-        const batch = activeAppts.slice(i, i + 8);
-        const batchRes = await Promise.allSettled(
-          batch.map((a) =>
-            apiRequest<TriageIntakeDto>(`/appointments/${a.id}/triage`, {
-              ctx,
-              onTokenRefreshed: applyAuthResponse,
-            }),
-          ),
-        );
-        batch.forEach((appointment, idx) => {
-          const res = batchRes[idx];
-          combined.push({
-            appointment,
-            triage: res && res.status === "fulfilled" ? res.value.data : null,
-          });
-        });
-      }
+      const combined: TriageBoardCard[] = res.data.data.map((item) => ({
+        appointment: item.appointment,
+        triage: item.triage,
+        entry: item.entry,
+        patientName: formatPatientDisplayName(item.patient, locale),
+      }));
       setCards(combined);
     } catch (err) {
-      setError(err instanceof ApiClientError ? err.problem.detail : "Failed to load nurse triage board");
+      setError(
+        err instanceof ApiClientError ? err.problem.detail : "Failed to load nurse triage board",
+      );
     } finally {
       setLoading(false);
     }
-  }, [activeClinicId, applyAuthResponse, headersCtx, user]);
+  }, [activeClinicId, applyAuthResponse, headersCtx, locale, user]);
 
   useEffect(() => {
-    if (!isHydrating && user && activeClinicId) void loadBoard();
-  }, [activeClinicId, isHydrating, loadBoard, user]);
+    if (!isHydrating && user && activeClinicId) {
+      void loadBoard();
+      void apiRequest<{ data: BranchDto[] }>(`/discovery/branches?clinic_id=${activeClinicId}`, {
+        ctx: headersCtx(),
+        onTokenRefreshed: applyAuthResponse,
+      })
+        .then((res) => setBranchIds(res.data.data.map((b) => b.id)))
+        .catch(() => undefined);
+    }
+  }, [activeClinicId, applyAuthResponse, headersCtx, isHydrating, loadBoard, user]);
+
+  const branchChannels = useMemo(() => {
+    const ids = [
+      ...new Set([...branchIds, ...cards.map((c) => c.appointment.branch_id)].filter(Boolean)),
+    ];
+    return ids.map((bid) => `branch.${bid}.triage_board`);
+  }, [branchIds, cards]);
+
+  const { status: wsStatus } = useClinicRealtime({
+    accessToken,
+    channels: branchChannels,
+    enabled: Boolean(user && activeClinicId && branchChannels.length > 0),
+    onEvent: () => {
+      void loadBoard();
+    },
+  });
+
+  const transitionEntry = async (entryId: string, nextStatus: WaitingRoomStatus) => {
+    setBusyEntryId(entryId);
+    setError(null);
+    try {
+      if (nextStatus === "ReadyForDoctor") {
+        await apiRequest(`/waiting-room/${entryId}/mark-ready`, {
+          method: "POST",
+          ctx: headersCtx(),
+          onTokenRefreshed: applyAuthResponse,
+        });
+      } else {
+        await apiRequest(`/waiting-room/${entryId}/status`, {
+          method: "PATCH",
+          body: { status: nextStatus },
+          ctx: headersCtx(),
+          onTokenRefreshed: applyAuthResponse,
+        });
+      }
+      await loadBoard();
+    } catch (err) {
+      setError(err instanceof ApiClientError ? err.problem.detail : "Failed to update triage card");
+    } finally {
+      setBusyEntryId(null);
+    }
+  };
 
   const { awaiting, submitted, verified } = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -101,6 +147,7 @@ export default function NurseTriageKanbanBoardPage() {
       ? cards.filter(
           (c) =>
             c.appointment.appointment_number.toLowerCase().includes(q) ||
+            (c.patientName?.toLowerCase().includes(q) ?? false) ||
             (c.triage?.chief_complaint.toLowerCase().includes(q) ?? false),
         )
       : cards;
@@ -110,12 +157,12 @@ export default function NurseTriageKanbanBoardPage() {
     const colVerified: TriageBoardCard[] = [];
 
     for (const item of filtered) {
-      if (!item.triage) {
-        colAwaiting.push(item);
-      } else if (item.triage.vitals_source === "NurseVerified") {
+      if (item.entry?.status === "ReadyForDoctor" || item.triage?.vitals_source === "NurseVerified") {
         colVerified.push(item);
-      } else {
+      } else if (item.entry?.status === "TriageInProgress" || item.triage) {
         colSubmitted.push(item);
+      } else {
+        colAwaiting.push(item);
       }
     }
 
@@ -126,18 +173,19 @@ export default function NurseTriageKanbanBoardPage() {
     };
   }, [cards, search]);
 
-  const renderColumn = (title: string, items: TriageBoardCard[], tone: "neutral" | "warning" | "success") => (
-    <Card
-      title={`${title} (${items.length})`}
-      style={{ alignSelf: "start" }}
-    >
+  const renderColumn = (
+    title: string,
+    items: TriageBoardCard[],
+    tone: "neutral" | "warning" | "success",
+  ) => (
+    <Card title={`${title} (${items.length})`} style={{ alignSelf: "start" }}>
       {items.length === 0 ? (
         <p style={{ margin: 0, fontSize: "0.875rem", color: "var(--m3-on-surface-variant)" }}>
           {t("scr.041.emptyCol")}
         </p>
       ) : (
         <div style={{ display: "grid", gap: "0.75rem" }}>
-          {items.map(({ appointment, triage }) => (
+          {items.map(({ appointment, triage, entry, patientName }) => (
             <div
               key={appointment.id}
               style={{
@@ -150,10 +198,17 @@ export default function NurseTriageKanbanBoardPage() {
                 gap: "0.5rem",
               }}
             >
-              <div style={{ display: "flex", justifyContent: "space-between", gap: "0.5rem", flexWrap: "wrap" }}>
-                <strong>{appointment.appointment_number}</strong>
+              <div
+                style={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  gap: "0.5rem",
+                  flexWrap: "wrap",
+                }}
+              >
+                <strong>{patientName ? `${patientName} · ${appointment.appointment_number}` : appointment.appointment_number}</strong>
                 <StatusBadge
-                  label={appointment.status}
+                  label={entry ? waitingRoomStatusLabel(entry.status, locale) : appointment.status}
                   tone={appointmentStatusTone(appointment.status)}
                 />
               </div>
@@ -182,12 +237,30 @@ export default function NurseTriageKanbanBoardPage() {
                 </>
               )}
 
-              <div>
+              <div className="flex flex-wrap gap-2">
                 <Link href={`/nurse/triage/${appointment.id}`}>
                   <Button variant={triage?.urgent_flag ? "critical" : "tonal"}>
                     {t("scr.041.openEditor")}
                   </Button>
                 </Link>
+                {entry && entry.status === "Waiting" && (
+                  <Button
+                    variant="outlined"
+                    disabled={busyEntryId === entry.id}
+                    onClick={() => void transitionEntry(entry.id, "TriageInProgress")}
+                  >
+                    {locale === "ar" ? "بدء الفرز" : "Start Review"}
+                  </Button>
+                )}
+                {entry && entry.status !== "ReadyForDoctor" && (
+                  <Button
+                    variant="filled"
+                    disabled={busyEntryId === entry.id}
+                    onClick={() => void transitionEntry(entry.id, "ReadyForDoctor")}
+                  >
+                    {locale === "ar" ? "جاهز للطبيب" : "Mark Ready"}
+                  </Button>
+                )}
               </div>
             </div>
           ))}
@@ -206,12 +279,16 @@ export default function NurseTriageKanbanBoardPage() {
             <div className="flex min-w-0 flex-wrap items-end gap-3">
               <div className="min-w-0 flex-1 basis-full @min-[520px]:basis-[240px]">
                 <TextField
-                  label="Filter by appointment # or chief complaint"
+                  label="Filter by patient, appointment # or chief complaint"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="APT-... or symptom..."
                 />
               </div>
+              <StatusBadge
+                label={wsStatus === "connected" ? "Live WS" : "Syncing"}
+                tone={wsStatus === "connected" ? "success" : "neutral"}
+              />
               <Button variant="tonal" onClick={() => void loadBoard()} disabled={loading}>
                 {t("scr.041.refresh")}
               </Button>

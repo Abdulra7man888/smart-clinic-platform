@@ -24,6 +24,7 @@ pub struct AppConfig {
     pub clamav_port: u16,
     pub s3_endpoint: String,
     pub s3_bucket: String,
+    pub livekit_url: String,
     pub cors_allowed_origins: Vec<String>,
 }
 
@@ -109,6 +110,8 @@ impl AppConfig {
             s3_endpoint: env::var("S3_ENDPOINT")
                 .unwrap_or_else(|_| "http://localhost:9000".to_string()),
             s3_bucket: env::var("S3_BUCKET").unwrap_or_else(|_| "smart-clinic-private".to_string()),
+            livekit_url: env::var("LIVEKIT_URL")
+                .unwrap_or_else(|_| "ws://localhost:7880".to_string()),
             cors_allowed_origins: cors_raw
                 .split(',')
                 .map(|s| s.trim().to_string())
@@ -143,6 +146,7 @@ impl AppConfig {
             clamav_port: 3310,
             s3_endpoint: "http://localhost:9000".to_string(),
             s3_bucket: "smart-clinic-private".to_string(),
+            livekit_url: "ws://localhost:7880".to_string(),
             cors_allowed_origins: vec!["http://localhost:3000".to_string()],
         }
     }

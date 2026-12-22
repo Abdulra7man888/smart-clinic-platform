@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { apiRequest, ApiClientError } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth-context";
 import { useI18n } from "@/lib/i18n";
+import { useClinicRealtime } from "@/lib/ws-client";
 import { AppShell } from "@/ui/AppShell";
 import { Banner, Button, Card, StateView, StatusBadge } from "@/ui/primitives";
 import { WorkspaceGuard } from "@/ui/WorkspaceGuard";
@@ -19,7 +20,7 @@ import {
 const ROOM_STATUSES: RoomStatus[] = ["Available", "Occupied", "Cleaning", "Maintenance"];
 
 export default function ReceptionRoomBoardPage() {
-  const { user, activeClinicId, headersCtx, applyAuthResponse, isHydrating } = useAuth();
+  const { accessToken, user, activeClinicId, headersCtx, applyAuthResponse, isHydrating } = useAuth();
   const { t } = useI18n();
   const [branches, setBranches] = useState<BranchDto[]>([]);
   const [branchId, setBranchId] = useState("");
@@ -74,6 +75,20 @@ export default function ReceptionRoomBoardPage() {
     if (!isHydrating && user && activeClinicId && branchId) void loadBoard();
   }, [activeClinicId, branchId, isHydrating, loadBoard, user]);
 
+  const roomBoardChannels = useMemo(
+    () => (branchId ? [`branch.${branchId}.room_board`] : []),
+    [branchId],
+  );
+
+  const { status: wsStatus } = useClinicRealtime({
+    accessToken,
+    channels: roomBoardChannels,
+    enabled: Boolean(user && activeClinicId && branchId),
+    onEvent: () => {
+      void loadBoard();
+    },
+  });
+
   const runAction = async (fn: () => Promise<void>, msg: string) => {
     setBusy(true);
     setError(null);
@@ -113,6 +128,10 @@ export default function ReceptionRoomBoardPage() {
             <Button variant="outlined" onClick={() => void loadBoard()} disabled={loading}>
               Refresh Board
             </Button>
+            <StatusBadge
+              label={wsStatus === "connected" ? "Live WS" : "Syncing"}
+              tone={wsStatus === "connected" ? "success" : "neutral"}
+            />
           </div>
 
           {loading && <StateView state="loading" title="Loading live room board..." />}

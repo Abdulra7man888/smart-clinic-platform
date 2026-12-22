@@ -7,6 +7,7 @@ use clinic_domain::shared::{
     ports::{DomainFuture, SsoExchangeAdapter, VerifiedSsoIdentity},
 };
 use lettre::{AsyncSmtpTransport, AsyncTransport, Message, Tokio1Executor};
+use sha2::{Digest, Sha256};
 use tracing::{info, warn};
 use uuid::Uuid;
 
@@ -197,11 +198,8 @@ impl PaymentGatewayAdapter for MockPaymentGatewayAdapter {
                     internal_detail: "mock payment decline token".to_string(),
                 });
             }
-            Ok(format!(
-                "mock_tx_{}_{}",
-                self.provider,
-                idempotency_key.chars().take(12).collect::<String>()
-            ))
+            let hash = hex::encode(&Sha256::digest(idempotency_key.as_bytes())[..12]);
+            Ok(format!("mock_tx_{}_{}", self.provider, hash))
         })
     }
 
@@ -212,10 +210,8 @@ impl PaymentGatewayAdapter for MockPaymentGatewayAdapter {
         _amount_minor_units: i64,
     ) -> BoxFuture<'a, Result<String, DomainError>> {
         Box::pin(async move {
-            Ok(format!(
-                "mock_ref_{}",
-                idempotency_key.chars().take(12).collect::<String>()
-            ))
+            let hash = hex::encode(&Sha256::digest(idempotency_key.as_bytes())[..12]);
+            Ok(format!("mock_ref_{hash}"))
         })
     }
 }
@@ -329,5 +325,31 @@ impl AiClinicalAdapter for MockAiClinicalAdapter {
         _storage_key: &'a str,
     ) -> BoxFuture<'a, Result<serde_json::Value, DomainError>> {
         Box::pin(async move { Ok(serde_json::json!({ "items": [] })) })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn mock_payment_gateway_avoids_prefix_collisions_while_staying_deterministic() {
+        let gw = MockPaymentGatewayAdapter::new("moyasar");
+        let k1 = "wr-pay-01a29e59-9632-7166-b53e-111111111111";
+        let k2 = "wr-pay-01a29e59-9632-7166-b53e-222222222222";
+        let tx1 = gw
+            .capture_or_hold(k1, 10_000, "SAR", "tok_ok")
+            .await
+            .unwrap();
+        let tx1_retry = gw
+            .capture_or_hold(k1, 10_000, "SAR", "tok_ok")
+            .await
+            .unwrap();
+        let tx2 = gw
+            .capture_or_hold(k2, 10_000, "SAR", "tok_ok")
+            .await
+            .unwrap();
+        assert_eq!(tx1, tx1_retry);
+        assert_ne!(tx1, tx2);
     }
 }

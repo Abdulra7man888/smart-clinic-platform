@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -15,50 +15,120 @@ import {
   M3TextField,
 } from "@/components/m3";
 import { M3AppShell } from "@/components/m3/M3AppShell";
+import { apiRequest } from "@/lib/api-client";
+import { useAuth } from "@/lib/auth-context";
+import { humanizeApiError } from "@/lib/error-messages";
 import { useI18n } from "@/lib/i18n";
 import { useToast } from "@/lib/toast";
+import { useClinicRealtime } from "@/lib/ws-client";
+import {
+  formatPatientDisplayName,
+  formatWaitingDuration,
+  waitingRoomStatusLabel,
+  type AdmissionResponseDto,
+  type WaitingRoomQueueItemDto,
+} from "@/features/consultations/types";
 
 export { DoctorLabsScreen, DoctorPrescriptionsScreen } from "./DoctorOrdersScreens";
 
 const L = (locale: "en" | "ar", en: string, ar: string) => (locale === "ar" ? ar : en);
 
-interface WaitingPatient {
-  id: string;
-  name: string;
-  wait: string;
-  reason: string;
-  status: string;
-  triage: string;
-}
-
 export function DoctorWaitingRoomScreen() {
   const { locale } = useI18n();
+  const { accessToken, user, activeClinicId, headersCtx, applyAuthResponse, isHydrating } =
+    useAuth();
   const { showToast } = useToast();
   const router = useRouter();
-  const [patients, setPatients] = useState<WaitingPatient[]>([
-    { id: "vis-101", name: "Sara Al-Mansour", wait: "4m", reason: "Cardiology Follow-Up", status: "Waiting", triage: "Blood Pressure 120/78 · HR 72" },
-    { id: "vis-102", name: "Faisal Al-Qahtani", wait: "9m", reason: "Hypertension Review", status: "Checked In", triage: "Blood Pressure 138/86 · HR 78" },
-  ]);
-  const [noShowTarget, setNoShowTarget] = useState<WaitingPatient | null>(null);
 
-  const confirmNoShow = () => {
-    if (!noShowTarget) return;
-    const target = noShowTarget;
-    setPatients((prev) =>
-      prev.map((p) => (p.id === target.id ? { ...p, status: "No-Show" } : p)),
-    );
-    setNoShowTarget(null);
-    showToast({
-      message: L(locale, `Marked ${target.name} as No-Show`, `تم تسجيل عدم حضور ${target.name}`),
-      actionLabel: L(locale, "Undo", "تراجع"),
-      onAction: () =>
-        setPatients((prev) =>
-          prev.map((p) => (p.id === target.id ? { ...p, status: target.status } : p)),
-        ),
-    });
+  const [items, setItems] = useState<WaitingRoomQueueItemDto[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [noShowTarget, setNoShowTarget] = useState<WaitingRoomQueueItemDto | null>(null);
+
+  const loadQueue = useCallback(async () => {
+    if (!user || !activeClinicId) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await apiRequest<{ data: WaitingRoomQueueItemDto[] }>(
+        "/waiting-room?view=doctor_queue",
+        { ctx: headersCtx(), onTokenRefreshed: applyAuthResponse },
+      );
+      setItems(res.data.data);
+    } catch (err) {
+      setError(humanizeApiError(err, locale).detail);
+    } finally {
+      setLoading(false);
+    }
+  }, [activeClinicId, applyAuthResponse, headersCtx, locale, user]);
+
+  useEffect(() => {
+    if (!isHydrating && user && activeClinicId) void loadQueue();
+  }, [activeClinicId, isHydrating, loadQueue, user]);
+
+  const channels = useMemo(
+    () => (user?.doctor_id ? [`doctor.${user.doctor_id}.queue`] : []),
+    [user?.doctor_id],
+  );
+
+  const { status: wsStatus } = useClinicRealtime({
+    accessToken,
+    channels,
+    enabled: Boolean(user?.doctor_id && activeClinicId),
+    onEvent: () => {
+      void loadQueue();
+    },
+  });
+
+  const handleAdmit = async (item: WaitingRoomQueueItemDto) => {
+    setBusyId(item.appointment.id);
+    try {
+      const res = await apiRequest<AdmissionResponseDto>(
+        `/appointments/${item.appointment.id}/admit`,
+        {
+          method: "POST",
+          ctx: headersCtx(),
+          onTokenRefreshed: applyAuthResponse,
+        },
+      );
+      const name = formatPatientDisplayName(item.patient, locale);
+      showToast(L(locale, `Admitted ${name}`, `تم إدخال ${name}`));
+      if (res.data.video_session) {
+        router.push(`/doctor/video/${res.data.video_session.id}`);
+      } else {
+        router.push(`/doctor/patients/${item.patient.id}/chart`);
+      }
+    } catch (err) {
+      showToast(humanizeApiError(err, locale).detail);
+    } finally {
+      setBusyId(null);
+    }
   };
 
-  const activeCount = patients.filter((p) => p.status !== "No-Show").length;
+  const confirmNoShow = async () => {
+    if (!noShowTarget) return;
+    const target = noShowTarget;
+    setBusyId(target.appointment.id);
+    try {
+      await apiRequest(`/appointments/${target.appointment.id}/no-show`, {
+        method: "POST",
+        body: { notes: "Marked no-show from doctor waiting room" },
+        ctx: headersCtx(),
+        onTokenRefreshed: applyAuthResponse,
+      });
+      const name = formatPatientDisplayName(target.patient, locale);
+      setNoShowTarget(null);
+      showToast(L(locale, `Marked ${name} as No-Show`, `تم تسجيل عدم حضور ${name}`));
+      await loadQueue();
+    } catch (err) {
+      showToast(humanizeApiError(err, locale).detail);
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const urgentItems = items.filter((it) => it.triage?.urgent_flag);
 
   return (
     <M3AppShell title={L(locale, "Virtual Waiting Room", "غرفة الانتظار")} activePath="/doctor/waiting-room">
@@ -66,58 +136,124 @@ export function DoctorWaitingRoomScreen() {
         <M3Card
           variant="outlined"
           title={L(locale, "Patients Ready to Admit", "المرضى الجاهزون للدخول")}
-          aside={<M3Badge tone="success">{activeCount} {L(locale, "ready", "جاهز")}</M3Badge>}
+          aside={
+            <div className="flex flex-wrap items-center gap-2">
+              <M3Badge tone={wsStatus === "connected" ? "success" : "neutral"}>
+                {wsStatus === "connected" ? L(locale, "Live", "مباشر") : L(locale, "Syncing", "مزامنة")}
+              </M3Badge>
+              <M3Badge tone="success">
+                {items.length} {L(locale, "waiting", "بالانتظار")}
+              </M3Badge>
+            </div>
+          }
         >
           <div className="grid gap-3">
-            {patients.map((p) => (
-              <M3Row
-                key={p.id}
-                icon="videocam"
-                title={p.name}
-                detail={`${p.reason} · ${p.triage} · ${L(locale, `Waiting ${p.wait}`, `انتظار ${p.wait}`)}`}
-                status={<M3StatusBadge status={p.status} locale={locale} />}
-                menu={
-                  p.status !== "No-Show" ? (
-                    <M3ActionMenu
-                      ariaLabel={L(locale, `Actions for ${p.name}`, `إجراءات ${p.name}`)}
-                      items={[
-                        { id: "chart", label: L(locale, "Open Patient Chart", "فتح ملف المريض"), icon: "folder", onClick: () => router.push(`/doctor/patients/${p.id}/chart`) },
-                        { id: "noshow", label: L(locale, "Mark No-Show", "تسجيل عدم الحضور"), icon: "warning", danger: true, onClick: () => setNoShowTarget(p) },
-                      ]}
-                    />
-                  ) : undefined
-                }
-                actions={
-                  p.status !== "No-Show" ? (
-                    <M3Button variant="filled" icon="videocam" onClick={() => router.push(`/doctor/video/${p.id}`)}>
-                      {L(locale, "Admit", "إدخال")}
-                    </M3Button>
-                  ) : (
-                    <M3Button
-                      variant="tonal"
-                      onClick={() => {
-                        setPatients((prev) =>
-                          prev.map((x) => (x.id === p.id ? { ...x, status: "Waiting" } : x)),
-                        );
-                        showToast(L(locale, `Restored ${p.name} to waiting room`, `تمت إعادة ${p.name} لقائمة الانتظار`));
-                      }}
-                    >
-                      {L(locale, "Restore", "استعادة")}
-                    </M3Button>
-                  )
-                }
+            {error && (
+              <M3SafetyBanner
+                variant="critical"
+                title={L(locale, "Could not load waiting room", "تعذر تحميل غرفة الانتظار")}
+                description={error}
               />
-            ))}
+            )}
+            {loading && items.length === 0 ? (
+              <p className="text-body-sm text-on-surface-variant">
+                {L(locale, "Loading checked-in patients…", "جارٍ تحميل المرضى المسجلين…")}
+              </p>
+            ) : items.length === 0 ? (
+              <p className="text-body-sm text-on-surface-variant">
+                {L(
+                  locale,
+                  "No patients are currently waiting in your queue. New check-ins appear automatically.",
+                  "لا يوجد مرضى في قائمة الانتظار حاليًا. ستظهر حالات تسجيل الدخول تلقائيًا.",
+                )}
+              </p>
+            ) : (
+              items.map((item) => {
+                const name = formatPatientDisplayName(item.patient, locale);
+                const wait = formatWaitingDuration(item.entry.joined_at, locale);
+                const vitalsBrief =
+                  item.triage?.bp_systolic != null && item.triage?.bp_diastolic != null
+                    ? `BP ${item.triage.bp_systolic}/${item.triage.bp_diastolic}${item.triage.heart_rate_bpm ? ` · HR ${item.triage.heart_rate_bpm}` : ""}`
+                    : item.triage?.chief_complaint ?? item.appointment.visit_type;
+                const isBusy = busyId === item.appointment.id;
+
+                return (
+                  <M3Row
+                    key={item.entry.id}
+                    icon={item.appointment.visit_type === "InPerson" ? "stethoscope" : "videocam"}
+                    title={`${name}${item.triage?.urgent_flag ? " · URGENT" : ""}`}
+                    detail={`${item.appointment.appointment_number} · ${vitalsBrief} · ${L(locale, `Waiting ${wait}`, `انتظار ${wait}`)}`}
+                    status={
+                      <M3StatusBadge
+                        status={waitingRoomStatusLabel(item.entry.status, locale)}
+                        locale={locale}
+                      />
+                    }
+                    menu={
+                      <M3ActionMenu
+                        ariaLabel={L(locale, `Actions for ${name}`, `إجراءات ${name}`)}
+                        items={[
+                          {
+                            id: "chart",
+                            label: L(locale, "Open Patient Chart", "فتح ملف المريض"),
+                            icon: "folder",
+                            onClick: () => router.push(`/doctor/patients/${item.patient.id}/chart`),
+                          },
+                          {
+                            id: "noshow",
+                            label: L(locale, "Mark No-Show", "تسجيل عدم الحضور"),
+                            icon: "warning",
+                            danger: true,
+                            onClick: () => setNoShowTarget(item),
+                          },
+                        ]}
+                      />
+                    }
+                    actions={
+                      <M3Button
+                        variant="filled"
+                        icon={item.appointment.visit_type === "InPerson" ? "stethoscope" : "videocam"}
+                        disabled={isBusy}
+                        onClick={() => void handleAdmit(item)}
+                      >
+                        {isBusy
+                          ? L(locale, "Admitting…", "جارٍ الإدخال…")
+                          : L(locale, "Admit", "إدخال")}
+                      </M3Button>
+                    }
+                  />
+                );
+              })
+            )}
           </div>
         </M3Card>
 
         <M3Card variant="outlined" title={L(locale, "Pre-Call Safety", "سلامة الاستشارة")}>
           <div className="grid gap-3">
-            <M3SafetyBanner
-              variant="critical"
-              title={L(locale, "Allergy: Penicillin (Sara Al-Mansour)", "حساسية البنسلين (سارة المنصور)")}
-              description={L(locale, "Severe · Active — flagged automatically before prescribing.", "شديدة · نشطة — تظهر تلقائيًا قبل وصف الدواء.")}
-            />
+            {urgentItems.length > 0 ? (
+              urgentItems.slice(0, 2).map((u) => (
+                <M3SafetyBanner
+                  key={u.entry.id}
+                  variant="critical"
+                  title={`${L(locale, "Urgent Triage", "فرز عاجل")}: ${formatPatientDisplayName(u.patient, locale)}`}
+                  description={
+                    u.triage?.urgent_notes ??
+                    u.triage?.chief_complaint ??
+                    L(locale, "Flagged during pre-visit triage review.", "تم التمييز كحالة عاجلة أثناء الفرز.")
+                  }
+                />
+              ))
+            ) : (
+              <M3SafetyBanner
+                variant="info"
+                title={L(locale, "Queue Priority Active", "ترتيب الأولوية السريرية نشط")}
+                description={L(
+                  locale,
+                  "Urgent triage flags and Nurse-verified patients automatically surface to the top of your queue.",
+                  "تظهر الحالات العاجلة والمرضى الجاهزون من التمريض تلقائيًا في أعلى القائمة.",
+                )}
+              />
+            )}
             <Link href="/doctor/prescriptions">
               <M3Button variant="tonal" fullWidth icon="medication">
                 {L(locale, "Write Prescription", "كتابة وصفة طبية")}
@@ -135,13 +271,13 @@ export function DoctorWaitingRoomScreen() {
         title={L(locale, "Mark Patient as No-Show?", "تسجيل عدم حضور المريض؟")}
         confirmLabel={L(locale, "Mark No-Show", "تأكيد عدم الحضور")}
         cancelLabel={L(locale, "Cancel", "إلغاء")}
-        onConfirm={confirmNoShow}
+        onConfirm={() => void confirmNoShow()}
       >
         <p>
           {L(
             locale,
-            `Mark ${noShowTarget?.name} as No-Show for today's consultation? You can undo this immediately if they join.`,
-            `هل تريد تسجيل عدم حضور ${noShowTarget?.name}؟ يمكنك التراجع فورًا في حال انضمامه.`,
+            `Mark ${noShowTarget ? formatPatientDisplayName(noShowTarget.patient, locale) : ""} as No-Show for today's consultation?`,
+            `هل تريد تسجيل عدم حضور ${noShowTarget ? formatPatientDisplayName(noShowTarget.patient, locale) : ""} لموعد اليوم؟`,
           )}
         </p>
       </M3Dialog>
