@@ -18,6 +18,7 @@ export interface M3ChatThreadProps {
   placeholder?: string;
   sendLabel?: string;
   quickReplies?: string[];
+  disabled?: boolean;
   className?: string;
 }
 
@@ -46,11 +47,13 @@ export function M3ChatThread({
   placeholder = "Write a message…",
   sendLabel = "Send message",
   quickReplies,
+  disabled = false,
   className,
 }: M3ChatThreadProps) {
   const [draft, setDraft] = useState("");
 
   const submit = () => {
+    if (disabled) return;
     const trimmed = draft.trim();
     if (!trimmed) return;
     onSend(trimmed);
@@ -104,7 +107,7 @@ export function M3ChatThread({
         })}
       </div>
 
-      {quickReplies && quickReplies.length > 0 && (
+      {!disabled && quickReplies && quickReplies.length > 0 && (
         <div className="flex flex-wrap gap-1.5 pt-1">
           {quickReplies.map((reply) => (
             <button
@@ -132,6 +135,7 @@ export function M3ChatThread({
         <textarea
           rows={1}
           value={draft}
+          disabled={disabled}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey) {
@@ -141,11 +145,11 @@ export function M3ChatThread({
           }}
           placeholder={placeholder}
           aria-label={placeholder}
-          className="max-h-28 min-h-10 min-w-0 flex-1 resize-none bg-transparent py-2.5 text-body-md text-on-surface outline-none placeholder:text-on-surface-variant/75"
+          className="max-h-28 min-h-10 min-w-0 flex-1 resize-none bg-transparent py-2.5 text-body-md text-on-surface outline-none placeholder:text-on-surface-variant/75 disabled:opacity-60"
         />
         <button
           type="submit"
-          disabled={!draft.trim()}
+          disabled={disabled || !draft.trim()}
           aria-label={sendLabel}
           title={sendLabel}
           className={cx(

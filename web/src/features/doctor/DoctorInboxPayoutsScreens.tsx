@@ -1,48 +1,268 @@
 "use client";
 
-import React from "react";
-import Link from "next/link";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   M3Badge,
   M3BarTrendChart,
-  M3Button,
+  M3Card,
+  M3ChatThread,
   M3ResponsiveTable,
-  M3Row,
+  M3SafetyBanner,
+  M3StateView,
   M3StatsGrid,
   M3StatusBadge,
 } from "@/components/m3";
 import { M3AppShell } from "@/components/m3/M3AppShell";
+import { apiRequest } from "@/lib/api-client";
+import { useAuth } from "@/lib/auth-context";
+import { humanizeApiError } from "@/lib/error-messages";
 import { useI18n } from "@/lib/i18n";
+import { useToast } from "@/lib/toast";
+import {
+  formatRelativeDeadline,
+  type FollowUpThreadSummaryDto,
+} from "@/features/consultations/asyncTypes";
+import { formatPatientDisplayName } from "@/features/consultations/types";
+import { useFollowUpThread } from "@/features/consultations/useFollowUpThread";
 
 const L = (locale: "en" | "ar", en: string, ar: string) => (locale === "ar" ? ar : en);
 
+/**
+ * SCR-038 — Doctor Post-Visit Follow-Up Inbox (`/doctor/follow-up`).
+ * Wired to live `GET /doctors/me/follow-up-threads`, `GET/POST /encounters/{id}/follow-up-messages`,
+ * `POST .../read`, and real-time `/ws/v1` `follow_up.{encounterId}`.
+ */
 export function DoctorFollowUpInboxScreen() {
   const { locale } = useI18n();
+  const { accessToken, user, headersCtx, applyAuthResponse, isHydrating } = useAuth();
+  const { showToast } = useToast();
+
+  const [threads, setThreads] = useState<FollowUpThreadSummaryDto[]>([]);
+  const [selectedEncounterId, setSelectedEncounterId] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const headersRef = useRef(headersCtx);
+  headersRef.current = headersCtx;
+  const applyAuthRef = useRef(applyAuthResponse);
+  applyAuthRef.current = applyAuthResponse;
+
+  const loadThreads = useCallback(async () => {
+    if (isHydrating || !accessToken) {
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await apiRequest<{ data: FollowUpThreadSummaryDto[] }>(
+        "/doctors/me/follow-up-threads?limit=30",
+        { ctx: headersRef.current(), onTokenRefreshed: applyAuthRef.current },
+      );
+      setThreads(res.data.data);
+      setSelectedEncounterId((prev) =>
+        prev && res.data.data.some((t) => t.encounter_id === prev)
+          ? prev
+          : (res.data.data[0]?.encounter_id ?? null),
+      );
+    } catch (err) {
+      setError(humanizeApiError(err, locale).detail);
+    } finally {
+      setLoading(false);
+    }
+  }, [accessToken, isHydrating, locale]);
+
+  useEffect(() => {
+    void loadThreads();
+  }, [loadThreads]);
+
+  const handleReadMarked = useCallback((encId: string) => {
+    setThreads((prev) =>
+      prev.map((t) => (t.encounter_id === encId ? { ...t, unread_count: 0 } : t)),
+    );
+  }, []);
+
+  const activeThread = useFollowUpThread({
+    encounterId: selectedEncounterId,
+    accessToken,
+    currentUserId: user?.id ?? null,
+    viewerRole: "Doctor",
+    locale,
+    enabled: !isHydrating && Boolean(accessToken && selectedEncounterId),
+    getHeadersCtx: headersCtx,
+    onTokenRefreshed: applyAuthResponse,
+    onReadMarked: handleReadMarked,
+  });
+
+  const selectedSummary = useMemo(
+    () => threads.find((t) => t.encounter_id === selectedEncounterId) ?? threads[0] ?? null,
+    [selectedEncounterId, threads],
+  );
+
+  const handleReply = async (body: string) => {
+    try {
+      await activeThread.sendMessage(body);
+    } catch (err) {
+      showToast(humanizeApiError(err, locale).detail);
+    }
+  };
+
   return (
-    <M3AppShell title={L(locale, "Follow-Up Inbox", "صندوق المتابعة")} activePath="/doctor/follow-up">
-      <div className="grid gap-3">
-        <M3Row
-          icon="chat"
-          title="Sara Al-Mansour · Morning Blood Pressure Readings"
-          detail={L(locale, "Sent 25m ago · Cardiology follow-up", "قبل ٢٥ دقيقة · متابعة قلبية")}
-          status={<M3StatusBadge status="Waiting" locale={locale} />}
-          actions={
-            <Link href="/doctor/async-visits">
-              <M3Button variant="tonal" icon="chat">{L(locale, "Open Thread", "فتح المحادثة")}</M3Button>
-            </Link>
-          }
-        />
-        <M3Row
-          icon="science"
-          title="Faisal Al-Qahtani · HbA1c Clarification"
-          detail={L(locale, "Sent 2h ago · Lab review follow-up", "قبل ساعتين · استفسار تحاليل")}
-          status={<M3StatusBadge status="Pending" locale={locale} />}
-          actions={
-            <Link href="/doctor/labs">
-              <M3Button variant="outlined" icon="science">{L(locale, "Open Labs", "فتح التحاليل")}</M3Button>
-            </Link>
-          }
-        />
+    <M3AppShell
+      title={L(locale, "Follow-Up Inbox", "صندوق المتابعة")}
+      activePath="/doctor/follow-up"
+    >
+      <div className="grid min-w-0 gap-4">
+        {error && (
+          <M3SafetyBanner
+            variant="warning"
+            title={L(locale, "Could not load follow-up inbox", "تعذّر تحميل صندوق المتابعة")}
+            description={error}
+          />
+        )}
+
+        {loading ? (
+          <M3StateView
+            variant="loading"
+            title={L(locale, "Loading post-visit follow-up threads…", "جارٍ تحميل محادثات المتابعة…")}
+          />
+        ) : threads.length === 0 ? (
+          <M3StateView
+            variant="empty"
+            title={L(locale, "No active follow-up threads", "لا توجد محادثات متابعة نشطة")}
+            description={L(
+              locale,
+              "Completed video visits and async consultations with active follow-up windows appear here.",
+              "تظهر هنا محادثات المتابعة للزيارات المرئية والكتابية المكتملة خلال نافذة المتابعة.",
+            )}
+          />
+        ) : (
+          <div className="grid min-w-0 gap-4 @min-[880px]:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)]">
+            <M3Card
+              variant="outlined"
+              title={L(locale, "Patient Threads", "محادثات المرضى")}
+              aside={<M3Badge tone="neutral">{threads.length}</M3Badge>}
+            >
+              <div className="grid gap-2.5">
+                {threads.map((item) => {
+                  const patientName = formatPatientDisplayName(item.patient, locale);
+                  return (
+                    <button
+                      key={item.encounter_id}
+                      type="button"
+                      onClick={() => setSelectedEncounterId(item.encounter_id)}
+                      className={`w-full rounded-m3-md border p-3 text-start transition-colors ${
+                        selectedSummary?.encounter_id === item.encounter_id
+                          ? "border-primary bg-primary-container/25"
+                          : "border-outline-variant bg-surface-container-low hover:bg-surface-container"
+                      }`}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-title-sm font-medium text-on-surface">
+                          {patientName}
+                        </span>
+                        {item.unread_count > 0 ? (
+                          <M3Badge tone="primary">
+                            {L(locale, `${item.unread_count} unread`, `${item.unread_count} غير مقروءة`)}
+                          </M3Badge>
+                        ) : (
+                          <M3Badge tone="neutral">
+                            {L(locale, "Up to date", "مقروءة")}
+                          </M3Badge>
+                        )}
+                      </div>
+                      <p className="mt-1 text-body-sm text-on-surface-variant">
+                        {item.patient.mrn} ·{" "}
+                        {L(
+                          locale,
+                          `${item.remaining_patient_messages} patient msgs left`,
+                          `متبقي ${item.remaining_patient_messages} رسائل للمريض`,
+                        )}{" "}
+                        · {L(locale, "Closes", "تنتهي")}{" "}
+                        {formatRelativeDeadline(item.expires_at, locale)}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+            </M3Card>
+
+            {selectedSummary && (
+              <M3Card
+                variant="outlined"
+                title={formatPatientDisplayName(selectedSummary.patient, locale)}
+                aside={
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <M3Badge tone={activeThread.isExpired ? "error" : "primary"}>
+                      {activeThread.isExpired
+                        ? L(locale, "Expired", "منتهية")
+                        : L(
+                            locale,
+                            `${activeThread.remainingPatientMessages} patient msgs left`,
+                            `متبقي ${activeThread.remainingPatientMessages} رسائل`,
+                          )}
+                    </M3Badge>
+                    <M3Badge tone={activeThread.wsStatus === "connected" ? "success" : "neutral"}>
+                      {activeThread.wsStatus === "connected"
+                        ? L(locale, "Live", "مباشر")
+                        : L(locale, "Syncing", "مزامنة")}
+                    </M3Badge>
+                  </div>
+                }
+              >
+                <p className="mb-3 text-body-sm text-on-surface-variant">
+                  {selectedSummary.patient.mrn} ·{" "}
+                  {L(locale, "Window closes", "تنتهي النافذة")}{" "}
+                  {formatRelativeDeadline(
+                    activeThread.expiresAt ?? selectedSummary.expires_at,
+                    locale,
+                  )}
+                </p>
+                {activeThread.error && (
+                  <div className="mb-3">
+                    <M3SafetyBanner
+                      variant="warning"
+                      title={L(locale, "Could not load thread", "تعذّر تحميل المحادثة")}
+                      description={activeThread.error}
+                    />
+                  </div>
+                )}
+
+                {activeThread.loading ? (
+                  <M3StateView
+                    variant="loading"
+                    title={L(locale, "Loading follow-up messages…", "جارٍ تحميل رسائل المتابعة…")}
+                  />
+                ) : (
+                  <M3ChatThread
+                    messages={activeThread.messages}
+                    disabled={activeThread.isExpired || activeThread.sending}
+                    onSend={(text) => void handleReply(text)}
+                    placeholder={
+                      activeThread.isExpired
+                        ? L(locale, "Follow-up window expired", "انتهت فترة المتابعة")
+                        : L(locale, "Reply to patient follow-up…", "اكتب ردك للمريض…")
+                    }
+                    sendLabel={L(locale, "Send reply", "إرسال الرد")}
+                    quickReplies={
+                      activeThread.isExpired
+                        ? undefined
+                        : locale === "ar"
+                          ? [
+                              "شكرًا للمتابعة، استمر على الخطة العلاجية الحالية.",
+                              "يرجى حجز موعد متابعة لمراجعة الأعراض سريريًا.",
+                            ]
+                          : [
+                              "Thanks for the update — continue your current care plan.",
+                              "Please schedule a follow-up visit so we can reassess in detail.",
+                            ]
+                    }
+                  />
+                )}
+              </M3Card>
+            )}
+          </div>
+        )}
       </div>
     </M3AppShell>
   );

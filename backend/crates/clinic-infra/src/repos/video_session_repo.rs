@@ -271,7 +271,22 @@ pub async fn end_video_session(
     .await
     .map_err(map_sqlx_error)?;
 
-    row_to_video_session(row)
+    let session = row_to_video_session(row)?;
+
+    // Open the 7-day post-visit follow-up chat window once the live consultation finishes.
+    sqlx::query(
+        r#"
+        UPDATE encounters
+        SET follow_up_chat_expires_at = COALESCE(follow_up_chat_expires_at, now() + INTERVAL '7 days')
+        WHERE appointment_id = $1
+        "#,
+    )
+    .bind(session.appointment_id)
+    .execute(&mut **tx)
+    .await
+    .map_err(map_sqlx_error)?;
+
+    Ok(session)
 }
 
 pub async fn abort_video_session(
@@ -344,7 +359,8 @@ pub async fn abort_video_session(
     .await
     .map_err(map_sqlx_error)?;
 
-    row_to_video_session(row)
+    let session = row_to_video_session(row)?;
+    Ok(session)
 }
 
 pub async fn find_session_by_room_name_for_update(

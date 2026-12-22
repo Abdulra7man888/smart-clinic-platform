@@ -139,6 +139,9 @@ pub mod event_types {
     pub const VIDEO_SESSION_RECORDING_STATE_CHANGED: &str = "video_session.recording_state_changed";
     pub const VIDEO_SESSION_CHAT_MESSAGE: &str = "video_session.chat_message";
     pub const VIDEO_SESSION_CHAT_TYPING: &str = "video_session.chat_typing";
+
+    pub const FOLLOW_UP_MESSAGE: &str = "follow_up.message";
+    pub const FOLLOW_UP_READ_RECEIPT: &str = "follow_up.read_receipt";
 }
 
 #[cfg(test)]
