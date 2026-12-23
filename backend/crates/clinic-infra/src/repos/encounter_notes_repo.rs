@@ -272,7 +272,7 @@ pub async fn update_clinical_note_draft(
         .bind(opt_trim(input.assessment.as_deref()))
         .bind(opt_trim(input.plan.as_deref()))
         .bind(&input.structured_fields)
-        .bind(input.ai_draft_applied.unwrap_or(false))
+        .bind(input.ai_draft_applied)
         .fetch_one(&mut **tx)
         .await
         .map_err(map_sqlx_error)?;
