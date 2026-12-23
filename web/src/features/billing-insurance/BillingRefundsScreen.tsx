@@ -17,7 +17,9 @@ import { apiRequest } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth-context";
 import {
   formatMoney,
+  invoiceTypeLabel,
   makeIdempotencyKey,
+  taxStatusLabel,
   type InvoiceDto,
   type InvoiceListResponseDto,
   type PaymentDto,
@@ -206,11 +208,11 @@ export function BillingRefundsScreen() {
                       key={cn.id}
                       icon="receipt"
                       title={`${cn.invoice_number} · ${formatMoney(cn.total_amount, cn.currency)}`}
-                      detail={cn.void_reason ?? cn.items[0]?.description ?? cn.invoice_type}
+                      detail={cn.void_reason ?? cn.items[0]?.description ?? invoiceTypeLabel(cn.invoice_type, locale)}
                       status={
                         <span className="flex flex-wrap items-center gap-1.5">
                           <M3StatusBadge status={cn.status} locale={locale} />
-                          <M3Badge tone="primary">{cn.zatca_clearance_status}</M3Badge>
+                          <M3Badge tone="primary">{taxStatusLabel(cn.zatca_clearance_status, locale)}</M3Badge>
                         </span>
                       }
                     />

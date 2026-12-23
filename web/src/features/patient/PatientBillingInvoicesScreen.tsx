@@ -15,7 +15,9 @@ import { apiRequest } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth-context";
 import {
   formatMoney,
+  invoiceTypeLabel,
   makeIdempotencyKey,
+  taxStatusLabel,
   type InvoiceDto,
   type InvoiceListResponseDto,
   type PaymentDto,
@@ -224,8 +226,8 @@ export function PatientBillingInvoicesScreen() {
                 cells: [
                   <span key={`no-${inv.id}`} className="flex flex-wrap items-center gap-1.5">
                     <span>{inv.invoice_number}</span>
-                    {inv.invoice_type === "CreditNote" && (
-                      <M3Badge tone="neutral">{L(locale, "Credit Note", "إشعار دائن")}</M3Badge>
+                    {inv.invoice_type !== "SimplifiedTaxInvoice" && (
+                      <M3Badge tone="neutral">{invoiceTypeLabel(inv.invoice_type, locale)}</M3Badge>
                     )}
                   </span>,
                   invoiceServiceLabel(inv),
@@ -240,7 +242,7 @@ export function PatientBillingInvoicesScreen() {
                       locale={locale}
                     />
                     {inv.zatca_clearance_status !== "Pending" && (
-                      <M3Badge tone="primary">{inv.zatca_clearance_status}</M3Badge>
+                      <M3Badge tone="primary">{taxStatusLabel(inv.zatca_clearance_status, locale)}</M3Badge>
                     )}
                   </span>,
                   payable ? (

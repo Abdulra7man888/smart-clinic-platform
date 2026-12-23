@@ -187,3 +187,37 @@ export function makeIdempotencyKey(prefix: string): string {
 export function formatMoney(amount: number, currency = "SAR"): string {
   return `${amount.toFixed(2)} ${currency.trim() || "SAR"}`;
 }
+
+export function invoiceTypeLabel(
+  type: InvoiceDto["invoice_type"],
+  locale: "en" | "ar",
+): string {
+  const ar = locale === "ar";
+  switch (type) {
+    case "CreditNote":
+      return ar ? "إشعار دائن" : "Credit Note";
+    case "DebitNote":
+      return ar ? "إشعار مدين" : "Debit Note";
+    case "TaxInvoice":
+      return ar ? "فاتورة ضريبية" : "Tax Invoice";
+    default:
+      return ar ? "فاتورة مبسطة" : "Simplified Invoice";
+  }
+}
+
+export function taxStatusLabel(
+  status: InvoiceDto["zatca_clearance_status"],
+  locale: "en" | "ar",
+): string {
+  const ar = locale === "ar";
+  switch (status) {
+    case "Cleared":
+      return ar ? "معتمدة ضريبياً" : "Tax Cleared";
+    case "Reported":
+      return ar ? "مُبلّغة ضريبياً" : "Tax Reported";
+    case "Rejected":
+      return ar ? "مرفوضة ضريبياً" : "Tax Rejected";
+    default:
+      return ar ? "بانتظار الاعتماد" : "Pending Tax";
+  }
+}

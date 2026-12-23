@@ -95,6 +95,7 @@ pub async fn issue_linked_adjustment_note(
         &desc,
         adjustment,
         vat_rate,
+        None,
         &currency,
         idempotency_key,
     )
@@ -210,6 +211,7 @@ pub async fn add_fee_item_or_debit_note(
         req.description.trim(),
         fee_dec,
         vat_rate,
+        None,
         &currency,
         idempotency_key,
     )

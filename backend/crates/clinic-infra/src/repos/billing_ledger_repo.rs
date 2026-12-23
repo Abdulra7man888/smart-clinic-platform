@@ -367,6 +367,7 @@ pub(crate) async fn create_linked_note_invoice(
     description: &str,
     unit_price: Decimal,
     vat_rate: Decimal,
+    explicit_vat_amount: Option<Decimal>,
     currency: &str,
     idempotency_key: &str,
 ) -> Result<InvoiceView, DomainError> {
@@ -375,7 +376,22 @@ pub(crate) async fn create_linked_note_invoice(
     } else {
         VatPolicy::Standard15
     };
-    let breakdown = compute_invoice_breakdown(unit_price, Decimal::ZERO, vat_policy);
+    let (subtotal, vat_rate_applied, vat_amount, total_amount) = match explicit_vat_amount {
+        Some(exact_vat) => {
+            let sub = unit_price.max(Decimal::ZERO).round_dp(2);
+            let v = exact_vat.max(Decimal::ZERO).round_dp(2);
+            (sub, vat_policy.rate_percent(), v, (sub + v).round_dp(2))
+        }
+        None => {
+            let b = compute_invoice_breakdown(unit_price, Decimal::ZERO, vat_policy);
+            (
+                b.subtotal_amount,
+                b.vat_rate_applied,
+                b.vat_amount,
+                b.total_amount,
+            )
+        }
+    };
     let note_id = Uuid::now_v7();
     let prefix = if invoice_type == "CreditNote" {
         "CN"
@@ -398,7 +414,7 @@ pub(crate) async fn create_linked_note_invoice(
         )
         VALUES (
             $1, $2, $3, $4, $5, $6, $7::invoice_type, $8, $9,
-            'Draft'::invoice_status, $10, $11, 0.00, $12, $13, $14, $15, 0.00, $15
+            'Draft'::invoice_status, $10, $11, 0.00, $11, $12, $13, $14, 0.00, $14
         )
         "#,
     )
@@ -412,11 +428,10 @@ pub(crate) async fn create_linked_note_invoice(
     .bind(&note_number)
     .bind(idempotency_key)
     .bind(currency)
-    .bind(breakdown.subtotal_amount)
-    .bind(breakdown.taxable_amount)
-    .bind(breakdown.vat_rate_applied)
-    .bind(breakdown.vat_amount)
-    .bind(breakdown.total_amount)
+    .bind(subtotal)
+    .bind(vat_rate_applied)
+    .bind(vat_amount)
+    .bind(total_amount)
     .execute(&mut **tx)
     .await
     .map_err(map_sqlx_error)?;
@@ -434,10 +449,10 @@ pub(crate) async fn create_linked_note_invoice(
     .bind(note_id)
     .bind(item_type)
     .bind(description)
-    .bind(breakdown.subtotal_amount)
-    .bind(breakdown.vat_rate_applied)
-    .bind(breakdown.consultation_line_vat)
-    .bind(breakdown.consultation_line_total)
+    .bind(subtotal)
+    .bind(vat_rate_applied)
+    .bind(vat_amount)
+    .bind(total_amount)
     .execute(&mut **tx)
     .await
     .map_err(map_sqlx_error)?;

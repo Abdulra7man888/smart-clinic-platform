@@ -94,6 +94,18 @@ impl ServicePricingInput {
                 "default_vat_rate must be 0 or 15",
             ));
         }
+        let expected_rate = if self.vat_category == "Standard15" {
+            15.0
+        } else {
+            0.0
+        };
+        if (self.default_vat_rate - expected_rate).abs() >= 1e-6 {
+            return Err(DomainError::validation_field(
+                "default_vat_rate",
+                "VAT_CATEGORY_RATE_MISMATCH",
+                "default_vat_rate must be 15 for Standard15 and 0 for ExemptHealthcareCitizen/ZeroRated",
+            ));
+        }
         Ok(())
     }
 }

@@ -112,8 +112,13 @@ export function BillingPricingScreen() {
     try {
       const vatNum = Number(svcVatRate) === 0 ? 0 : 15;
       const body = {
+        branch_id: editSvc?.branch_id ?? null,
+        department_id: editSvc?.department_id ?? null,
+        doctor_id: editSvc?.doctor_id ?? null,
         service_code: svcCode.trim(),
         service_name: svcName.trim(),
+        service_name_ar: editSvc?.service_name_ar ?? null,
+        visit_type: editSvc?.visit_type ?? null,
         unit_price: feeVal,
         vat_category: vatNum === 0 ? "ExemptHealthcareCitizen" : "Standard15",
         default_vat_rate: vatNum,
@@ -170,10 +175,12 @@ export function BillingPricingScreen() {
     try {
       const body = {
         code: promoCode.trim().toUpperCase(),
+        description: editPromo?.description ?? null,
         discount_type: promoType,
         discount_value: val,
         max_uses: promoMax.trim() ? Number(promoMax) : null,
-        is_active: true,
+        valid_until: editPromo?.valid_until ?? null,
+        is_active: editPromo?.is_active ?? true,
       };
       if (editPromo) {
         await apiRequest<PromoCodeDto>(`/promo-codes/${editPromo.id}`, {
@@ -228,12 +235,14 @@ export function BillingPricingScreen() {
       const body = {
         code: planCode.trim(),
         name: planName.trim(),
+        name_ar: editPlan?.name_ar ?? null,
+        description: editPlan?.description ?? null,
         plan_type: planType,
         price: priceNum,
-        billing_interval_days: planType === "MonthlyMembership" ? 30 : 90,
+        billing_interval_days: editPlan?.billing_interval_days ?? (planType === "MonthlyMembership" ? 30 : 90),
         included_visits_count: planVisits.trim() ? Number(planVisits) : null,
-        included_visit_types: ["Video", "AudioOnly"],
-        vat_rate: 15,
+        included_visit_types: editPlan?.included_visit_types?.length ? editPlan.included_visit_types : ["Video", "AudioOnly"],
+        vat_rate: editPlan?.vat_rate ?? 15,
       };
       if (editPlan) {
         await apiRequest<SubscriptionPlanDto>(`/subscription-plans/${editPlan.id}`, {

@@ -3,7 +3,9 @@
 
 use crate::db::map_sqlx_error;
 use crate::repos::billing_ledger_repo::create_linked_note_invoice;
-use clinic_domain::billing_insurance::ledger::{InvoiceStatus, ListPaymentsQuery};
+use clinic_domain::billing_insurance::ledger::{
+    split_vat_inclusive_amount, InvoiceStatus, ListPaymentsQuery,
+};
 use clinic_domain::scheduling::models::{InvoiceView, PaymentView};
 use clinic_domain::shared::{error::DomainError, pagination::HybridPageMeta};
 use rust_decimal::Decimal;
@@ -244,8 +246,8 @@ pub async fn record_refund_and_credit_note(
             .map_err(map_sqlx_error)?;
     }
 
-    let divisor = Decimal::ONE + (target.vat_rate_applied / Decimal::new(100, 0));
-    let base_amount = (refund_amount / divisor).round_dp(2);
+    let (base_amount, exact_vat) =
+        split_vat_inclusive_amount(refund_amount, target.vat_rate_applied);
     let credit_note_idem = format!("cn:{idempotency_key}");
     let credit_note = create_linked_note_invoice(
         tx,
@@ -263,6 +265,7 @@ pub async fn record_refund_and_credit_note(
         ),
         base_amount,
         target.vat_rate_applied,
+        Some(exact_vat),
         &target.currency,
         &credit_note_idem,
     )
@@ -305,14 +308,19 @@ pub async fn record_payment_webhook_event(
         return Ok((id, false));
     }
 
-    let existing_id: Uuid = sqlx::query_scalar(
+    let existing_id: Option<Uuid> = sqlx::query_scalar(
         "SELECT id FROM payment_webhook_events WHERE gateway_provider = $1 AND gateway_event_id = $2",
     )
     .bind(gateway_provider)
     .bind(gateway_event_id)
-    .fetch_one(&mut **tx)
+    .fetch_optional(&mut **tx)
     .await
     .map_err(map_sqlx_error)?;
+    let existing_id = existing_id.ok_or_else(|| {
+        DomainError::IdempotencyConflict(
+            "Gateway event id was already ingested under a different clinic scope".to_string(),
+        )
+    })?;
     Ok((existing_id, true))
 }
 

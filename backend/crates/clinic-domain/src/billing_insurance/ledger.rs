@@ -3,6 +3,7 @@
 
 use crate::scheduling::models::{InvoiceView, PaymentView};
 use crate::shared::{error::DomainError, pagination::HybridPageMeta};
+use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
 use std::str::FromStr;
 use uuid::Uuid;
@@ -74,6 +75,20 @@ impl InvoiceStatus {
     pub fn can_void(self) -> bool {
         matches!(self, Self::Draft | Self::Issued)
     }
+}
+
+/// Splits a VAT-inclusive gross amount into `(taxable_amount, vat_amount)` with zero halala drift,
+/// guaranteeing `taxable_amount + vat_amount == gross.round_dp(2)` for all ZATCA credit notes.
+/// Complexity: O(1) time, O(1) space.
+pub fn split_vat_inclusive_amount(gross: Decimal, vat_rate_percent: Decimal) -> (Decimal, Decimal) {
+    let gross_2dp = gross.max(Decimal::ZERO).round_dp(2);
+    if vat_rate_percent <= Decimal::ZERO {
+        return (gross_2dp, Decimal::ZERO);
+    }
+    let divisor = Decimal::ONE + (vat_rate_percent / Decimal::new(100, 0));
+    let taxable = (gross_2dp / divisor).round_dp(2);
+    let vat = (gross_2dp - taxable).round_dp(2);
+    (taxable, vat)
 }
 
 /// Encodes ZATCA Fatoora Phase 1/2 Tag-Length-Value (Tags 1–5) payload as Base64.
@@ -372,5 +387,20 @@ mod tests {
         assert_eq!(b64.len() % 4, 0);
         // Tag 1 (0x01) + len 15 (0x0f) + 'A' (0x41) -> 0x01 0x0f 0x41 -> "AQ9B"
         assert!(b64.starts_with("AQ9B"));
+    }
+
+    #[test]
+    fn split_vat_inclusive_amount_has_zero_halala_drift_across_edge_cases() {
+        let rate = Decimal::new(1500, 2);
+        for cents in [4i64, 100, 2005, 3334, 5000, 10000, 28750, 99999] {
+            let gross = Decimal::new(cents, 2);
+            let (taxable, vat) = split_vat_inclusive_amount(gross, rate);
+            assert_eq!(taxable + vat, gross, "penny drift on gross={gross}");
+            assert!(taxable >= Decimal::ZERO && vat >= Decimal::ZERO);
+        }
+        let (ex_taxable, ex_vat) =
+            split_vat_inclusive_amount(Decimal::new(25000, 2), Decimal::ZERO);
+        assert_eq!(ex_taxable, Decimal::new(25000, 2));
+        assert_eq!(ex_vat, Decimal::ZERO);
     }
 }

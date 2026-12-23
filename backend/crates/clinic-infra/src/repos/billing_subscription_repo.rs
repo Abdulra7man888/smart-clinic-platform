@@ -200,6 +200,7 @@ pub async fn enroll_patient_subscription_with_invoice(
     tx: &mut Transaction<'_, Postgres>,
     patient_id: Uuid,
     subscription_plan_id: Uuid,
+    expected_clinic_id: Option<Uuid>,
     auto_renew: bool,
     is_vat_exempt: bool,
     idempotency_key: &str,
@@ -217,6 +218,15 @@ pub async fn enroll_patient_subscription_with_invoice(
     .map_err(map_sqlx_error)?
     .ok_or_else(|| DomainError::NotFound("Subscription plan not found".to_string()))?;
 
+    let clinic_id: Uuid = plan_row.get("clinic_id");
+    if expected_clinic_id.is_some_and(|cid| cid != clinic_id) {
+        return Err(DomainError::RebacForbidden {
+            detail: "Subscription plan does not belong to your active clinic".to_string(),
+            break_glass_eligible: false,
+            target_patient_id: None,
+        });
+    }
+
     if !plan_row.get::<bool, _>("is_active") {
         return Err(DomainError::StateMachineViolation {
             public_detail: "Selected subscription plan is no longer active".to_string(),
@@ -224,7 +234,6 @@ pub async fn enroll_patient_subscription_with_invoice(
         });
     }
 
-    let clinic_id: Uuid = plan_row.get("clinic_id");
     let plan_name: String = plan_row.get("name");
     let plan_name_ar: Option<String> = plan_row.get("name_ar");
     let price: Decimal = plan_row.get("price");
@@ -343,6 +352,30 @@ pub async fn cancel_patient_subscription(
     tx: &mut Transaction<'_, Postgres>,
     subscription_id: Uuid,
 ) -> Result<Option<PatientSubscriptionView>, DomainError> {
+    let existing_sql =
+        format!("SELECT {PATIENT_SUB_COLS} FROM patient_subscriptions WHERE id = $1 FOR UPDATE");
+    let Some(existing_row) = sqlx::query(&existing_sql)
+        .bind(subscription_id)
+        .fetch_optional(&mut **tx)
+        .await
+        .map_err(map_sqlx_error)?
+    else {
+        return Ok(None);
+    };
+    let existing = row_to_patient_sub(existing_row);
+    if existing.status == "Cancelled" {
+        return Ok(Some(existing));
+    }
+    if matches!(existing.status.as_str(), "Expired" | "Exhausted") {
+        return Err(DomainError::StateMachineViolation {
+            public_detail: format!("Cannot cancel subscription in {} status", existing.status),
+            internal_detail: format!(
+                "subscription {subscription_id} already terminal ({})",
+                existing.status
+            ),
+        });
+    }
+
     let sql = format!(
         r#"
         UPDATE patient_subscriptions

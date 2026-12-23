@@ -75,18 +75,44 @@ pub async fn enroll_patient_subscription(
         .await?
     {
         let _ = tx.rollback().await;
+        if subscription.patient_id != patient_id
+            || subscription.subscription_plan_id != req.subscription_plan_id
+        {
+            return Err(DomainError::IdempotencyConflict(
+                "Idempotency-Key was already used for a different subscription enrollment"
+                    .to_string(),
+            ));
+        }
         return Ok(EnrollSubscriptionResponse {
             subscription,
             invoice,
         });
     }
 
+    if let Some(spm_id) = req.saved_payment_method_id {
+        let exists = saved_payment_method_repo::get_encrypted_token(&mut tx, patient_id, spm_id)
+            .await?
+            .is_some();
+        if !exists {
+            let _ = tx.rollback().await;
+            return Err(DomainError::NotFound(
+                "Saved payment method not found for this patient".to_string(),
+            ));
+        }
+    }
+
+    let expected_clinic_id = if ctx.role == Some(ActorRole::Patient) {
+        None
+    } else {
+        Some(ctx.require_clinic_id()?)
+    };
     let is_vat_exempt = checkout_repo::get_patient_vat_exempt(&mut tx, patient_id).await?;
     let (subscription, invoice) =
         billing_subscription_repo::enroll_patient_subscription_with_invoice(
             &mut tx,
             patient_id,
             req.subscription_plan_id,
+            expected_clinic_id,
             req.auto_renew,
             is_vat_exempt,
             &idempotency_key,

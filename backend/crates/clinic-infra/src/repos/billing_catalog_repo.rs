@@ -37,6 +37,67 @@ pub async fn list_service_pricings(
     Ok(rows.into_iter().map(row_to_pricing).collect())
 }
 
+pub async fn verify_pricing_scope_belongs_to_clinic(
+    tx: &mut Transaction<'_, Postgres>,
+    clinic_id: Uuid,
+    branch_id: Option<Uuid>,
+    department_id: Option<Uuid>,
+    doctor_id: Option<Uuid>,
+) -> Result<(), DomainError> {
+    if let Some(bid) = branch_id {
+        let ok: bool = sqlx::query_scalar(
+            "SELECT EXISTS(SELECT 1 FROM branches WHERE id = $1 AND clinic_id = $2)",
+        )
+        .bind(bid)
+        .bind(clinic_id)
+        .fetch_one(&mut **tx)
+        .await
+        .map_err(map_sqlx_error)?;
+        if !ok {
+            return Err(DomainError::validation_field(
+                "branch_id",
+                "BRANCH_CLINIC_MISMATCH",
+                "branch_id does not belong to the active clinic",
+            ));
+        }
+    }
+    if let Some(did) = department_id {
+        let ok: bool = sqlx::query_scalar(
+            "SELECT EXISTS(SELECT 1 FROM departments WHERE id = $1 AND clinic_id = $2)",
+        )
+        .bind(did)
+        .bind(clinic_id)
+        .fetch_one(&mut **tx)
+        .await
+        .map_err(map_sqlx_error)?;
+        if !ok {
+            return Err(DomainError::validation_field(
+                "department_id",
+                "DEPARTMENT_CLINIC_MISMATCH",
+                "department_id does not belong to the active clinic",
+            ));
+        }
+    }
+    if let Some(doc_id) = doctor_id {
+        let ok: bool = sqlx::query_scalar(
+            "SELECT EXISTS(SELECT 1 FROM clinic_doctors WHERE doctor_id = $1 AND clinic_id = $2)",
+        )
+        .bind(doc_id)
+        .bind(clinic_id)
+        .fetch_one(&mut **tx)
+        .await
+        .map_err(map_sqlx_error)?;
+        if !ok {
+            return Err(DomainError::validation_field(
+                "doctor_id",
+                "DOCTOR_CLINIC_MISMATCH",
+                "doctor_id is not affiliated with the active clinic",
+            ));
+        }
+    }
+    Ok(())
+}
+
 pub async fn create_service_pricing(
     tx: &mut Transaction<'_, Postgres>,
     clinic_id: Uuid,

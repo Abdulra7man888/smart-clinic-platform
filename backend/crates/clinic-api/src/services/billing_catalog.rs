@@ -47,6 +47,14 @@ pub async fn create_service_pricing(
     input.validate()?;
     let clinic_id = ctx.require_clinic_id()?;
     let mut tx = state.db.begin_tx(ctx).await?;
+    billing_catalog_repo::verify_pricing_scope_belongs_to_clinic(
+        &mut tx,
+        clinic_id,
+        input.branch_id,
+        input.department_id,
+        input.doctor_id,
+    )
+    .await?;
     let (_, currency) = appointment_repo::resolve_clinic_policy(&mut tx, clinic_id).await?;
     let created =
         billing_catalog_repo::create_service_pricing(&mut tx, clinic_id, &currency, &input).await?;
@@ -78,6 +86,14 @@ pub async fn update_service_pricing(
     input.validate()?;
     let clinic_id = ctx.require_clinic_id()?;
     let mut tx = state.db.begin_tx(ctx).await?;
+    billing_catalog_repo::verify_pricing_scope_belongs_to_clinic(
+        &mut tx,
+        clinic_id,
+        input.branch_id,
+        input.department_id,
+        input.doctor_id,
+    )
+    .await?;
     let updated = billing_catalog_repo::update_service_pricing(&mut tx, clinic_id, id, &input)
         .await?
         .ok_or_else(|| DomainError::NotFound("Service pricing rule not found".to_string()))?;

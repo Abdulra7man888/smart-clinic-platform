@@ -4,6 +4,7 @@
 //! - `billing.payment.auto_refund_expired_hold`: refunds the delayed capture via `PaymentGatewayAdapter`,
 //!   emits a `High` `RefundIssued` audit log, and notifies the patient.
 
+use chrono::{DateTime, Utc};
 use clinic_domain::shared::outbox::{topics, OutboxPayloadEnvelope};
 use clinic_infra::adapters::AdapterRegistry;
 use serde_json::{json, Value};
@@ -88,13 +89,19 @@ pub(super) async fn handle_payment_webhook(
     };
 
     let mut appt_status: Option<String> = None;
+    let mut hold_expires_at: Option<DateTime<Utc>> = None;
     if let Some(aid) = opt_appt_id {
-        appt_status =
-            sqlx::query_scalar("SELECT status::TEXT FROM appointments WHERE id = $1 FOR UPDATE")
-                .bind(aid)
-                .fetch_optional(&mut *tx)
-                .await
-                .map_err(|e| e.to_string())?;
+        if let Some(arow) = sqlx::query(
+            "SELECT status::TEXT AS status, payment_hold_expires_at FROM appointments WHERE id = $1 FOR UPDATE",
+        )
+        .bind(aid)
+        .fetch_optional(&mut *tx)
+        .await
+        .map_err(|e| e.to_string())?
+        {
+            appt_status = Some(arow.get("status"));
+            hold_expires_at = arow.get("payment_hold_expires_at");
+        }
     }
 
     let inv_row = sqlx::query(
@@ -154,8 +161,30 @@ pub(super) async fn handle_payment_webhook(
     );
 
     if is_paid_event {
-        let hold_expired = inv_status == "Voided" || appt_status.as_deref() == Some("Cancelled");
+        let unswept_expired_hold = appt_status.as_deref() == Some("PendingPayment")
+            && hold_expires_at.is_some_and(|exp| exp <= Utc::now());
+        let hold_expired = inv_status == "Voided"
+            || appt_status.as_deref() == Some("Cancelled")
+            || unswept_expired_hold;
         if hold_expired {
+            if unswept_expired_hold {
+                if let Some(aid) = opt_appt_id {
+                    let _ = sqlx::query(
+                        "UPDATE appointments SET status = 'Cancelled'::appointment_status, cancelled_at = now(), cancellation_reason = 'Payment hold expired', payment_hold_expires_at = NULL WHERE id = $1",
+                    )
+                    .bind(aid)
+                    .execute(&mut *tx)
+                    .await;
+                }
+                if matches!(inv_status.as_str(), "Draft" | "Issued") && amount_paid <= 0.0 {
+                    let _ = sqlx::query(
+                        "UPDATE invoices SET status = 'Voided'::invoice_status, voided_at = now(), void_reason = 'Payment hold expired' WHERE id = $1",
+                    )
+                    .bind(inv_id)
+                    .execute(&mut *tx)
+                    .await;
+                }
+            }
             let auto_refund_payload = OutboxPayloadEnvelope::v1(
                 None,
                 json!({
@@ -433,8 +462,13 @@ fn extract_uuid(v: &Value, key: &str) -> Option<Uuid> {
 }
 
 fn extract_amount(v: &Value) -> Option<f64> {
-    v.get("amount")
+    let raw = v
+        .get("amount")
         .or_else(|| v.get("data").and_then(|d| d.get("amount")))
         .and_then(Value::as_f64)
-        .filter(|a| a.is_finite() && *a > 0.0)
+        .filter(|a| a.is_finite() && *a > 0.0)?;
+    // Moyasar native payloads include `amount_format` alongside integer minor-unit halalas.
+    let is_minor_units = v.get("amount_format").is_some()
+        || v.get("data").and_then(|d| d.get("amount_format")).is_some();
+    Some(if is_minor_units { raw / 100.0 } else { raw })
 }

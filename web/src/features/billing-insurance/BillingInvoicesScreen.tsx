@@ -20,7 +20,9 @@ import { apiRequest } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth-context";
 import {
   formatMoney,
+  invoiceTypeLabel,
   makeIdempotencyKey,
+  taxStatusLabel,
   type InvoiceDto,
   type InvoiceListResponseDto,
   type PaymentDto,
@@ -337,14 +339,14 @@ export function BillingInvoicesScreen() {
                   <span key={`no-${inv.id}`} className="flex flex-wrap items-center gap-1.5">
                     <span>{inv.invoice_number}</span>
                     {inv.invoice_type !== "SimplifiedTaxInvoice" && (
-                      <M3Badge tone="neutral">{inv.invoice_type}</M3Badge>
+                      <M3Badge tone="neutral">{invoiceTypeLabel(inv.invoice_type, locale)}</M3Badge>
                     )}
                   </span>,
-                  inv.items[0]?.description ?? inv.invoice_type,
-                  `${formatMoney(inv.total_amount, inv.currency)} (VAT ${inv.vat_amount.toFixed(2)})`,
+                  inv.items[0]?.description ?? invoiceTypeLabel(inv.invoice_type, locale),
+                  `${formatMoney(inv.total_amount, inv.currency)} (${L(locale, "VAT", "الضريبة")} ${inv.vat_amount.toFixed(2)})`,
                   <span key={`st-${inv.id}`} className="flex flex-wrap items-center gap-1.5">
                     <M3StatusBadge status={inv.status === "Issued" ? "Due" : inv.status} locale={locale} />
-                    <M3Badge tone="primary">{inv.zatca_clearance_status}</M3Badge>
+                    <M3Badge tone="primary">{taxStatusLabel(inv.zatca_clearance_status, locale)}</M3Badge>
                   </span>,
                   <M3ActionMenu
                     key={`act-${inv.id}`}

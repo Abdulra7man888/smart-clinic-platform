@@ -45,7 +45,10 @@ pub async fn list_invoices(
     query.validate()?;
 
     let (clinic_filter, patient_filter) = if role == ActorRole::Patient {
-        (None, ctx.patient_id)
+        let pid = ctx.patient_id.ok_or_else(|| {
+            DomainError::Validation("Active patient profile required".to_string())
+        })?;
+        (None, Some(pid))
     } else {
         (Some(ctx.require_clinic_id()?), None)
     };
@@ -204,6 +207,11 @@ pub async fn add_late_or_no_show_fee_invoice(
         billing_adjustments_repo::find_invoice_by_idempotency_key(&mut tx, &idempotency_key).await?
     {
         let _ = tx.rollback().await;
+        if existing.credit_note_for_invoice_id != Some(invoice_id) && existing.id != invoice_id {
+            return Err(DomainError::IdempotencyConflict(
+                "Idempotency-Key was already used for a different invoice".to_string(),
+            ));
+        }
         return Ok(existing);
     }
 
