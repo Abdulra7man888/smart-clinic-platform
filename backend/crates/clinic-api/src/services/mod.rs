@@ -17,6 +17,8 @@ pub mod guest_invites;
 pub mod livekit_webhooks;
 pub mod org;
 pub mod patients;
+pub mod prescriptions;
+pub mod prescriptions_fulfillment;
 pub mod realtime_events;
 pub mod schedules;
 pub mod triage;

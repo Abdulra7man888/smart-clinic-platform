@@ -4,7 +4,7 @@
 use crate::{
     error::ApiError,
     middleware::auth::{AuthContext, PublicContext},
-    services::{auth, guest_invites},
+    services::{auth, guest_invites, prescriptions_fulfillment},
     state::AppState,
 };
 use axum::{
@@ -23,7 +23,6 @@ use clinic_domain::identity_tenancy::auth_models::{
     PasswordResetRequestPayload, RefreshTokenRequest, RegisterRequest, RegisterResponse,
     ResendOtpRequest, ResendOtpResponse, SsoExchangeRequest, VerifyOtpRequest,
 };
-use clinic_domain::shared::error::DomainError;
 
 pub fn router() -> Router<AppState> {
     Router::new()
@@ -226,10 +225,18 @@ async fn public_accept_guest_invite(
     Ok(Json(creds))
 }
 
-/// GET /public/prescriptions/verify/{qrHash} [Milestone 3]
-async fn public_verify_prescription_by_qr() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 3,
-        endpoint: "GET /public/prescriptions/verify/{qrHash}",
-    }))
+/// GET /public/prescriptions/verify/{qrHash} — Minimal non-PHI public eRx QR verification (SCR-005)
+async fn public_verify_prescription_by_qr(
+    State(state): State<AppState>,
+    PublicContext(ctx): PublicContext,
+    Path(qr_hash): Path<String>,
+) -> Result<
+    Json<clinic_domain::prescriptions_labs::prescriptions::PublicPrescriptionVerificationView>,
+    ApiError,
+> {
+    let verified =
+        prescriptions_fulfillment::public_verify_prescription_by_qr(&state, &ctx, &qr_hash)
+            .await
+            .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(verified))
 }
