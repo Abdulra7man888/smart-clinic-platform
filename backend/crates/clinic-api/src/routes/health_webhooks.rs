@@ -1,19 +1,25 @@
 //! Route handlers for `health_webhooks` — aligned 1:1 with `api/openapi.yaml`.
 
 use crate::{
-    error::ApiError, middleware::auth::PublicContext, services::livekit_webhooks, state::AppState,
+    error::ApiError,
+    middleware::auth::PublicContext,
+    services::{livekit_webhooks, prescriptions_fulfillment},
+    state::AppState,
 };
 use axum::{
     body::Bytes,
-    extract::State,
+    extract::{Path, State},
     http::{header, HeaderMap, StatusCode},
     routing::{get, post},
     Json, Router,
 };
 use chrono::Utc;
-use clinic_domain::consultations_media::video::LiveKitWebhookAck;
-use clinic_domain::shared::error::DomainError;
+use clinic_domain::{
+    consultations_media::video::LiveKitWebhookAck, ehr_clinical::chart::PrescriptionView,
+    shared::error::DomainError,
+};
 use serde_json::{json, Value};
+use uuid::Uuid;
 
 pub fn router() -> Router<AppState> {
     Router::new()
@@ -102,10 +108,21 @@ async fn ingest_payment_webhook() -> Result<(), ApiError> {
     }))
 }
 
-/// POST /webhooks/pharmacy/dispensed/{clinicId} [Milestone 3]
-async fn ingest_pharmacy_dispense_webhook() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 3,
-        endpoint: "POST /webhooks/pharmacy/dispensed/{clinicId}",
-    }))
+/// POST /webhooks/pharmacy/dispensed/{clinicId} — Signed external pharmacy dispense webhook (FR-5.3)
+async fn ingest_pharmacy_dispense_webhook(
+    State(state): State<AppState>,
+    PublicContext(ctx): PublicContext,
+    Path(clinic_id): Path<Uuid>,
+    headers: HeaderMap,
+    raw_body: Bytes,
+) -> Result<Json<PrescriptionView>, ApiError> {
+    let signature = headers
+        .get("X-Pharmacy-Signature")
+        .and_then(|v| v.to_str().ok());
+    let rx = prescriptions_fulfillment::ingest_pharmacy_dispense_webhook(
+        &state, &ctx, clinic_id, signature, &raw_body,
+    )
+    .await
+    .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(rx))
 }

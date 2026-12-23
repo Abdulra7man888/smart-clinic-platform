@@ -17,6 +17,8 @@ pub mod follow_up_repo;
 pub mod org_repo;
 pub mod patient_repo;
 pub mod payment_repo;
+pub mod prescription_cds_repo;
+pub mod prescription_repo;
 pub mod rebac_repo;
 pub mod room_board_repo;
 pub mod schedule_template_repo;

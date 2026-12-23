@@ -1,137 +1,17 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
 import {
   M3Badge,
-  M3BrandMark,
   M3Button,
-  M3Card,
   M3Row,
-  M3SafetyBanner,
   M3SegmentedButton,
-  M3StatusBadge,
-  M3TextField,
 } from "@/components/m3";
 import { M3AppShell } from "@/components/m3/M3AppShell";
 import { useI18n } from "@/lib/i18n";
 
 export { GuestVideoJoinScreen } from "./GuestVideoJoinScreen";
-
-export function VerifyRxScreen({ qrHash }: { qrHash: string }) {
-  const { locale, toggleLocale } = useI18n();
-  const ar = locale === "ar";
-  const [code, setCode] = useState(qrHash === "demo" ? "RX-2026-9941-KSA" : qrHash);
-  const [dispensed, setDispensed] = useState(false);
-
-  const isRevoked = code.toLowerCase().includes("revoked");
-  const isExpired = code.toLowerCase().includes("expired");
-
-  return (
-    <main className="min-h-dvh bg-surface px-4 py-8 text-on-surface">
-      <div className="mx-auto grid max-w-[640px] gap-4">
-        <div className="flex items-center justify-between gap-3">
-          <M3BrandMark
-            title={ar ? "عيادات الشفاء" : "Al-Shifa"}
-            subtitle={ar ? "التحقق من الوصفة الطبية" : "Pharmacist Prescription Verification"}
-          />
-          <M3Button variant="neutral" icon="language" onClick={toggleLocale}>
-            {ar ? "English" : "العربية"}
-          </M3Button>
-        </div>
-
-        <M3Card variant="outlined" className="grid gap-4 p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h1 className="text-title-lg text-on-surface">
-              {ar ? "التحقق من رمز الوصفة (QR)" : "Verify Prescription QR"}
-            </h1>
-            <M3StatusBadge
-              status={isRevoked ? "Revoked" : isExpired ? "Expired" : "Active"}
-              locale={locale}
-            />
-          </div>
-
-          <M3TextField
-            label={ar ? "رمز التحقق / رقم الوصفة" : "Prescription QR Hash or Code"}
-            leadingIcon="qr_code"
-            value={code}
-            onChange={(e) => {
-              setCode(e.target.value);
-              setDispensed(false);
-            }}
-          />
-
-          {isRevoked ? (
-            <M3SafetyBanner
-              variant="critical"
-              title={ar ? "وصفة ملغاة — لا يُصرف الدواء" : "Prescription Revoked — Do Not Dispense"}
-              description={
-                ar
-                  ? "أُلغيت هذه الوصفة من قبل الطبيب المعالج وسُجّلت في سجل التدقيق."
-                  : "This e-prescription was revoked by the prescribing clinician. Do not dispense."
-              }
-            />
-          ) : isExpired ? (
-            <M3SafetyBanner
-              variant="warning"
-              title={ar ? "انتهت صلاحية الوصفة" : "Prescription Expired"}
-              description={
-                ar
-                  ? "انتهت صلاحية هذه الوصفة ويلزم تجديدها من الطبيب."
-                  : "Validity window has ended. Please ask the patient to request a refill."
-              }
-            />
-          ) : (
-            <div className="grid gap-2.5">
-              <M3Row
-                icon="verified"
-                title={ar ? "توقيع رقمي صالح (SCFHS)" : "Valid Digital Signature (SCFHS)"}
-                detail={ar ? "د. عمر حسن · استشاري أمراض القلب · ترخيص 14-RM-8821" : "Dr. Omar Hassan · Cardiology · License 14-RM-8821"}
-              />
-              <M3Row
-                icon="medication"
-                title="Atorvastatin 20 mg · 1 tablet nightly (30 days)"
-                detail={ar ? "المريض: سارة المنصور · الصلاحية: ٣٠ يومًا" : "Patient: Sara Al-Mansour · Refills remaining: 2"}
-              />
-              <M3Row
-                icon="shield"
-                title={ar ? "حالة الصرف" : "Dispense Status"}
-                detail={
-                  dispensed
-                    ? ar
-                      ? "تم تسجيل صرف الوصفة في الصيدلية الآن."
-                      : "Marked dispensed by verifying pharmacist."
-                    : ar
-                      ? "جاهزة للصرف بعد مطابقة الهوية."
-                      : "Ready to dispense after patient ID match."
-                }
-                status={<M3StatusBadge status={dispensed ? "Completed" : "Active"} locale={locale} />}
-                actions={
-                  <M3Button
-                    variant={dispensed ? "tonal" : "filled"}
-                    disabled={dispensed}
-                    onClick={() => setDispensed(true)}
-                  >
-                    {dispensed ? (ar ? "تم الصرف" : "Dispensed") : ar ? "تأكيد الصرف" : "Mark Dispensed"}
-                  </M3Button>
-                }
-              />
-            </div>
-          )}
-
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-outline-variant pt-3">
-            <Link href="/login">
-              <M3Button variant="text" icon="arrow_back">
-                {ar ? "العودة لتسجيل الدخول" : "Back to Sign In"}
-              </M3Button>
-            </Link>
-            <M3Badge tone="neutral">SCR-005 · Public QR</M3Badge>
-          </div>
-        </M3Card>
-      </div>
-    </main>
-  );
-}
+export { VerifyRxScreen } from "./VerifyRxScreen";
 
 export function NotificationsCenterScreen() {
   const { locale } = useI18n();

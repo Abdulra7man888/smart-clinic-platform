@@ -1,10 +1,7 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
 import {
-  M3Button,
-  M3Card,
   M3RangeBar,
   M3ResponsiveTable,
   M3StatusBadge,
@@ -16,45 +13,8 @@ export {
   PatientPaymentMethodsScreen,
 } from "./PatientBillingScreens";
 export { PatientCarePlansScreen } from "./PatientCarePlansScreen";
+export { PatientPrescriptionsScreen } from "./PatientPrescriptionsScreen";
 export { PatientTimelineScreen } from "./PatientTimelineScreen";
-
-export function PatientPrescriptionsScreen() {
-  const { locale } = useI18n();
-  const prescriptions = [
-    { id: "RX-2026-9941", drug: "Atorvastatin 20 mg", sig: "1 tablet by mouth once every night", prescriber: "Dr. Omar Hassan", refills: 2, status: "Active" },
-    { id: "RX-2026-8810", drug: "Vitamin D3 50,000 IU", sig: "1 capsule weekly for 8 weeks", prescriber: "Dr. Lina Al-Harbi", refills: 0, status: "Completed" },
-  ];
-
-  return (
-    <PatientShell activePath="/patient/records/prescriptions" title={L(locale, "Prescriptions", "الوصفات الطبية")}>
-      <div className="grid gap-3">
-        {prescriptions.map((rx) => (
-          <M3Card key={rx.id} variant="outlined" className="grid gap-3 p-4">
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <div>
-                <h2 className="text-title-md text-on-surface">{rx.drug}</h2>
-                <p className="text-body-sm text-on-surface-variant">
-                  {rx.sig} · {rx.prescriber}
-                </p>
-              </div>
-              <M3StatusBadge status={rx.status} locale={locale} />
-            </div>
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-outline-variant pt-3">
-              <span className="text-label-md text-on-surface-variant">
-                {L(locale, `Ref #${rx.id} · ${rx.refills} refills remaining`, `رقم ${rx.id} · المتبقي ${rx.refills} إعادة صرف`)}
-              </span>
-              <Link href={`/verify-rx/${rx.id}`}>
-                <M3Button variant="tonal" icon="qr_code">
-                  {L(locale, "Show Pharmacy Code", "عرض رمز الصيدلية")}
-                </M3Button>
-              </Link>
-            </div>
-          </M3Card>
-        ))}
-      </div>
-    </PatientShell>
-  );
-}
 
 export function PatientLabsScreen() {
   const { locale } = useI18n();
