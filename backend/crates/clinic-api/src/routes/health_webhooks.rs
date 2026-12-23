@@ -3,7 +3,7 @@
 use crate::{
     error::ApiError,
     middleware::auth::PublicContext,
-    services::{labs_results, livekit_webhooks, prescriptions_fulfillment},
+    services::{billing_payments, labs_results, livekit_webhooks, prescriptions_fulfillment},
     state::AppState,
 };
 use axum::{
@@ -15,9 +15,9 @@ use axum::{
 };
 use chrono::Utc;
 use clinic_domain::{
+    billing_insurance::ledger::PaymentWebhookAck,
     consultations_media::video::LiveKitWebhookAck,
     ehr_clinical::chart::{LabOrderView, PrescriptionView},
-    shared::error::DomainError,
 };
 use serde_json::{json, Value};
 use uuid::Uuid;
@@ -113,12 +113,25 @@ async fn ingest_live_kit_webhook(
     Ok(Json(ack))
 }
 
-/// POST /webhooks/payments/{provider}/{clinicId} [Milestone 4]
-async fn ingest_payment_webhook() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 4,
-        endpoint: "POST /webhooks/payments/{provider}/{clinicId}",
-    }))
+/// POST /webhooks/payments/{provider}/{clinicId} — Tenant-scoped idempotent payment webhook receiver
+async fn ingest_payment_webhook(
+    State(state): State<AppState>,
+    PublicContext(ctx): PublicContext,
+    Path((provider, clinic_id)): Path<(String, Uuid)>,
+    headers: HeaderMap,
+    raw_body: Bytes,
+) -> Result<Json<PaymentWebhookAck>, ApiError> {
+    let signature = headers
+        .get("X-Webhook-Signature")
+        .or_else(|| headers.get("X-Moyasar-Signature"))
+        .or_else(|| headers.get("X-Signature"))
+        .and_then(|v| v.to_str().ok());
+    let ack = billing_payments::ingest_payment_webhook(
+        &state, &ctx, &provider, clinic_id, signature, &raw_body,
+    )
+    .await
+    .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(ack))
 }
 
 /// POST /webhooks/pharmacy/dispensed/{clinicId} — Signed external pharmacy dispense webhook (FR-5.3)
