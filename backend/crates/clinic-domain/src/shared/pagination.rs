@@ -54,6 +54,22 @@ pub struct HybridPageMeta {
 }
 
 impl HybridPageMeta {
+    pub fn cursor<T, F>(items: &mut Vec<T>, limit: i64, id_fn: F) -> Self
+    where
+        F: Fn(&T) -> Uuid,
+    {
+        let c = CursorPageMeta::from_items(items, clamp_cursor_limit(limit), id_fn);
+        Self {
+            limit: Some(c.limit),
+            has_more: c.has_more,
+            next_cursor: c.next_cursor,
+            page: None,
+            per_page: None,
+            total_items: None,
+            total_pages: None,
+        }
+    }
+
     pub fn offset(page: i64, per_page: i64, total_items: i64) -> Self {
         let clamped_page = page.max(1);
         let clamped_per_page = per_page.clamp(1, 100);

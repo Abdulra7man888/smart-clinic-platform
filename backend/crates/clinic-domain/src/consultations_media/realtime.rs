@@ -145,6 +145,11 @@ pub mod event_types {
 
     pub const NOTIFICATION_RECEIVED: &str = "notification.received";
     pub const UNREAD_COUNT_UPDATED: &str = "notification.unread_count_updated";
+
+    pub const COMPLIANCE_BREAK_GLASS_TRIGGERED: &str = "compliance.break_glass_triggered";
+    pub const COMPLIANCE_BREAK_GLASS_REVOKED: &str = "compliance.break_glass_revoked";
+    pub const COMPLIANCE_BREAK_GLASS_REVIEWED: &str = "compliance.break_glass_reviewed";
+    pub const COMPLIANCE_DOCTOR_LICENSE_SUSPENDED: &str = "compliance.doctor_license_suspended";
 }
 
 #[cfg(test)]

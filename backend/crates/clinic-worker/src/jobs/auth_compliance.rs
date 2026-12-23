@@ -1,7 +1,8 @@
 //! Identity, Auth OTP, Break-Glass Compliance & Doctor License Expiry Worker Handlers.
 
-use clinic_infra::{adapters::AdapterRegistry, config::AppConfig};
-use serde_json::Value;
+use clinic_domain::consultations_media::realtime::{event_types, WsChannel, WsEventEnvelope};
+use clinic_infra::{adapters::AdapterRegistry, config::AppConfig, realtime_broker::RealtimeBroker};
+use serde_json::{json, Value};
 use sqlx::{PgPool, Row};
 use tracing::{debug, info, warn};
 use uuid::Uuid;
@@ -137,7 +138,11 @@ pub(super) async fn handle_break_glass_alert(
 
 /// Sweeps approved doctors whose medical license expired (`license_expires_at < CURRENT_DATE`),
 /// using partial index `idx_doctors_license_expiry` (`O(K)` where `K` = expired rows).
-pub async fn sweep_expired_doctor_licenses(pool: &PgPool, adapters: &AdapterRegistry) {
+pub async fn sweep_expired_doctor_licenses(
+    pool: &PgPool,
+    adapters: &AdapterRegistry,
+    realtime: &RealtimeBroker,
+) {
     let rows = match sqlx::query(
         r#"
         UPDATE doctors d
@@ -186,6 +191,18 @@ pub async fn sweep_expired_doctor_licenses(pool: &PgPool, adapters: &AdapterRegi
         .bind(expires_at.to_string())
         .execute(pool)
         .await;
+
+        let alert = WsEventEnvelope::new(
+            WsChannel::ClinicComplianceAlerts { clinic_id },
+            event_types::COMPLIANCE_DOCTOR_LICENSE_SUSPENDED,
+            None,
+            json!({
+                "doctor_id": doctor_id,
+                "license_number": license_number,
+                "license_expires_at": expires_at.to_string(),
+            }),
+        );
+        realtime.publish(alert).await;
 
         let title = "Medical License Expired — Booking Suspended";
         let title_ar = "انتهت صلاحية الترخيص الطبي — تم تعليق الحجوزات";

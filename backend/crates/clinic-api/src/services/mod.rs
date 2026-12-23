@@ -1,3 +1,4 @@
+pub mod admin_governance;
 pub mod admission;
 pub mod allergies;
 pub mod appointments;
