@@ -4,4 +4,6 @@
 //! insurance_policies, insurance_claims, doctor_payouts.
 
 pub mod catalog;
+pub mod insurance;
 pub mod ledger;
+pub mod reports_payouts;

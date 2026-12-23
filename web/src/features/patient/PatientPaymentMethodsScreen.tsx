@@ -28,6 +28,7 @@ import { humanizeApiError } from "@/lib/error-messages";
 import { useI18n } from "@/lib/i18n";
 import { useToast } from "@/lib/toast";
 import { L, PatientShell } from "./patient-shared";
+import { PatientInsuranceCard } from "./PatientInsuranceCard";
 
 /**
  * SCR-025 — Saved Payment Methods, Care Packages & Health Insurance (`/patient/billing/methods`).
@@ -227,14 +228,7 @@ export function PatientPaymentMethodsScreen() {
         <M3StateView variant="error" description={error} onAction={() => void loadAll()} />
       ) : (
         <div className="grid min-w-0 max-w-full gap-4 @min-[760px]:grid-cols-2">
-          <M3Card variant="outlined" className="@min-[760px]:col-span-2" title={L(locale, "Health Insurance Coverage", "تغطية التأمين الصحي")}>
-            <M3Row
-              icon="verified_user"
-              title={L(locale, "Insurance Policies", "وثائق التأمين الطبي")}
-              detail={L(locale, "Active clinic insurance eligibility verification connects automatically at checkout.", "يتم التحقق من أهلية وثائق التأمين الطبي تلقائياً عند الدفع.")}
-              status={<M3Badge tone="primary">{L(locale, "Verified at Checkout", "تحقق تلقائي")}</M3Badge>}
-            />
-          </M3Card>
+          <PatientInsuranceCard patientId={patientId} />
 
           <M3Card
             variant="outlined"
