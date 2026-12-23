@@ -204,8 +204,10 @@ flowchart LR
 ```
 
 ### Interactive Design Systems & Diagrams
-- **Material Design 3 Figma Prototype (63 screens · 334 frames · Light/Dark · EN/AR RTL):** [Open M3 Figma Design System](https://www.figma.com/design/bFjgUC4qjt60gn9QDoKdyV) · [Specification](docs/06b-design-system-material3.md)
-- **Apple HIG Liquid Glass Figma Prototype (iOS/iPadOS/macOS · 334 frames):** [Open Apple HIG Figma Design System](https://www.figma.com/design/Ko0wu6kdwAbY4UgaXNKMTZ) · [Specification](docs/06-design-system-apple-hig.md)
+- **Material Design 3 Web Design System (63 screens · 334 frames · Light/Dark · EN/AR RTL):** [Open M3 Figma Design System](https://www.figma.com/design/bFjgUC4qjt60gn9QDoKdyV) · [Specification](docs/06b-design-system-material3.md)
+- **Apple HIG Liquid Glass Design System (iOS/iPadOS/macOS · 334 frames):** [Open Apple HIG Figma Design System](https://www.figma.com/design/Ko0wu6kdwAbY4UgaXNKMTZ) · [Specification](docs/06-design-system-apple-hig.md)
+- **User Journeys & Edge-Case Flows (FigJam):** [Open User Journeys Board](https://www.figma.com/board/lg6bMZfmgULIZJtMEdb7eT) · [Specification](docs/04-user-journeys.md)
+- **Information Architecture & 63-Screen Sitemaps (FigJam):** [Open IA & Sitemaps Board](https://www.figma.com/board/KE1dzYXQTKw5ycooKuO5At) · [Specification](docs/05-information-architecture-screen-inventory.md)
 - **Architecture & Domain Diagrams (`.drawio`):**
   - [System Architecture & Runtime Sequences](diagrams/system-architecture.drawio)
   - [Physical Database ERD (59 Tables)](diagrams/database-physical-erd.drawio)
