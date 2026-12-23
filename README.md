@@ -3,6 +3,21 @@
 **Al-Shifa Medical Group** — An enterprise-grade, multi-clinic outpatient operations and telemedicine platform built for **strict clinical data integrity, zero double-booking, HIPAA/GDPR/PDPL compliance, bilingual EN/AR (RTL) UX, and high-concurrency real-time care delivery**.
 
 [![CI](https://github.com/Abdulra7man888/smart-clinic-platform/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Abdulra7man888/smart-clinic-platform/actions/workflows/ci.yml)
+![Release](https://img.shields.io/badge/release-v1.0.0-0D9488)
+![Backend](https://img.shields.io/badge/backend-Rust%20%2B%20Axum%20%2B%20SQLx-DEA584)
+![Frontend](https://img.shields.io/badge/frontend-Next.js%2015%20%2B%20Material%203-000000)
+![Database](https://img.shields.io/badge/database-PostgreSQL%2016%20RLS%20%2B%20Redis%207-336791)
+
+### v1.0.0 Delivery Snapshot
+
+| Capability | Delivered |
+| --- | --- |
+| **REST API (`api/openapi.yaml`)** | **253 / 253 endpoints live** (0 stub routes, strict contract validation) |
+| **Real-Time WebSockets (`api/asyncapi.yaml`)** | **9 / 9 channels live** (Redis Pub/Sub fan-out + 5-min Streams replay) |
+| **Web Frontend (`web/`)** | **63 / 63 Material Design 3 screens live** (Light/Dark, bilingual EN/AR RTL) |
+| **Background Workers (`clinic-worker`)** | **10 / 10 jobs live** (`LISTEN/NOTIFY` outbox + scheduled sweepers) |
+| **Database Schema (`db/migrations/`)** | **59 tables + outbox**, 72 ENUMs, 120 indexes, GiST exclusions, `NOBYPASSRLS` RLS |
+| **Automated Verification (CI)** | **84 Rust unit tests**, **17 live PG16 + Redis E2E suites**, **69 Vitest tests** (18 files) |
 
 ---
 
@@ -31,8 +46,8 @@ This platform unifies the entire clinical and operational lifecycle into one sec
 | **Cache & Real-Time** | Redis | `7` (`redis:7-alpine`) | GCRA rate limiting, cross-pod WebSocket Pub/Sub fan-out, bounded 5-min Streams replay, JTI revocation |
 | **Real-Time Media** | LiveKit WebRTC SFU | `latest` | DTLS-SRTP encrypted 1-on-1 & multi-party video/audio, audio-only fallback, consented recording |
 | **Object Storage** | MinIO (Local) / S3-Compatible (Prod) | `latest` | Private encrypted storage for PDFs, DICOM/lab uploads, signatures, quarantine → ClamAV clean promotion |
-| **Frontend Web (v1.0)** | Next.js + React + TypeScript | `15.1` / `19.0` / `5.7.2` | Material Design 3 web app (63 screens, Light/Dark, EN/AR RTL), TanStack Query `5.62`, `openapi-fetch` |
-| **API Contracts** | OpenAPI / AsyncAPI / `openapi-typescript` | `3.1.0` / `3.0.0` / `7.4.4` | Single-source REST & WebSocket specs with automated TypeScript codegen and CI contract validation |
+| **Frontend Web (v1.0)** | Next.js + React + TypeScript + Tailwind CSS | `15` / `19.0` / `5.7.2` / `4.3` | Material Design 3 web app (63 live screens, Light/Dark, EN/AR RTL), Vitest `5.1`, TanStack Query `5.62` |
+| **API Contracts** | OpenAPI / AsyncAPI / `openapi-typescript` | `3.1.1` / `3.0.1` / `7.4.4` | Single-source REST & WebSocket specs with automated TypeScript codegen and CI contract validation |
 | **Integrations** | Moyasar, ZATCA Fatoora, NPHIES, Mailpit, ClamAV | — | Trait-based adapter layer (Moyasar primary v1.0 payment gateway; deterministic local mocks in dev) |
 
 ---
@@ -45,7 +60,7 @@ Ensure the following tools are installed before running the project locally:
 - **Rust Toolchain** (`rustc` & `cargo` `1.85+`, verified on `1.100.0`)
   - *Windows:* Visual Studio Build Tools with **Desktop development with C++** (`link.exe`)
   - *Linux/macOS:* `build-essential` / Xcode Command Line Tools
-- **Node.js** (`20+` LTS) & **npm** (`10+`) — for the Next.js Material Design 3 frontend (`web/`)
+- **Node.js** (`20+` LTS) & **pnpm** (`9+`) — for the Next.js Material Design 3 frontend (`web/`)
 - **Python** (`3.12+`) & **PyYAML** (`pip install pyyaml`) — for OpenAPI/AsyncAPI/route contract validation
 - **Git** (`2.40+`)
 
@@ -69,10 +84,11 @@ docker compose up -d postgres redis minio livekit mailpit
 ```
 *(Optional malware scanner profile: `docker compose --profile security up -d`)*
 
-### Step 3: Apply Database Migrations (`0001`–`0012`) & Provision Least-Privilege Roles
+### Step 3: Apply Database Migrations (`0001`–`0012`) & Optional Demo Seed Data
 Creates all 59 domain tables, `outbox_events`, 72 ENUMs, GiST constraints, triggers, RLS policies, and `NOBYPASSRLS` login roles (`clinic_api_user` → `app_runtime`, `clinic_worker_user` → `app_worker`):
 ```powershell
 .\db\scripts\apply_migrations.ps1
+.\db\scripts\seed_dev.ps1   # Optional: loads idempotent bilingual demo clinic & 6 role accounts
 ```
 
 ### Step 4: Start PgBouncer (Transaction Pooling)
@@ -97,9 +113,9 @@ Verify liveness & readiness:
 ### Step 6: Install & Run the Next.js Frontend (`web/`)
 ```powershell
 cd web
-npm install
-npm run gen:api   # Generates TypeScript API types directly from api/openapi.yaml
-npm run dev       # Runs on http://localhost:3000
+pnpm install
+pnpm run gen:api   # Generates TypeScript API types directly from api/openapi.yaml
+pnpm run dev       # Runs on http://localhost:3000
 ```
 
 ---
@@ -185,18 +201,22 @@ flowchart LR
   - [Domain Conceptual Model & State Machines](diagrams/domain-conceptual-model.drawio)
   - [End-to-End User Journeys & Edge Cases](diagrams/user-journeys.drawio)
   - [Information Architecture & Role Sitemaps](diagrams/information-architecture-sitemap.drawio)
-- **Live Demo & App Screenshots:** *Live staging URL and production UI screenshots will be published here as Milestone 1–4 vertical slices deploy.*
+- **v1.0.0 Engineering Highlights:**
+  - **Zero Double-Booking:** Database-enforced PostgreSQL `EXCLUDE USING gist` slot/room collision guards + DST-safe `chrono-tz` sweep-line slot engine + Redis hold expiry & waitlist auto-backfill.
+  - **Defense-in-Depth Multi-Tenancy:** Every API query executes inside a PgBouncer-safe `RlsDb` transaction (`SET LOCAL app.*`) under a `NOBYPASSRLS` role, paired with ReBAC care-relationship checks and mandatory 1:1 audited read-only Break-Glass overrides.
+  - **Clinical & Financial Immutability:** Signed clinical notes (append-only amendments), signed e-prescriptions with drug-allergy/drug-drug safety checks and zero-PHI QR verification, halala-exact integer VAT arithmetic with ZATCA TLV QR codes, and `SECURITY DEFINER` GDPR/PDPL anonymization (`patient_anonymize_pii`).
+  - **Resilient Asynchronous Pipelines:** Direct PostgreSQL transactional outbox (`LISTEN/NOTIFY` + `SKIP LOCKED`), ClamAV quarantine-to-clinical attachment promotion, consented AI Scribe & Lab PDF OCR, and cross-pod WebSocket replay via Redis Streams.
 
 ### Repository Structure
 ```text
-├── api/          # OpenAPI 3.1.0 (253 REST ops) & AsyncAPI 3.0.0 (9 WS channels)
+├── api/          # OpenAPI 3.1.1 (253 REST ops) & AsyncAPI 3.0.1 (9 WS channels)
 ├── backend/      # 4-crate Rust workspace (clinic-domain, clinic-infra, clinic-api, clinic-worker)
-├── db/           # 12 PostgreSQL 16 migrations, role bootstrap script, and RLS/trigger test suite
+├── db/           # 12 PostgreSQL 16 migrations, dev seed scripts, and RLS/trigger verification suite
 ├── diagrams/     # 5 multi-page draw.io architecture, ERD, journey, and IA diagrams
 ├── docs/         # Full engineering specifications (SRS, Roadmap, Glossary, Domain, UX, DB, Architecture)
 ├── scripts/      # Automated OpenAPI, AsyncAPI, route, and screen-parity CI validator
-├── web/          # Next.js 15 Material Design 3 frontend (63 pre-registered screen routes, 7 feature modules)
-└── .github/      # GitHub Actions CI workflow (PostgreSQL 16 RLS suite + contracts + Rust checks)
+├── web/          # Next.js 15 Material Design 3 frontend (63 live screens, 18 Vitest suites)
+└── .github/      # 5-job GitHub Actions CI (PG16 RLS, contracts, Rust, live E2E + Redis, Next.js + Vitest)
 ```
 
 ---
@@ -224,11 +244,11 @@ cargo test --manifest-path backend/Cargo.toml --workspace
 python scripts/validate_contracts.py
 ```
 
-### 4. Frontend Type-Check & Lint (`web/`)
+### 4. Frontend Type-Check, Vitest & Production Build (`web/`)
 ```powershell
-cd web
-npm run typecheck
-npm run lint
+pnpm --dir web run typecheck
+pnpm --dir web run test
+pnpm --dir web run build
 ```
 
 ---
