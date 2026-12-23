@@ -3,15 +3,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   M3Badge,
-  M3BarTrendChart,
   M3Card,
   M3ChatThread,
-  M3ResponsiveTable,
   M3SafetyBanner,
   M3StateView,
-  M3StatsGrid,
-  M3StatusBadge,
 } from "@/components/m3";
+export { DoctorPayoutsScreen } from "./DoctorPayoutsScreen";
 import { M3AppShell } from "@/components/m3/M3AppShell";
 import { apiRequest } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth-context";
@@ -263,49 +260,6 @@ export function DoctorFollowUpInboxScreen() {
             )}
           </div>
         )}
-      </div>
-    </M3AppShell>
-  );
-}
-
-export function DoctorPayoutsScreen() {
-  const { locale } = useI18n();
-  return (
-    <M3AppShell title={L(locale, "Activity & Payouts", "النشاط والمستحقات")} activePath="/doctor/payouts">
-      <div className="grid gap-4">
-        <M3StatsGrid
-          items={[
-            { label: L(locale, "Visits This Month", "زيارات هذا الشهر"), value: 142, detail: L(locale, "Video 68% · In-Person 32%", "مرئية ٦٨٪ · حضورية ٣٢٪"), tone: "primary" },
-            { label: L(locale, "Earnings This Month", "مستحقات هذا الشهر"), value: "31,240 SAR", detail: L(locale, "Next transfer: 1st of month", "التحويل القادم: ١ الشهر"), tone: "success" },
-            { label: L(locale, "Avg Rating", "متوسط التقييم"), value: "4.9 / 5", detail: "88 patient reviews" },
-            { label: L(locale, "Pending Claims", "مطالبات معلّقة"), value: 6, detail: "Insurance clearing", tone: "warning" },
-          ]}
-        />
-
-        <M3BarTrendChart
-          title={L(locale, "Completed Visits Trend", "اتجاه الزيارات المكتملة")}
-          subtitle={L(locale, "Last 6 months", "آخر ٦ أشهر")}
-          points={[
-            { label: "Jul", value: 118 },
-            { label: "Aug", value: 124 },
-            { label: "Sep", value: 131 },
-            { label: "Oct", value: 129 },
-            { label: "Nov", value: 138 },
-            { label: "Dec", value: 142 },
-          ]}
-        />
-
-        <M3ResponsiveTable
-          ariaLabel={L(locale, "Doctor payout statements", "كشوف المستحقات")}
-          columns={[L(locale, "Period", "الفترة"), L(locale, "Visits", "الزيارات"), L(locale, "Net Payout", "صافي المبلغ"), L(locale, "Status", "الحالة")]}
-          rows={[
-            { id: "p1", cells: ["Nov 2026", "138", "30,360 SAR", <M3StatusBadge key="p1" status="Paid" locale={locale} />] },
-            { id: "p2", cells: ["Oct 2026", "129", "28,380 SAR", <M3StatusBadge key="p2" status="Paid" locale={locale} />] },
-          ]}
-        />
-        <div className="flex justify-end">
-          <M3Badge tone="neutral">SCR-039 · Tax Reconciled</M3Badge>
-        </div>
       </div>
     </M3AppShell>
   );
