@@ -16,7 +16,7 @@ use clinic_domain::shared::{
 };
 use clinic_infra::{
     db::emit_audit_log,
-    repos::{checkout_repo, payment_repo, slot_cache},
+    repos::{checkout_repo, payment_repo, saved_payment_method_repo, slot_cache},
 };
 use serde_json::json;
 use uuid::Uuid;
@@ -138,9 +138,28 @@ pub async fn capture_invoice_payment(
         });
     }
 
+    let decrypted_saved_token = if let Some(spm_id) = req.saved_payment_method_id {
+        let Some((ciphertext, key_ver)) =
+            saved_payment_method_repo::get_encrypted_token(&mut tx, locked.patient_id, spm_id)
+                .await?
+        else {
+            let _ = tx.rollback().await;
+            return Err(DomainError::NotFound(
+                "Saved payment method not found".to_string(),
+            ));
+        };
+        let bytes = state.adapters.cipher.decrypt(&ciphertext, key_ver)?;
+        Some(String::from_utf8(bytes).map_err(|_| {
+            DomainError::Internal("Decrypted payment token is not valid UTF-8".into())
+        })?)
+    } else {
+        None
+    };
+
     let source_token = req
         .gateway_source_token
         .as_deref()
+        .or(decrypted_saved_token.as_deref())
         .unwrap_or("tok_mock_valid");
     let minor_units = payment_repo::decimal_to_minor_units(amount_dec);
     let gateway_tx_id = state

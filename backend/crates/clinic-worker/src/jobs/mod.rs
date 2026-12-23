@@ -3,6 +3,8 @@
 
 mod attachments;
 mod auth_compliance;
+mod billing_webhooks;
+mod billing_zatca;
 mod labs_reminders;
 mod scheduling;
 
@@ -126,13 +128,22 @@ async fn dispatch_topic(
         topics::LAB_OCR_EXTRACT => {
             labs_reminders::handle_lab_ocr_extract(pool, adapters, event_id, data).await
         }
-        topics::PRESCRIPTION_SIGNED_RENDER_PDF
-        | topics::BILLING_INVOICE_ISSUED
-        | topics::BILLING_CREDIT_NOTE_ISSUED
-        | topics::BILLING_PAYMENT_WEBHOOK
-        | topics::BILLING_PAYMENT_AUTO_REFUND_EXPIRED_HOLD
-        | topics::AI_SCRIBE_TRANSCRIBE
-        | topics::NOTIFICATION_DISPATCH => {
+        topics::BILLING_INVOICE_ISSUED | topics::BILLING_CREDIT_NOTE_ISSUED => {
+            billing_zatca::handle_zatca_invoice_clearance(pool, adapters, event_id, data).await
+        }
+        topics::BILLING_PAYMENT_WEBHOOK => {
+            billing_webhooks::handle_payment_webhook(pool, adapters, event_id, data).await
+        }
+        topics::BILLING_PAYMENT_AUTO_REFUND_EXPIRED_HOLD => {
+            billing_webhooks::handle_auto_refund_expired_hold(
+                pool, adapters, event_id, clinic_id, data,
+            )
+            .await
+        }
+        topics::NOTIFICATION_DISPATCH => {
+            billing_zatca::handle_notification_dispatch(pool, adapters, event_id, data).await
+        }
+        topics::PRESCRIPTION_SIGNED_RENDER_PDF | topics::AI_SCRIBE_TRANSCRIBE => {
             info!(%event_id, %topic, "outbox topic acknowledged (handled in upcoming slice)");
             Ok(())
         }

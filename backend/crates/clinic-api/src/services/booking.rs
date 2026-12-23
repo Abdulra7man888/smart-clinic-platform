@@ -18,9 +18,10 @@ use clinic_domain::scheduling::{
 use clinic_domain::shared::{
     auth::{ActorRole, RequestContext},
     error::DomainError,
+    outbox::{topics, NewOutboxEvent, OutboxPayloadEnvelope},
 };
 use clinic_infra::{
-    db::emit_audit_log,
+    db::{emit_audit_log, enqueue_outbox},
     repos::{
         appointment_repo,
         checkout_repo::{self, CreateBookingParams},
@@ -193,6 +194,22 @@ pub(crate) async fn book_appointment_internal(
     if let Some(wl_id) = waitlist_entry_id {
         waitlist_repo::mark_waitlist_booked(&mut tx, wl_id, appointment.id).await?;
     }
+
+    let zatca_payload = OutboxPayloadEnvelope::v1(
+        Some(ctx.request_id),
+        json!({ "invoice_id": invoice.id, "clinic_id": invoice.clinic_id }),
+    );
+    enqueue_outbox(
+        &mut tx,
+        &NewOutboxEvent {
+            clinic_id: Some(invoice.clinic_id),
+            topic: topics::BILLING_INVOICE_ISSUED.to_string(),
+            payload: serde_json::to_value(zatca_payload)
+                .map_err(|e| DomainError::Internal(e.to_string()))?,
+            idempotency_key: Some(format!("zatca:invoice:{}", invoice.id)),
+        },
+    )
+    .await?;
 
     emit_audit_log(
         &mut tx,
