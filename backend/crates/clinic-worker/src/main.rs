@@ -1,6 +1,6 @@
 use clinic_infra::{
     adapters::AdapterRegistry, config::AppConfig, db::create_pg_pool,
-    redis_store::ResilientRedisStore,
+    realtime_broker::RealtimeBroker, redis_store::ResilientRedisStore,
 };
 use clinic_worker::jobs;
 use sqlx::postgres::PgListener;
@@ -23,6 +23,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let cfg = AppConfig::from_env()?;
     let adapters = AdapterRegistry::from_config(&cfg)?;
     let cache = ResilientRedisStore::connect(&cfg.redis_url).await;
+    let realtime = RealtimeBroker::connect(&cfg.redis_url).await;
     let pool = create_pg_pool(&cfg.worker_database_url, 10).await?;
 
     // Dedicated direct PostgreSQL connection for instant LISTEN/NOTIFY wake-up (AD-10)
@@ -62,7 +63,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 jobs::sweep_care_plan_adherence_reminders(&pool, &adapters).await;
             }
             _ = license_sweep_tick.tick() => {
-                jobs::sweep_expired_doctor_licenses(&pool, &adapters).await;
+                jobs::sweep_expired_doctor_licenses(&pool, &adapters, &realtime).await;
                 jobs::maintain_audit_log_partitions(&pool).await;
             }
         }

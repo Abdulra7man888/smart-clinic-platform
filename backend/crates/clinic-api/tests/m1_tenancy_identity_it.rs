@@ -184,7 +184,12 @@ async fn doctor_verification_approval_and_license_expiry_sweeper() {
         .await
         .expect("backdate license expiry");
 
-    clinic_worker::jobs::sweep_expired_doctor_licenses(&h.worker_pool, &h.state.adapters).await;
+    clinic_worker::jobs::sweep_expired_doctor_licenses(
+        &h.worker_pool,
+        &h.state.adapters,
+        &h.state.realtime,
+    )
+    .await;
 
     let (status_after, accepting_after): (String, bool) = sqlx::query_as(
         "SELECT verification_status::TEXT, is_accepting_patients FROM doctors WHERE id = $1",

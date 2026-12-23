@@ -4,7 +4,7 @@
 use crate::{
     error::ApiError,
     middleware::{auth::AuthContext, guards::require_roles},
-    services::engagement,
+    services::{admin_governance, engagement},
     state::AppState,
 };
 use axum::{
@@ -186,9 +186,30 @@ async fn activate_break_glass_override(
     .await
     .map_err(|e| ApiError::new(e, req_id))?;
 
+    let clinician_name: String = sqlx::query_scalar("SELECT full_name FROM users WHERE id = $1")
+        .bind(clinician_user_id)
+        .fetch_optional(&mut *tx)
+        .await
+        .ok()
+        .flatten()
+        .unwrap_or_else(|| "Clinician".to_string());
+
     tx.commit()
         .await
         .map_err(|e| ApiError::new(DomainError::Internal(e.to_string()), req_id))?;
+
+    let role_str = match ctx.role {
+        Some(ActorRole::Nurse) => "Nurse",
+        _ => "Doctor",
+    };
+    admin_governance::publish_break_glass_triggered(
+        &state,
+        &event,
+        &clinician_name,
+        role_str,
+        Some(req_id),
+    )
+    .await;
 
     Ok((StatusCode::CREATED, Json(event)))
 }
@@ -242,6 +263,7 @@ async fn revoke_break_glass_early(
         .cache
         .mark_break_glass_revoked(event.id, remaining_ttl)
         .await;
+    admin_governance::publish_break_glass_revoked(&state, &event, Some(req_id)).await;
 
     Ok(Json(event))
 }
@@ -296,6 +318,8 @@ async fn review_break_glass_event(
     tx.commit()
         .await
         .map_err(|e| ApiError::new(DomainError::Internal(e.to_string()), req_id))?;
+
+    admin_governance::publish_break_glass_reviewed(&state, &event, Some(req_id)).await;
 
     Ok(Json(event))
 }

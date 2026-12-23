@@ -1,3 +1,4 @@
+pub mod admin_governance_repo;
 pub mod admission_repo;
 pub mod ai_scribe_repo;
 pub mod allergy_repo;

@@ -26,7 +26,7 @@ use clinic_domain::identity_tenancy::{
         ConsentTemplateInput, DepartmentInput, DepartmentView, RoomInput, RoomView,
     },
 };
-use clinic_domain::shared::{error::DomainError, pagination::HybridPageMeta};
+use clinic_domain::shared::pagination::HybridPageMeta;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
@@ -414,47 +414,105 @@ async fn unassign_doctor_from_clinic_branch(
     Ok(StatusCode::NO_CONTENT)
 }
 
-// --- Upcoming Milestone 4 Admin Endpoints (Registered for OpenAPI Contract Integrity) ---
+// --- Admin Analytics, Immutable AuditLog Explorer, Break-Glass Forensics & Privacy Processing ---
 
-async fn get_admin_kpis() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 4,
-        endpoint: "GET /admin/analytics/kpis",
-    }))
+async fn get_admin_kpis(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Query(query): Query<clinic_domain::engagement_compliance::admin_governance::AdminKpisQuery>,
+) -> Result<Json<clinic_domain::engagement_compliance::admin_governance::AdminKpisResponse>, ApiError>
+{
+    crate::services::admin_governance::get_admin_kpis(&state, &ctx, query)
+        .await
+        .map(Json)
+        .map_err(|e| ApiError::new(e, ctx.request_id))
 }
-async fn search_audit_logs() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 4,
-        endpoint: "GET /admin/audit-logs",
-    }))
+
+async fn search_audit_logs(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Query(query): Query<
+        clinic_domain::engagement_compliance::admin_governance::SearchAuditLogsQuery,
+    >,
+) -> Result<
+    Json<clinic_domain::engagement_compliance::admin_governance::AuditLogListResponse>,
+    ApiError,
+> {
+    crate::services::admin_governance::search_audit_logs(&state, &ctx, query)
+        .await
+        .map(Json)
+        .map_err(|e| ApiError::new(e, ctx.request_id))
 }
-async fn export_audit_logs() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 4,
-        endpoint: "GET /admin/audit-logs/export",
-    }))
+
+async fn export_audit_logs(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Query(query): Query<
+        clinic_domain::engagement_compliance::admin_governance::ExportAuditLogsQuery,
+    >,
+) -> Result<Json<clinic_domain::ehr_clinical::attachments::PresignedDownloadResponse>, ApiError> {
+    crate::services::admin_governance::export_audit_logs(&state, &ctx, query)
+        .await
+        .map(Json)
+        .map_err(|e| ApiError::new(e, ctx.request_id))
 }
-async fn list_break_glass_events() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 4,
-        endpoint: "GET /admin/break-glass-events",
-    }))
+
+async fn list_break_glass_events(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Query(query): Query<
+        clinic_domain::engagement_compliance::admin_governance::ListBreakGlassQuery,
+    >,
+) -> Result<
+    Json<clinic_domain::engagement_compliance::admin_governance::BreakGlassEventListResponse>,
+    ApiError,
+> {
+    crate::services::admin_governance::list_break_glass_events(&state, &ctx, query)
+        .await
+        .map(Json)
+        .map_err(|e| ApiError::new(e, ctx.request_id))
 }
-async fn get_break_glass_event_detail() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 4,
-        endpoint: "GET /admin/break-glass-events/{id}",
-    }))
+
+async fn get_break_glass_event_detail(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Path(id): Path<Uuid>,
+) -> Result<
+    Json<clinic_domain::engagement_compliance::admin_governance::BreakGlassEventDetailResponse>,
+    ApiError,
+> {
+    crate::services::admin_governance::get_break_glass_event_detail(&state, &ctx, id)
+        .await
+        .map(Json)
+        .map_err(|e| ApiError::new(e, ctx.request_id))
 }
-async fn list_admin_privacy_requests() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 4,
-        endpoint: "GET /admin/privacy-requests",
-    }))
+
+async fn list_admin_privacy_requests(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Query(query): Query<
+        clinic_domain::engagement_compliance::admin_governance::ListAdminPrivacyRequestsQuery,
+    >,
+) -> Result<
+    Json<clinic_domain::engagement_compliance::admin_governance::AdminPrivacyRequestListResponse>,
+    ApiError,
+> {
+    crate::services::admin_governance::list_admin_privacy_requests(&state, &ctx, query)
+        .await
+        .map(Json)
+        .map_err(|e| ApiError::new(e, ctx.request_id))
 }
-async fn process_admin_privacy_request() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 4,
-        endpoint: "POST /admin/privacy-requests/{id}/process",
-    }))
+
+async fn process_admin_privacy_request(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Path(id): Path<Uuid>,
+    Json(req): Json<
+        clinic_domain::engagement_compliance::admin_governance::ProcessPrivacyRequestInput,
+    >,
+) -> Result<Json<clinic_domain::engagement_compliance::privacy::PrivacyRequestView>, ApiError> {
+    crate::services::admin_governance::process_admin_privacy_request(&state, &ctx, id, req)
+        .await
+        .map(Json)
+        .map_err(|e| ApiError::new(e, ctx.request_id))
 }
