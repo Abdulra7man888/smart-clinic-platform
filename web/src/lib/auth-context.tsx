@@ -81,7 +81,7 @@ export function workspaceHomeForRole(role?: UserProfileDto["role"]): string {
     case "BillingSpecialist":
       return "/billing";
     case "Admin":
-      return "/admin/organization";
+      return "/admin";
     default:
       return "/login";
   }
@@ -144,6 +144,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const logout = useCallback(async () => {
     await fetch("/api/session/logout", {
       method: "POST",
+      keepalive: true,
       headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {},
     }).catch(() => undefined);
     setAccessToken(null);

@@ -79,11 +79,7 @@ function getInitials(primary?: string, fallback?: string): string {
   return letters || "U";
 }
 
-const DEFAULT_NOTIFICATIONS = [
-  { id: "n1", en: "Appointment reminder — Today 10:30 AM", ar: "تذكير بالموعد — اليوم ١٠:٣٠ ص" },
-  { id: "n2", en: "Prescription verified & ready", ar: "تم اعتماد الوصفة الطبية" },
-  { id: "n3", en: "New lab result ready for review", ar: "نتيجة تحليل جديدة جاهزة للمراجعة" },
-];
+const DEFAULT_NOTIFICATIONS: Array<{ id: string; en: string; ar: string }> = [];
 
 export function M3AppShell({
   children, title, subtitle, titleAccessory, topAction, activePath, navItems,
@@ -207,7 +203,7 @@ export function M3AppShell({
       </button>
       <button
         type="button"
-        onClick={onNotifications ?? (() => setNotificationsOpen(true))}
+        onClick={onNotifications ?? (() => router.push("/notifications"))}
         aria-label={ar ? "الإشعارات" : "Notifications"}
         className="flex h-9 items-center gap-1 rounded-m3-full bg-surface-container-high px-2.5 text-label-md text-on-surface transition-colors hover:bg-surface-container-highest"
       >
