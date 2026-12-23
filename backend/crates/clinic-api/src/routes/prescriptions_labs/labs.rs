@@ -1,11 +1,29 @@
-//! Route skeleton for Lab & Imaging Orders (`M3-S4`) — aligned 1:1 with `api/openapi.yaml`.
+//! Thin HTTP adapters for Lab & Imaging Orders, Structured Biomarker Results,
+//! Priority Abnormal Review Queue & External Lab PDF OCR Registration (`SCR-023`, `SCR-034`).
 
-use crate::{error::ApiError, state::AppState};
-use axum::{
-    routing::{get, post},
-    Router,
+use crate::{
+    error::ApiError,
+    middleware::{auth::AuthContext, guards::attach_break_glass_header},
+    services::{labs, labs_results},
+    state::AppState,
 };
-use clinic_domain::shared::error::DomainError;
+use axum::{
+    extract::{Path, Query, State},
+    http::StatusCode,
+    response::{IntoResponse, Response},
+    routing::{get, post},
+    Json, Router,
+};
+use clinic_domain::{
+    ehr_clinical::{attachments::MedicalAttachmentView, chart::LabOrderView},
+    prescriptions_labs::labs::{
+        CancelLabOrderInput, IngestLabResultsInput, IngestLabResultsResponse, LabOrderInput,
+        LabResultView, RegisterExternalLabUploadInput, ReviewLabOrderInput, SampleCollectedInput,
+    },
+    shared::pagination::CursorPageMeta,
+};
+use serde::{Deserialize, Serialize};
+use uuid::Uuid;
 
 pub fn router() -> Router<AppState> {
     Router::new()
@@ -34,63 +52,158 @@ pub fn router() -> Router<AppState> {
         )
 }
 
-async fn list_encounter_lab_orders() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 3,
-        endpoint: "GET /encounters/{id}/lab-orders",
-    }))
+#[derive(Debug, Serialize)]
+struct ListEnvelope<T> {
+    data: Vec<T>,
 }
-async fn create_lab_order() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 3,
-        endpoint: "POST /encounters/{id}/lab-orders",
-    }))
+
+#[derive(Debug, Serialize)]
+struct CursorPageEnvelope<T> {
+    data: Vec<T>,
+    meta: CursorPageMeta,
 }
-async fn list_doctor_lab_orders() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 3,
-        endpoint: "GET /lab-orders",
-    }))
+
+#[derive(Debug, Deserialize)]
+struct DoctorLabQueueQuery {
+    status: Option<String>,
+    abnormal_only: Option<bool>,
+    cursor: Option<Uuid>,
+    limit: Option<i64>,
 }
-async fn cancel_lab_order() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 3,
-        endpoint: "POST /lab-orders/{id}/cancel",
-    }))
+
+#[derive(Debug, Deserialize)]
+struct CursorQuery {
+    cursor: Option<Uuid>,
+    limit: Option<i64>,
 }
-async fn list_lab_order_results() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 3,
-        endpoint: "GET /lab-orders/{id}/results",
-    }))
+
+async fn list_encounter_lab_orders(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Path(id): Path<Uuid>,
+) -> Result<Json<ListEnvelope<LabOrderView>>, ApiError> {
+    let data = labs::list_encounter_lab_orders(&state, &ctx, id)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(ListEnvelope { data }))
 }
-async fn ingest_lab_order_results() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 3,
-        endpoint: "POST /lab-orders/{id}/results",
-    }))
+
+async fn create_lab_order(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Path(id): Path<Uuid>,
+    Json(req): Json<LabOrderInput>,
+) -> Result<(StatusCode, Json<LabOrderView>), ApiError> {
+    let order = labs::create_lab_order(&state, &ctx, id, req)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok((StatusCode::CREATED, Json(order)))
 }
-async fn mark_lab_order_reviewed() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 3,
-        endpoint: "POST /lab-orders/{id}/review",
-    }))
+
+async fn list_doctor_lab_orders(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Query(q): Query<DoctorLabQueueQuery>,
+) -> Result<Json<CursorPageEnvelope<LabOrderView>>, ApiError> {
+    let (data, meta) = labs::list_doctor_lab_orders(
+        &state,
+        &ctx,
+        q.status.as_deref(),
+        q.abnormal_only.unwrap_or(false),
+        q.cursor,
+        q.limit.unwrap_or(20),
+    )
+    .await
+    .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(CursorPageEnvelope { data, meta }))
 }
-async fn mark_lab_order_sample_collected() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 3,
-        endpoint: "POST /lab-orders/{id}/sample-collected",
-    }))
+
+async fn cancel_lab_order(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Path(id): Path<Uuid>,
+    Json(req): Json<CancelLabOrderInput>,
+) -> Result<Json<LabOrderView>, ApiError> {
+    let order = labs::cancel_lab_order(&state, &ctx, id, req)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(order))
 }
-async fn register_external_lab_upload() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 3,
-        endpoint: "POST /patients/{patientId}/external-lab-uploads",
-    }))
+
+async fn list_lab_order_results(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Path(id): Path<Uuid>,
+) -> Result<Response, ApiError> {
+    let data: Vec<LabResultView> = labs_results::list_lab_order_results(&state, &ctx, id)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    let mut resp = Json(ListEnvelope { data }).into_response();
+    attach_break_glass_header(&ctx, &mut resp);
+    Ok(resp)
 }
-async fn list_patient_lab_orders() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 3,
-        endpoint: "GET /patients/{patientId}/lab-orders",
-    }))
+
+async fn ingest_lab_order_results(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Path(id): Path<Uuid>,
+    Json(req): Json<IngestLabResultsInput>,
+) -> Result<(StatusCode, Json<IngestLabResultsResponse>), ApiError> {
+    let res = labs_results::ingest_lab_order_results(&state, &ctx, id, req)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok((StatusCode::CREATED, Json(res)))
+}
+
+async fn mark_lab_order_reviewed(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Path(id): Path<Uuid>,
+    body: Option<Json<ReviewLabOrderInput>>,
+) -> Result<Json<LabOrderView>, ApiError> {
+    let input = body.map(|Json(v)| v).unwrap_or_default();
+    let order = labs::mark_lab_order_reviewed(&state, &ctx, id, input)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(order))
+}
+
+async fn mark_lab_order_sample_collected(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Path(id): Path<Uuid>,
+    body: Option<Json<SampleCollectedInput>>,
+) -> Result<Json<LabOrderView>, ApiError> {
+    let input = body.map(|Json(v)| v).unwrap_or_default();
+    let order = labs::mark_sample_collected(&state, &ctx, id, input)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(order))
+}
+
+async fn register_external_lab_upload(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Path(patient_id): Path<Uuid>,
+    Json(req): Json<RegisterExternalLabUploadInput>,
+) -> Result<(StatusCode, Json<MedicalAttachmentView>), ApiError> {
+    let att = labs_results::register_external_lab_upload(&state, &ctx, patient_id, req)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok((StatusCode::ACCEPTED, Json(att)))
+}
+
+async fn list_patient_lab_orders(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Path(patient_id): Path<Uuid>,
+    Query(q): Query<CursorQuery>,
+) -> Result<Response, ApiError> {
+    let (data, meta) =
+        labs::list_patient_lab_orders(&state, &ctx, patient_id, q.cursor, q.limit.unwrap_or(20))
+            .await
+            .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    let mut resp = Json(CursorPageEnvelope { data, meta }).into_response();
+    attach_break_glass_header(&ctx, &mut resp);
+    Ok(resp)
 }

@@ -3,9 +3,11 @@
 
 mod attachments;
 mod auth_compliance;
+mod labs_reminders;
 mod scheduling;
 
 pub use auth_compliance::sweep_expired_doctor_licenses;
+pub use labs_reminders::sweep_care_plan_adherence_reminders;
 pub use scheduling::{sweep_expired_payment_holds, sweep_expired_waitlist_offers};
 
 use clinic_domain::shared::outbox::topics;
@@ -120,6 +122,9 @@ async fn dispatch_topic(
                 pool, adapters, event_id, clinic_id, data,
             )
             .await
+        }
+        topics::LAB_OCR_EXTRACT => {
+            labs_reminders::handle_lab_ocr_extract(pool, adapters, event_id, data).await
         }
         topics::PRESCRIPTION_SIGNED_RENDER_PDF
         | topics::BILLING_INVOICE_ISSUED

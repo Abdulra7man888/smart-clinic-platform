@@ -14,6 +14,7 @@ pub mod topics {
     pub const BILLING_PAYMENT_AUTO_REFUND_EXPIRED_HOLD: &str =
         "billing.payment.auto_refund_expired_hold";
     pub const ATTACHMENT_UPLOAD_CONFIRMED: &str = "attachment.upload.confirmed";
+    pub const LAB_OCR_EXTRACT: &str = "lab.ocr.extract";
     pub const AI_SCRIBE_TRANSCRIBE: &str = "ai.scribe.transcribe";
     pub const COMPLIANCE_BREAK_GLASS_TRIGGERED: &str = "compliance.break_glass.triggered";
     pub const NOTIFICATION_DISPATCH: &str = "notification.dispatch";

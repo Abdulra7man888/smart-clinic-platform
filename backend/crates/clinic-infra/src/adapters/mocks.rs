@@ -338,10 +338,40 @@ pub struct MockAiClinicalAdapter;
 impl AiClinicalAdapter for MockAiClinicalAdapter {
     fn extract_lab_ocr<'a>(
         &'a self,
-        _attachment_id: Uuid,
-        _storage_key: &'a str,
+        attachment_id: Uuid,
+        storage_key: &'a str,
     ) -> BoxFuture<'a, Result<serde_json::Value, DomainError>> {
-        Box::pin(async move { Ok(serde_json::json!({ "items": [] })) })
+        Box::pin(async move {
+            Ok(serde_json::json!({
+                "source_attachment_id": attachment_id,
+                "storage_key": storage_key,
+                "model": "mock-lab-ocr-v1",
+                "items": [
+                    {
+                        "biomarker_code": "2089-1",
+                        "biomarker_name": "LDL Cholesterol",
+                        "value_numeric": 138.0,
+                        "unit": "mg/dL",
+                        "reference_range_low": 0.0,
+                        "reference_range_high": 100.0,
+                        "reference_range_text": "Below 100 mg/dL",
+                        "abnormal_flag": "High",
+                        "ocr_confidence": 0.96
+                    },
+                    {
+                        "biomarker_code": "4548-4",
+                        "biomarker_name": "Hemoglobin A1c",
+                        "value_numeric": 5.4,
+                        "unit": "%",
+                        "reference_range_low": 4.0,
+                        "reference_range_high": 5.6,
+                        "reference_range_text": "4.0 - 5.6 %",
+                        "abnormal_flag": "Normal",
+                        "ocr_confidence": 0.98
+                    }
+                ]
+            }))
+        })
     }
 }
 

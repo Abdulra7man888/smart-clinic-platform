@@ -14,6 +14,7 @@ pub mod ehr_chart_repo;
 pub mod ehr_timeline_repo;
 pub mod encounter_notes_repo;
 pub mod follow_up_repo;
+pub mod lab_order_repo;
 pub mod org_repo;
 pub mod patient_repo;
 pub mod payment_repo;

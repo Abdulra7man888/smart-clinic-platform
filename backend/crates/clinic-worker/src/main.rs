@@ -59,6 +59,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                 jobs::prune_processed_outbox(&pool).await;
                 jobs::sweep_expired_payment_holds(&pool, &cache).await;
                 jobs::sweep_expired_waitlist_offers(&pool).await;
+                jobs::sweep_care_plan_adherence_reminders(&pool, &adapters).await;
             }
             _ = license_sweep_tick.tick() => {
                 jobs::sweep_expired_doctor_licenses(&pool, &adapters).await;

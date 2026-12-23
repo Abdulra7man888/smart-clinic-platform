@@ -14,6 +14,8 @@ pub mod ehr_chart;
 pub mod encounters_notes;
 pub mod follow_up;
 pub mod guest_invites;
+pub mod labs;
+pub mod labs_results;
 pub mod livekit_webhooks;
 pub mod org;
 pub mod patients;
