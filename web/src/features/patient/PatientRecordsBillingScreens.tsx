@@ -1,15 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import Link from "next/link";
 import {
-  M3Badge,
   M3Button,
   M3Card,
   M3RangeBar,
   M3ResponsiveTable,
   M3StatusBadge,
-  M3Switch,
 } from "@/components/m3";
 import { useI18n } from "@/lib/i18n";
 import { L, PatientShell } from "./patient-shared";
@@ -17,53 +15,8 @@ export {
   PatientBillingInvoicesScreen,
   PatientPaymentMethodsScreen,
 } from "./PatientBillingScreens";
+export { PatientCarePlansScreen } from "./PatientCarePlansScreen";
 export { PatientTimelineScreen } from "./PatientTimelineScreen";
-
-export function PatientCarePlansScreen() {
-  const { locale } = useI18n();
-  const [tasks, setTasks] = useState([
-    { id: "t1", en: "Take Atorvastatin 20 mg after dinner", ar: "تناول أتورفاستاتين ٢٠ ملغ بعد العشاء", done: true },
-    { id: "t2", en: "Log morning blood pressure (target below 125/80)", ar: "تسجيل ضغط الدم الصباحي", done: true },
-    { id: "t3", en: "30-minute brisk walk (5 days per week)", ar: "المشي السريع ٣٠ دقيقة (٥ أيام/أسبوع)", done: false },
-    { id: "t4", en: "Repeat fasting cholesterol test in 12 weeks", ar: "إعادة تحليل الدهون الصائم بعد ١٢ أسبوعًا", done: false },
-  ]);
-
-  const doneCount = tasks.filter((t) => t.done).length;
-  return (
-    <PatientShell activePath="/patient/records/timeline" title={L(locale, "Care Plan & Goals", "خطة الرعاية والأهداف")}>
-      <div className="grid gap-4 @min-[760px]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <M3Card
-          variant="outlined"
-          title={L(locale, "Heart Health Care Plan", "خطة رعاية القلب النشطة")}
-          aside={<M3Badge tone="success">{doneCount}/{tasks.length}</M3Badge>}
-        >
-          <div className="grid gap-1">
-            {tasks.map((task) => (
-              <M3Switch
-                key={task.id}
-                label={locale === "ar" ? task.ar : task.en}
-                checked={task.done}
-                onChange={(checked) =>
-                  setTasks((prev) => prev.map((t) => (t.id === task.id ? { ...t, done: checked } : t)))
-                }
-              />
-            ))}
-          </div>
-        </M3Card>
-
-        <M3Card variant="outlined" title={L(locale, "Doctor's Guidance", "توجيه الطبيب")}>
-          <p className="text-body-md text-on-surface-variant">
-            {L(
-              locale,
-              "Prescribed by Dr. Omar Hassan · Next cardiology check-in scheduled in 4 weeks.",
-              "بإشراف د. عمر حسن · المراجعة القادمة بعد ٤ أسابيع.",
-            )}
-          </p>
-        </M3Card>
-      </div>
-    </PatientShell>
-  );
-}
 
 export function PatientPrescriptionsScreen() {
   const { locale } = useI18n();

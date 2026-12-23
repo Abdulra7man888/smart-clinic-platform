@@ -12,7 +12,6 @@ import {
   M3Row,
   M3SafetyBanner,
   M3StatusBadge,
-  M3TextField,
 } from "@/components/m3";
 import { M3AppShell } from "@/components/m3/M3AppShell";
 import { apiRequest } from "@/lib/api-client";
@@ -31,6 +30,7 @@ import {
 
 export { DoctorLabsScreen, DoctorPrescriptionsScreen } from "./DoctorOrdersScreens";
 export { DoctorLiveVideoScreen } from "./DoctorLiveVideoScreen";
+export { DoctorNoteSignOffScreen } from "./DoctorNoteSignOffScreen";
 
 const L = (locale: "en" | "ar", en: string, ar: string) => (locale === "ar" ? ar : en);
 
@@ -279,117 +279,6 @@ export function DoctorWaitingRoomScreen() {
             locale,
             `Mark ${noShowTarget ? formatPatientDisplayName(noShowTarget.patient, locale) : ""} as No-Show for today's consultation?`,
             `هل تريد تسجيل عدم حضور ${noShowTarget ? formatPatientDisplayName(noShowTarget.patient, locale) : ""} لموعد اليوم؟`,
-          )}
-        </p>
-      </M3Dialog>
-    </M3AppShell>
-  );
-}
-
-export function DoctorNoteSignOffScreen({ noteId }: { noteId: string }) {
-  const { locale } = useI18n();
-  const { showToast } = useToast();
-  const [subjective, setSubjective] = useState("Follow-up for cholesterol management; tolerating Atorvastatin 20 mg well.");
-  const [objective, setObjective] = useState("Blood Pressure 120/78 mmHg, Heart Rate 72 bpm, regular rhythm.");
-  const [icd10, setIcd10] = useState("E78.5 — Hyperlipidemia, unspecified");
-  const [signed, setSigned] = useState(false);
-  const [confirmOpen, setConfirmOpen] = useState(false);
-  const [addendumDraft, setAddendumDraft] = useState("");
-  const [addenda, setAddenda] = useState<Array<{ id: string; text: string; time: string }>>([]);
-
-  return (
-    <M3AppShell title={L(locale, "Visit Note Sign-Off", "توقيع ملاحظة الزيارة")} activePath="/doctor">
-      <div className="grid gap-4 @min-[820px]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <div className="grid gap-4">
-          <M3Card
-            variant="outlined"
-            title={L(locale, `Visit Note · #${noteId}`, `ملاحظة الزيارة · #${noteId}`)}
-            aside={<M3StatusBadge status={signed ? "Completed" : "In Progress"} locale={locale} />}
-          >
-            <div className="grid gap-3">
-              <M3TextField label={L(locale, "Patient Symptoms & History", "الشكوى والتاريخ المرضي")} value={subjective} onChange={(e) => setSubjective(e.target.value)} disabled={signed} />
-              <M3TextField label={L(locale, "Exam & Vitals", "الفحص والعلامات الحيوية")} value={objective} onChange={(e) => setObjective(e.target.value)} disabled={signed} />
-              <M3TextField label={L(locale, "Diagnosis Code (ICD-10)", "رمز التشخيص (ICD-10)")} value={icd10} onChange={(e) => setIcd10(e.target.value)} disabled={signed} />
-              <div className="flex flex-wrap gap-2 pt-2">
-                {!signed && (
-                  <M3Button
-                    variant="outlined"
-                    onClick={() => showToast(L(locale, "Visit note draft saved", "تم حفظ مسودة الملاحظة"))}
-                  >
-                    {L(locale, "Save Draft", "حفظ المسودة")}
-                  </M3Button>
-                )}
-                <M3Button variant="filled" icon="verified" disabled={signed} onClick={() => setConfirmOpen(true)}>
-                  {signed ? L(locale, "Signed & Locked", "تم التوقيع والإغلاق") : L(locale, "Sign & Lock Note", "توقيع وإغلاق الملاحظة")}
-                </M3Button>
-                <Link href="/doctor/prescriptions">
-                  <M3Button variant="tonal" icon="medication">{L(locale, "Write Prescription", "كتابة وصفة")}</M3Button>
-                </Link>
-              </div>
-            </div>
-          </M3Card>
-
-          {signed && (
-            <M3Card variant="outlined" title={L(locale, "Signed Addenda", "الملاحق الموقّعة")}>
-              <div className="grid gap-3">
-                {addenda.map((a) => (
-                  <M3Row key={a.id} icon="edit" title={a.text} detail={a.time} />
-                ))}
-                <M3TextField
-                  label={L(locale, "Add Timestamped Addendum", "إضافة ملحق مؤرخ")}
-                  value={addendumDraft}
-                  onChange={(e) => setAddendumDraft(e.target.value)}
-                  placeholder={L(locale, "Clarification or late lab follow-up…", "توضيح إضافي أو متابعة نتائج…")}
-                />
-                <M3Button
-                  variant="tonal"
-                  icon="add"
-                  disabled={!addendumDraft.trim()}
-                  onClick={() => {
-                    setAddenda((prev) => [
-                      ...prev,
-                      { id: `ad-${Date.now()}`, text: addendumDraft.trim(), time: new Date().toLocaleTimeString() },
-                    ]);
-                    setAddendumDraft("");
-                    showToast(L(locale, "Addendum appended to signed note", "تمت إضافة الملحق للملاحظة الموقّعة"));
-                  }}
-                >
-                  {L(locale, "Append Addendum", "إضافة ملحق")}
-                </M3Button>
-              </div>
-            </M3Card>
-          )}
-        </div>
-
-        <M3Card variant="outlined" title={L(locale, "Compliance Note", "ملاحظة الامتثال")}>
-          <p className="text-body-sm text-on-surface-variant">
-            {L(
-              locale,
-              "Once signed, visit notes are permanently locked in the clinical audit record; later edits require a dated addendum.",
-              "بعد التوقيع تُغلق ملاحظة الزيارة بشكل دائم في سجل التدقيق؛ وتتطلب أي إضافة لاحقة ملحقًا مؤرخًا.",
-            )}
-          </p>
-        </M3Card>
-      </div>
-
-      <M3Dialog
-        open={confirmOpen}
-        onClose={() => setConfirmOpen(false)}
-        icon="verified"
-        title={L(locale, "Sign & Lock Visit Note?", "توقيع وإغلاق ملاحظة الزيارة؟")}
-        confirmLabel={L(locale, "Sign & Lock", "توقيع وإغلاق")}
-        cancelLabel={L(locale, "Cancel", "إلغاء")}
-        onConfirm={() => {
-          setSigned(true);
-          setConfirmOpen(false);
-          showToast(L(locale, "Visit note signed and locked", "تم توقيع وإغلاق ملاحظة الزيارة"));
-        }}
-      >
-        <p>
-          {L(
-            locale,
-            "Signed clinical notes cannot be modified directly. Any later updates will be recorded as a dated addendum.",
-            "لا يمكن تعديل الملاحظات الطبية بعد توقيعها. تُسجّل أي تحديثات لاحقة كملحق مؤرخ.",
           )}
         </p>
       </M3Dialog>

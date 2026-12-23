@@ -113,6 +113,11 @@ const STATUS_MAP: Record<string, { en: string; ar: string; tone: M3BadgeTone }> 
   infected: { en: "Blocked", ar: "محظور", tone: "error" },
   high: { en: "Abnormal", ar: "غير طبيعي", tone: "error" },
   issued: { en: "Issued", ar: "صادرة", tone: "primary" },
+  skipped: { en: "Skipped", ar: "تم التخطي", tone: "neutral" },
+  discontinued: { en: "Discontinued", ar: "متوقفة", tone: "error" },
+  routine: { en: "Routine", ar: "عادي", tone: "neutral" },
+  urgent: { en: "Urgent", ar: "عاجل", tone: "warning" },
+  emergency: { en: "Emergency", ar: "طارئ", tone: "error" },
 };
 
 export function M3StatusBadge({
