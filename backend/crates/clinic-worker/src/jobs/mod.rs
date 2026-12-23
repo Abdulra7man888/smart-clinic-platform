@@ -141,7 +141,7 @@ async fn dispatch_topic(
             .await
         }
         topics::NOTIFICATION_DISPATCH => {
-            billing_zatca::handle_notification_dispatch(adapters, event_id, data).await
+            billing_zatca::handle_notification_dispatch(pool, adapters, event_id, data).await
         }
         topics::PRESCRIPTION_SIGNED_RENDER_PDF | topics::AI_SCRIBE_TRANSCRIBE => {
             info!(%event_id, %topic, "outbox topic acknowledged (handled in upcoming slice)");

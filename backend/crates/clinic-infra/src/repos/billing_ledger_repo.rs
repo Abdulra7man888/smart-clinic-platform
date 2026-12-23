@@ -248,7 +248,7 @@ pub async fn get_invoice_payment_link_meta(
                COALESCE(u.email::TEXT, p.contact_email::TEXT) AS contact_email,
                COALESCE(u.phone, p.contact_phone) AS contact_phone
         FROM invoices i
-        JOIN patients p ON p.id = i.patient_id
+        LEFT JOIN patients p ON p.id = i.patient_id
         LEFT JOIN users u ON u.id = p.user_id
         WHERE i.id = $1
         "#,

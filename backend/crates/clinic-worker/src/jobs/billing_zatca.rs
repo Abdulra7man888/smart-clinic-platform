@@ -116,12 +116,32 @@ pub(super) async fn handle_zatca_invoice_clearance(
 
 /// Outbox handler for `notification.dispatch` (payment links & operational notifications).
 pub(super) async fn handle_notification_dispatch(
+    pool: &PgPool,
     adapters: &AdapterRegistry,
     event_id: Uuid,
     data: &Value,
 ) -> Result<(), String> {
     let channel = extract_str(data, "channel").unwrap_or_else(|| "Email".to_string());
-    let recipient = extract_str(data, "recipient").unwrap_or_default();
+    let mut recipient = extract_str(data, "recipient").unwrap_or_default();
+    if recipient.is_empty() {
+        if let Some(pid) = extract_str(data, "patient_id").and_then(|s| Uuid::parse_str(&s).ok()) {
+            let col = if channel.eq_ignore_ascii_case("Email") {
+                "COALESCE(u.email::TEXT, p.contact_email::TEXT)"
+            } else {
+                "COALESCE(u.phone, p.contact_phone)"
+            };
+            let sql = format!(
+                "SELECT {col} FROM patients p LEFT JOIN users u ON u.id = p.user_id WHERE p.id = $1"
+            );
+            if let Ok(Some(Some(addr))) = sqlx::query_scalar::<_, Option<String>>(&sql)
+                .bind(pid)
+                .fetch_optional(pool)
+                .await
+            {
+                recipient = addr;
+            }
+        }
+    }
     if recipient.is_empty() {
         info!(%event_id, %channel, "notification dispatch skipped (no direct recipient address)");
         return Ok(());
