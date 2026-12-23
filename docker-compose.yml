@@ -53,7 +53,7 @@ services:
       retries: 10
 
   minio:
-    image: minio/minio:latest
+    image: cgr.dev/chainguard/minio:latest
     container_name: smartclinic-minio
     command: server /data --console-address ":9001"
     environment:
@@ -90,6 +90,82 @@ services:
     profiles: ["security"]
     ports:
       - "3310:3310"
+
+  # Full-stack containerized app profile: `docker compose --profile app up -d --build`
+  clinic-api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: smartclinic-backend:local
+    container_name: smartclinic-api
+    profiles: ["app"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      pgbouncer:
+        condition: service_started
+      redis:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      API_BIND_ADDR: 0.0.0.0:8080
+      DATABASE_URL: postgres://${POSTGRES_API_USER:-clinic_api_user}:${POSTGRES_API_PASSWORD:-dev_api_password}@pgbouncer:5432/${POSTGRES_DB:-smart_clinic}
+      REDIS_URL: redis://redis:6379
+      S3_ENDPOINT: http://minio:9000
+      LIVEKIT_URL: ws://livekit:7880
+      SMTP_HOST: mailpit
+      SMTP_PORT: 1025
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/api/v1/health/ready >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  clinic-worker:
+    image: smartclinic-backend:local
+    container_name: smartclinic-worker
+    profiles: ["app"]
+    command: ["/usr/local/bin/clinic-worker"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      clinic-api:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      WORKER_DATABASE_URL: postgres://${POSTGRES_WORKER_USER:-clinic_worker_user}:${POSTGRES_WORKER_PASSWORD:-dev_worker_password}@postgres:5432/${POSTGRES_DB:-smart_clinic}
+      DATABASE_URL: postgres://${POSTGRES_API_USER:-clinic_api_user}:${POSTGRES_API_PASSWORD:-dev_api_password}@pgbouncer:5432/${POSTGRES_DB:-smart_clinic}
+      REDIS_URL: redis://redis:6379
+      S3_ENDPOINT: http://minio:9000
+      LIVEKIT_URL: ws://livekit:7880
+      SMTP_HOST: mailpit
+      SMTP_PORT: 1025
+
+  web:
+    build:
+      context: ./web
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_BASE_URL: http://localhost:8080/api/v1
+        NEXT_PUBLIC_WS_BASE_URL: ws://localhost:8080/ws/v1
+    image: smartclinic-web:local
+    container_name: smartclinic-web
+    profiles: ["app"]
+    depends_on:
+      clinic-api:
+        condition: service_healthy
+    environment:
+      API_INTERNAL_BASE_URL: http://clinic-api:8080/api/v1
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:8080/api/v1
+      NEXT_PUBLIC_WS_BASE_URL: ws://localhost:8080/ws/v1
+    ports:
+      - "3000:3000"
 
 volumes:
   pg_data:

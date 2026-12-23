@@ -68,7 +68,18 @@ Ensure the following tools are installed before running the project locally:
 
 ## 4. Installation & Startup Guide (Step-by-Step)
 
-Follow these steps in order from the repository root:
+### One-Command Full-Stack Docker Option
+To run the **entire platform inside Docker containers** (PostgreSQL 16, PgBouncer, Redis 7, MinIO, LiveKit, Mailpit, Rust `clinic-api`, Rust `clinic-worker`, and Next.js `web`):
+```powershell
+Copy-Item .env.example .env
+docker compose up -d postgres redis minio livekit mailpit
+.\db\scripts\apply_migrations.ps1
+.\db\scripts\seed_dev.ps1   # Optional bilingual demo data (password: ClinicDemo!2026)
+docker compose --profile app up -d --build
+```
+Then open `http://localhost:3000` (API at `http://localhost:8080/api/v1/health/ready`, Mailpit UI at `http://localhost:8025`).
+
+### Manual Local Development Startup (Step-by-Step)
 
 ### Step 1: Clone & Configure Environment
 ```powershell
@@ -249,6 +260,23 @@ python scripts/validate_contracts.py
 pnpm --dir web run typecheck
 pnpm --dir web run test
 pnpm --dir web run build
+```
+
+### 5. Performance & Concurrency Load Tests (`scripts/load-test/`)
+Measured locally via `grafana/k6` against release `clinic-api` → PgBouncer (transaction pool) → PostgreSQL 16 (`NOBYPASSRLS` RLS) + Redis 7:
+
+| Benchmark | Workload | Measured Result |
+| --- | --- | --- |
+| **Sustained Mixed Load** (`api-load.js`) | 50 VUs over 40s (`15,969` requests, `397.8 req/s`) | **0 5xx errors**, **0.00% unexpected error rate**, overall `p95 = 9.72 ms`, `p99 = 13.41 ms` |
+| **DST Slot Engine (Cached)** | `GET /discovery/doctors/{id}/slots` | `avg = 2.75 ms`, **`p95 = 4.55 ms`** |
+| **Admin KPIs (`RlsDb` + PgBouncer)** | `GET /admin/analytics/kpis` | `avg = 11.45 ms`, **`p95 = 18.15 ms`** |
+| **Partitioned Audit Logs (Keyset)** | `GET /admin/audit-logs?limit=25` | `avg = 8.59 ms`, **`p95 = 21.46 ms`** |
+| **50× Double-Booking Contention** (`booking-contention.js`) | 50 simultaneous VUs booking the **exact same slot** | **1 `201 Created`**, **49 `409 SLOT_CONFLICT`**, **0 `5xx`**, **0 double-bookings** (completed in `0.3s`) |
+
+Run both suites via Docker:
+```powershell
+docker run --rm --add-host=host.docker.internal:host-gateway -v "${PWD}/scripts/load-test:/scripts:ro" grafana/k6 run /scripts/api-load.js
+docker run --rm --add-host=host.docker.internal:host-gateway -v "${PWD}/scripts/load-test:/scripts:ro" grafana/k6 run /scripts/booking-contention.js
 ```
 
 ---

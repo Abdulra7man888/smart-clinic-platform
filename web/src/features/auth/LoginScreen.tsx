@@ -232,7 +232,7 @@ export function LoginScreen() {
         </Link>
       </p>
       <Link
-        href="/signup"
+        href="/verify-rx/sample"
         className="flex items-center justify-center gap-1.5 rounded-m3-lg border border-outline-variant bg-surface-container-low px-4 py-3 text-body-md text-on-surface-variant transition-colors hover:bg-surface-container"
       >
         <M3Icon name="qr_code" size={18} className="text-primary" />

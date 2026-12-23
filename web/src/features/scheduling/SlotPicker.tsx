@@ -82,7 +82,7 @@ export function SlotPicker(props: SlotPickerProps) {
     const q = new URLSearchParams({
       branch_id: branchId,
       date_from: date,
-      date_to: addDaysIso(date, 6),
+      date_to: date,
     });
     if (visitType) q.set("visit_type", String(visitType));
     apiRequest<AvailableSlotsResponseDto>(
