@@ -205,29 +205,37 @@ describe("LiveKit Video Sessions & Multi-Party Guest Join Screens (M2-S3)", () =
   });
 
   it("SCR-031 submits doctor recording consent and generates multi-party guest invite", async () => {
-    mockApiRequest
-      .mockResolvedValueOnce({
-        data: {
-          video_session_id: "vs-doc-1",
-          livekit_url: "ws://localhost:7880",
-          livekit_room_name: "clinic-c1-appt-d1",
-          livekit_token: "lk-doc-jwt",
-          guest_ws_token: null,
-          token_expires_at: "2026-12-22T19:15:00Z",
-          participant_id: "sp-doc-1",
-        },
-      })
-      .mockResolvedValueOnce({ data: { data: [] } })
-      .mockResolvedValueOnce({
-        data: {
-          id: "vs-doc-1",
-          status: "Active",
-          recording_enabled: false,
-          patient_recording_consent_id: null,
-          doctor_recording_consent_id: "cr-doc-1",
-          ai_scribe_enabled: false,
-        },
-      });
+    mockApiRequest.mockImplementation(async (path: string) => {
+      if (path === "/video-sessions/vs-doc-1/token") {
+        return {
+          data: {
+            video_session_id: "vs-doc-1",
+            livekit_url: "ws://localhost:7880",
+            livekit_room_name: "clinic-c1-appt-d1",
+            livekit_token: "lk-doc-jwt",
+            guest_ws_token: null,
+            token_expires_at: "2026-12-22T19:15:00Z",
+            participant_id: "sp-doc-1",
+          },
+        };
+      }
+      if (path === "/video-sessions/vs-doc-1/chat") {
+        return { data: { data: [] } };
+      }
+      if (path === "/video-sessions/vs-doc-1/recording-consent") {
+        return {
+          data: {
+            id: "vs-doc-1",
+            status: "Active",
+            recording_enabled: false,
+            patient_recording_consent_id: null,
+            doctor_recording_consent_id: "cr-doc-1",
+            ai_scribe_enabled: false,
+          },
+        };
+      }
+      throw new Error(`Not found: ${path}`);
+    });
 
     const user = userEvent.setup();
     render(<DoctorLiveVideoScreen sessionId="vs-doc-1" />);

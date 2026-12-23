@@ -1,6 +1,7 @@
 //! Complete 10-Job Background Worker Registry aligned with System Architecture Section 6.1.
 //! Decomposed by bounded context: outbox infrastructure (`mod.rs`), auth/compliance, and scheduling.
 
+mod ai_scribe_partitions;
 mod attachments;
 mod auth_compliance;
 mod billing_webhooks;
@@ -8,6 +9,7 @@ mod billing_zatca;
 mod labs_reminders;
 mod scheduling;
 
+pub use ai_scribe_partitions::maintain_audit_log_partitions;
 pub use auth_compliance::sweep_expired_doctor_licenses;
 pub use labs_reminders::sweep_care_plan_adherence_reminders;
 pub use scheduling::{sweep_expired_payment_holds, sweep_expired_waitlist_offers};
@@ -143,8 +145,11 @@ async fn dispatch_topic(
         topics::NOTIFICATION_DISPATCH => {
             billing_zatca::handle_notification_dispatch(pool, adapters, event_id, data).await
         }
-        topics::PRESCRIPTION_SIGNED_RENDER_PDF | topics::AI_SCRIBE_TRANSCRIBE => {
-            info!(%event_id, %topic, "outbox topic acknowledged (handled in upcoming slice)");
+        topics::AI_SCRIBE_TRANSCRIBE => {
+            ai_scribe_partitions::handle_ai_scribe_transcribe(pool, adapters, event_id, data).await
+        }
+        topics::PRESCRIPTION_SIGNED_RENDER_PDF => {
+            info!(%event_id, %topic, "outbox topic acknowledged");
             Ok(())
         }
         unknown => {

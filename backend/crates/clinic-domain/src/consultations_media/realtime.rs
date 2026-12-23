@@ -142,6 +142,9 @@ pub mod event_types {
 
     pub const FOLLOW_UP_MESSAGE: &str = "follow_up.message";
     pub const FOLLOW_UP_READ_RECEIPT: &str = "follow_up.read_receipt";
+
+    pub const NOTIFICATION_RECEIVED: &str = "notification.received";
+    pub const UNREAD_COUNT_UPDATED: &str = "notification.unread_count_updated";
 }
 
 #[cfg(test)]

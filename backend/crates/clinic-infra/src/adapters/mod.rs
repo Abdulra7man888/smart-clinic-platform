@@ -113,6 +113,15 @@ pub trait NphiesAdapter: Send + Sync {
     ) -> BoxFuture<'a, Result<bool, DomainError>>;
 }
 
+/// Structured output returned by `AiClinicalAdapter::transcribe_and_draft_soap`.
+#[derive(Debug, Clone)]
+pub struct AiScribeDraftOutput {
+    pub language_detected: String,
+    pub transcript_text: String,
+    pub draft_soap_json: serde_json::Value,
+    pub model_version: String,
+}
+
 /// 8. AI Clinical Engine (Consented Ambient Scribe + Lab Report PDF OCR).
 pub trait AiClinicalAdapter: Send + Sync {
     fn extract_lab_ocr<'a>(
@@ -120,6 +129,12 @@ pub trait AiClinicalAdapter: Send + Sync {
         attachment_id: Uuid,
         storage_key: &'a str,
     ) -> BoxFuture<'a, Result<serde_json::Value, DomainError>>;
+
+    fn transcribe_and_draft_soap<'a>(
+        &'a self,
+        video_session_id: Uuid,
+        language_hint: Option<&'a str>,
+    ) -> BoxFuture<'a, Result<AiScribeDraftOutput, DomainError>>;
 }
 
 /// Centralized DI container injected into `clinic-api` & `clinic-worker` state.
