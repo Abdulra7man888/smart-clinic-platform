@@ -3,7 +3,7 @@
 use crate::{
     error::ApiError,
     middleware::auth::PublicContext,
-    services::{livekit_webhooks, prescriptions_fulfillment},
+    services::{labs_results, livekit_webhooks, prescriptions_fulfillment},
     state::AppState,
 };
 use axum::{
@@ -15,7 +15,8 @@ use axum::{
 };
 use chrono::Utc;
 use clinic_domain::{
-    consultations_media::video::LiveKitWebhookAck, ehr_clinical::chart::PrescriptionView,
+    consultations_media::video::LiveKitWebhookAck,
+    ehr_clinical::chart::{LabOrderView, PrescriptionView},
     shared::error::DomainError,
 };
 use serde_json::{json, Value};
@@ -76,12 +77,24 @@ async fn health_ready(State(state): State<AppState>) -> (StatusCode, Json<Value>
     )
 }
 
-/// POST /webhooks/labs/{provider}/{clinicId} [Milestone 3]
-async fn ingest_lab_results_webhook() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 3,
-        endpoint: "POST /webhooks/labs/{provider}/{clinicId}",
-    }))
+/// POST /webhooks/labs/{provider}/{clinicId} — Signed external lab results webhook (FR-5.4)
+async fn ingest_lab_results_webhook(
+    State(state): State<AppState>,
+    PublicContext(ctx): PublicContext,
+    Path((provider, clinic_id)): Path<(String, Uuid)>,
+    headers: HeaderMap,
+    raw_body: Bytes,
+) -> Result<Json<LabOrderView>, ApiError> {
+    let signature = headers
+        .get("X-Webhook-Signature")
+        .or_else(|| headers.get("X-Lab-Signature"))
+        .and_then(|v| v.to_str().ok());
+    let order = labs_results::ingest_lab_results_webhook(
+        &state, &ctx, &provider, clinic_id, signature, &raw_body,
+    )
+    .await
+    .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(order))
 }
 
 /// POST /webhooks/livekit — Signed LiveKit SFU webhook (room_started, participant_joined/left, egress_ended, room_finished)

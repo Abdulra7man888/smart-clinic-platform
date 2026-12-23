@@ -3,4 +3,5 @@
 
 pub mod cds;
 pub mod formulary;
+pub mod labs;
 pub mod prescriptions;
