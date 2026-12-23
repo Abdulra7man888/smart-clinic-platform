@@ -79,13 +79,17 @@ async fn seed_m4_s2(h: &TestHarness, fix: &ClinicFixture, suffix: &str) -> M4S2S
     let patient_id = Uuid::parse_str(pat_auth["user"]["patient_id"].as_str().unwrap()).unwrap();
     h.sign_all_pending_consents(&pat_token, patient_id).await;
 
+    let start_at = Utc::now() - Duration::hours(5);
+    let end_at = start_at + Duration::hours(1);
+    let buffer_end_at = end_at + Duration::minutes(5);
     let appt_id: Uuid = sqlx::query_scalar(
         "INSERT INTO appointments (
             clinic_id, branch_id, department_id, doctor_id, patient_id,
-            visit_type, booking_source, status, scheduled_start_at, scheduled_end_at
+            booked_by_user_id, appointment_number, visit_type, status,
+            scheduled_start_at, scheduled_end_at, buffer_end_at, occupied_range
          )
-         VALUES ($1, $2, $3, $4, $5, 'Video'::visit_type, 'PatientWeb'::booking_source,
-                 'Completed'::appointment_status, now() - INTERVAL '2 hours', now() - INTERVAL '1 hour')
+         VALUES ($1, $2, $3, $4, $5, $6, $7, 'Video'::visit_type, 'Completed'::appointment_status,
+                 $8, $9, $10, tstzrange($8, $10, '[)'))
          RETURNING id",
     )
     .bind(fix.clinic_id)
@@ -93,6 +97,11 @@ async fn seed_m4_s2(h: &TestHarness, fix: &ClinicFixture, suffix: &str) -> M4S2S
     .bind(fix.department_id)
     .bind(comm_dr_id)
     .bind(patient_id)
+    .bind(fix.admin_user_id)
+    .bind(format!("APT-{suffix}"))
+    .bind(start_at)
+    .bind(end_at)
+    .bind(buffer_end_at)
     .fetch_one(&h.owner_pool)
     .await
     .unwrap();
@@ -102,8 +111,7 @@ async fn seed_m4_s2(h: &TestHarness, fix: &ClinicFixture, suffix: &str) -> M4S2S
             clinic_id, branch_id, patient_id, doctor_id, appointment_id,
             encounter_number, encounter_type, status, started_at, ended_at
          )
-         VALUES ($1, $2, $3, $4, $5, $6, 'LiveVideo'::encounter_type, 'Finalized'::encounter_status,
-                 now() - INTERVAL '2 hours', now() - INTERVAL '1 hour')",
+         VALUES ($1, $2, $3, $4, $5, $6, 'LiveVideo'::encounter_type, 'Finalized'::encounter_status, $7, $8)",
     )
     .bind(fix.clinic_id)
     .bind(fix.branch_id)
@@ -111,6 +119,8 @@ async fn seed_m4_s2(h: &TestHarness, fix: &ClinicFixture, suffix: &str) -> M4S2S
     .bind(comm_dr_id)
     .bind(appt_id)
     .bind(format!("ENC-{suffix}"))
+    .bind(start_at)
+    .bind(end_at)
     .execute(&h.owner_pool)
     .await
     .unwrap();
