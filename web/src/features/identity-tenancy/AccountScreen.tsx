@@ -11,7 +11,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import {
-  M3AppShell, M3BottomSheet, M3Button, M3Card, M3Dialog, M3Icon,
+  M3AppShell, M3BottomSheet, M3Button, M3Card, M3Icon,
   M3SafetyBanner, M3SegmentedButton, M3StateView, M3Switch,
   M3TextField, type M3IconName,
 } from "@/components/m3";
@@ -26,6 +26,7 @@ import { useTheme } from "@/lib/theme";
 type ThemePreference = "Light" | "Dark" | "System";
 import { L, errorMessage, pickString } from "@/features/auth/auth-api";
 import { MfaSecurityCard } from "./MfaSecurityCard";
+import { PrivacyRightsCard } from "./PrivacyRightsCard";
 import { ConsentsCard, SessionsCard } from "./SessionsAndConsentsCards";
 
 const NOTIF_CHANNELS: Array<[string, string, string, string]> = [
@@ -81,7 +82,7 @@ export function AccountScreen() {
   const [notif, setNotif] = useState<Record<string, boolean>>({
     push: true, sms: true, whatsapp: false, email: true,
   });
-  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [privacyAction, setPrivacyAction] = useState<"DataExport" | "RightToErasure" | null>(null);
 
   const load = useCallback(async () => {
     if (auth.isHydrating || !auth.user) { setLoading(auth.isHydrating); return; }
@@ -164,15 +165,7 @@ export function AccountScreen() {
     } finally { setBusy(false); }
   }
 
-  function exportData() {
-    const blob = new Blob(
-      [JSON.stringify({ profile: me, sessions, consents }, null, 2)],
-      { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url; a.download = "al-shifa-my-data.json"; a.click();
-    URL.revokeObjectURL(url);
-  }
+  const patientId = pickString(me, ["patient_id"]);
 
   const content: ReactNode = (
     <div className="mx-auto flex w-full max-w-[720px] flex-col gap-4 px-5 py-6">
@@ -256,6 +249,11 @@ export function AccountScreen() {
           {consents.length > 0 && (
             <ConsentsCard records={consents} onChanged={load} />
           )}
+          <PrivacyRightsCard
+            patientId={patientId}
+            externalAction={privacyAction}
+            onExternalActionConsumed={() => setPrivacyAction(null)}
+          />
 
           <M3Card variant="outlined" className="divide-y divide-outline-variant py-1">
             <Row icon="language" title={L(locale, "Language", "اللغة")}
@@ -270,10 +268,10 @@ export function AccountScreen() {
               value={L(locale, "Push & SMS", "فورية وSMS")}
               onClick={() => setNotifOpen(true)} />
             <Row icon="download" title={L(locale, "Export My Data", "تصدير بياناتي")}
-              onClick={exportData} />
+              onClick={() => setPrivacyAction("DataExport")} />
             <Row icon="delete" danger
               title={L(locale, "Delete Account", "حذف الحساب")}
-              onClick={() => setDeleteOpen(true)} />
+              onClick={() => setPrivacyAction("RightToErasure")} />
           </M3Card>
 
           <M3Button variant="outlined" fullWidth icon="arrow_back"
@@ -318,26 +316,6 @@ export function AccountScreen() {
           </M3Button>
         </div>
       </M3BottomSheet>
-
-      <M3Dialog
-        open={deleteOpen} onClose={() => setDeleteOpen(false)}
-        icon="delete" destructive
-        title={L(locale, "Delete Account?", "حذف الحساب؟")}
-        confirmLabel={L(locale, "Delete", "حذف")}
-        cancelLabel={L(locale, "Cancel", "إلغاء")}
-        onConfirm={async () => {
-          setDeleteOpen(false);
-          setError(L(locale,
-            "Account deletion is handled by support so your medical records can be archived per MOH retention rules. Please contact the clinic.",
-            "يتم حذف الحساب عبر الدعم حتى تُؤرشف سجلاتك الطبية وفق قواعد الاحتفاظ. يرجى التواصل مع العيادة."));
-        }}
-      >
-        <p className="text-body-md text-on-surface-variant">
-          {L(locale,
-            "Your account will be closed and you will be signed out on all devices. Medical records are archived, not erased, per MOH retention regulation (10 years).",
-            "سيُغلق حسابك وسيتم تسجيل خروجك من جميع الأجهزة. السجلات الطبية تُؤرشف ولا تُمحى وفق لوائح الاحتفاظ (10 سنوات).")}
-        </p>
-      </M3Dialog>
     </div>
   );
 

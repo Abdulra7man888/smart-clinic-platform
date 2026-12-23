@@ -557,24 +557,41 @@ async fn register_walk_in_patient(
         .map_err(|e| ApiError::new(e, ctx.request_id))?;
     Ok((StatusCode::CREATED, Json(patient)))
 }
-/// GET /privacy/requests [Milestone 4]
-async fn list_privacy_requests() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 4,
-        endpoint: "GET /privacy/requests",
-    }))
+async fn list_privacy_requests(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+) -> Result<Json<clinic_domain::engagement_compliance::privacy::PrivacyRequestListResponse>, ApiError>
+{
+    crate::services::privacy::list_privacy_requests(&state, &ctx)
+        .await
+        .map(Json)
+        .map_err(|e| ApiError::new(e, ctx.request_id))
 }
-/// POST /privacy/requests [Milestone 4]
-async fn create_privacy_request() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 4,
-        endpoint: "POST /privacy/requests",
-    }))
+
+async fn create_privacy_request(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Json(req): Json<clinic_domain::engagement_compliance::privacy::CreatePrivacyRequest>,
+) -> Result<
+    (
+        StatusCode,
+        Json<clinic_domain::engagement_compliance::privacy::PrivacyRequestView>,
+    ),
+    ApiError,
+> {
+    crate::services::privacy::create_privacy_request(&state, &ctx, req)
+        .await
+        .map(|v| (StatusCode::CREATED, Json(v)))
+        .map_err(|e| ApiError::new(e, ctx.request_id))
 }
-/// GET /privacy/requests/{id}/download-url [Milestone 4]
-async fn get_privacy_export_download_url() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 4,
-        endpoint: "GET /privacy/requests/{id}/download-url",
-    }))
+
+async fn get_privacy_export_download_url(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Path(id): Path<Uuid>,
+) -> Result<Json<clinic_domain::ehr_clinical::attachments::PresignedDownloadResponse>, ApiError> {
+    crate::services::privacy::get_privacy_export_download_url(&state, &ctx, id)
+        .await
+        .map(Json)
+        .map_err(|e| ApiError::new(e, ctx.request_id))
 }

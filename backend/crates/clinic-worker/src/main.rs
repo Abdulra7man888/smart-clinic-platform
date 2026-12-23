@@ -63,6 +63,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
             _ = license_sweep_tick.tick() => {
                 jobs::sweep_expired_doctor_licenses(&pool, &adapters).await;
+                jobs::maintain_audit_log_partitions(&pool).await;
             }
         }
     }

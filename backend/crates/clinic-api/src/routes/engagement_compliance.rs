@@ -4,18 +4,25 @@
 use crate::{
     error::ApiError,
     middleware::{auth::AuthContext, guards::require_roles},
+    services::engagement,
     state::AppState,
 };
 use axum::{
-    extract::{Path, State},
+    extract::{Path, Query, State},
     http::StatusCode,
     routing::{get, post},
     Json, Router,
 };
 use chrono::Utc;
-use clinic_domain::engagement_compliance::break_glass::{
-    ActivateBreakGlassRequest, BreakGlassEventView, BreakGlassLookupRequest,
-    BreakGlassLookupResponse, ReviewBreakGlassRequest,
+use clinic_domain::engagement_compliance::{
+    break_glass::{
+        ActivateBreakGlassRequest, BreakGlassEventView, BreakGlassLookupRequest,
+        BreakGlassLookupResponse, ReviewBreakGlassRequest,
+    },
+    engagement::{
+        AiTranscriptView, ListNotificationsQuery, NotificationListResponse, ReviewView,
+        SubmitReviewRequest,
+    },
 };
 use clinic_domain::shared::{auth::ActorRole, error::DomainError};
 use clinic_infra::{db::emit_audit_log, repos::break_glass_repo};
@@ -293,58 +300,86 @@ async fn review_break_glass_event(
     Ok(Json(event))
 }
 
-/// POST /encounters/{id}/review [Milestone 4]
-async fn submit_encounter_review() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 4,
-        endpoint: "POST /encounters/{id}/review",
-    }))
+/// POST /encounters/{id}/review — Patient submits post-visit doctor rating & review.
+async fn submit_encounter_review(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Path(id): Path<Uuid>,
+    Json(req): Json<SubmitReviewRequest>,
+) -> Result<(StatusCode, Json<ReviewView>), ApiError> {
+    let created = engagement::submit_encounter_review(&state, &ctx, id, req)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok((StatusCode::CREATED, Json(created)))
 }
 
-/// GET /notifications [Milestone 4]
-async fn list_notifications() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 4,
-        endpoint: "GET /notifications",
-    }))
+/// GET /notifications — Keyset cursor notification feed with unread count (`SCR-009`).
+async fn list_notifications(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Query(query): Query<ListNotificationsQuery>,
+) -> Result<Json<NotificationListResponse>, ApiError> {
+    let resp = engagement::list_notifications(&state, &ctx, query)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(resp))
 }
 
-/// POST /notifications/{id}/read [Milestone 4]
-async fn mark_notification_read() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 4,
-        endpoint: "POST /notifications/{id}/read",
-    }))
+/// POST /notifications/{id}/read — Mark one notification as read + push WS unread count.
+async fn mark_notification_read(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Path(id): Path<Uuid>,
+) -> Result<StatusCode, ApiError> {
+    engagement::mark_notification_read(&state, &ctx, id)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(StatusCode::NO_CONTENT)
 }
 
-/// POST /notifications/read-all [Milestone 4]
-async fn mark_all_notifications_read() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 4,
-        endpoint: "POST /notifications/read-all",
-    }))
+/// POST /notifications/read-all — Mark all unread notifications as read + push WS unread count.
+async fn mark_all_notifications_read(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+) -> Result<StatusCode, ApiError> {
+    engagement::mark_all_notifications_read(&state, &ctx)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(StatusCode::NO_CONTENT)
 }
 
-/// POST /video-sessions/{id}/ai-scribe/start [Milestone 4]
-async fn start_ai_ambient_scribe() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 4,
-        endpoint: "POST /video-sessions/{id}/ai-scribe/start",
-    }))
+/// POST /video-sessions/{id}/ai-scribe/start — Start consented AI Ambient Scribe (`SCR-031`).
+async fn start_ai_ambient_scribe(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Path(id): Path<Uuid>,
+) -> Result<(StatusCode, Json<AiTranscriptView>), ApiError> {
+    let transcript = engagement::start_ai_ambient_scribe(&state, &ctx, id)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok((StatusCode::ACCEPTED, Json(transcript)))
 }
 
-/// GET /video-sessions/{id}/ai-transcript [Milestone 4]
-async fn get_ai_transcript() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 4,
-        endpoint: "GET /video-sessions/{id}/ai-transcript",
-    }))
+/// GET /video-sessions/{id}/ai-transcript — Fetch AI transcript / SOAP draft status (`SCR-031`).
+async fn get_ai_transcript(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Path(id): Path<Uuid>,
+) -> Result<Json<AiTranscriptView>, ApiError> {
+    let transcript = engagement::get_ai_transcript(&state, &ctx, id)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(transcript))
 }
 
-/// POST /video-sessions/{id}/ai-transcript/discard [Milestone 4]
-async fn discard_ai_transcript_draft() -> Result<(), ApiError> {
-    Err(ApiError::from(DomainError::NotImplemented {
-        milestone: 4,
-        endpoint: "POST /video-sessions/{id}/ai-transcript/discard",
-    }))
+/// POST /video-sessions/{id}/ai-transcript/discard — Discard AI SOAP draft (`SCR-031`).
+async fn discard_ai_transcript_draft(
+    State(state): State<AppState>,
+    AuthContext(ctx): AuthContext,
+    Path(id): Path<Uuid>,
+) -> Result<Json<AiTranscriptView>, ApiError> {
+    let transcript = engagement::discard_ai_transcript_draft(&state, &ctx, id)
+        .await
+        .map_err(|e| ApiError::new(e, ctx.request_id))?;
+    Ok(Json(transcript))
 }

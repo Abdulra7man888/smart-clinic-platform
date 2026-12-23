@@ -2,3 +2,5 @@
 //! Owns writes to: notifications, reviews, ai_transcripts, audit_logs, break_glass_events.
 
 pub mod break_glass;
+pub mod engagement;
+pub mod privacy;

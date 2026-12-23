@@ -25,6 +25,7 @@ import {
   type AbortResolutionPolicy,
 } from "@/features/consultations/types";
 import { useVideoSession } from "@/features/consultations/useVideoSession";
+import { AiScribePanel } from "./AiScribePanel";
 
 const L = (locale: "en" | "ar", en: string, ar: string) => (locale === "ar" ? ar : en);
 
@@ -358,6 +359,13 @@ export function DoctorLiveVideoScreen({ sessionId }: { sessionId: string }) {
               </div>
             </div>
           </M3Card>
+
+          <AiScribePanel
+            sessionId={sessionId}
+            onApplyDraft={(draftText) =>
+              setAssessment((prev) => (prev.trim() ? `${prev}\n${draftText}` : draftText))
+            }
+          />
         </div>
       </div>
 

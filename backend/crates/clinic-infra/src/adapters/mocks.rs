@@ -1,6 +1,6 @@
 use crate::adapters::{
-    AiClinicalAdapter, BoxFuture, LiveKitAdapter, NotificationAdapter, NphiesAdapter,
-    ObjectStorageAdapter, PaymentGatewayAdapter, ZatcaAdapter,
+    AiClinicalAdapter, AiScribeDraftOutput, BoxFuture, LiveKitAdapter, NotificationAdapter,
+    NphiesAdapter, ObjectStorageAdapter, PaymentGatewayAdapter, ZatcaAdapter,
 };
 use clinic_domain::shared::{
     error::DomainError,
@@ -371,6 +371,29 @@ impl AiClinicalAdapter for MockAiClinicalAdapter {
                     }
                 ]
             }))
+        })
+    }
+
+    fn transcribe_and_draft_soap<'a>(
+        &'a self,
+        video_session_id: Uuid,
+        language_hint: Option<&'a str>,
+    ) -> BoxFuture<'a, Result<AiScribeDraftOutput, DomainError>> {
+        Box::pin(async move {
+            let lang = language_hint.unwrap_or("en").to_string();
+            Ok(AiScribeDraftOutput {
+                language_detected: lang,
+                transcript_text: format!(
+                    "Clinician and patient reviewed chief complaint, vital signs, medication adherence, and follow-up plan for session {video_session_id}."
+                ),
+                draft_soap_json: serde_json::json!({
+                    "subjective": "Patient reports intermittent symptoms over the past 3 days; denies acute red flags.",
+                    "objective": "Alert and oriented via live video consultation; home vitals reviewed within expected range.",
+                    "assessment": "Stable clinical presentation; differential reviewed with patient.",
+                    "plan": "Continue prescribed regimen, complete ordered follow-up labs, and return if symptoms worsen."
+                }),
+                model_version: "mock-ambient-scribe-v1".to_string(),
+            })
         })
     }
 }
