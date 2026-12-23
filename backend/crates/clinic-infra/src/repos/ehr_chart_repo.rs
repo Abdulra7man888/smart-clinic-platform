@@ -54,8 +54,82 @@ pub async fn load_patient_clinical_bundle(
     .await
     .map_err(map_sqlx_error)?;
 
-    let encounter_ids: Vec<Uuid> = enc_rows.iter().map(|r| r.get("id")).collect();
+    let today = Utc::now().date_naive();
+    let all_prescriptions = fetch_patient_prescriptions(tx, patient_id, None).await?;
+    let mut rx_by_enc: HashMap<Uuid, Vec<PrescriptionView>> = HashMap::new();
+    let mut active_prescriptions = Vec::new();
+    for rx in all_prescriptions {
+        let is_unexpired = rx.expires_at.map(|d| d >= today).unwrap_or(true);
+        if rx.status == "Signed" && is_unexpired {
+            active_prescriptions.push(rx.clone());
+        }
+        rx_by_enc.entry(rx.encounter_id).or_default().push(rx);
+    }
 
+    let recent_lab_orders = fetch_patient_lab_orders(tx, patient_id, None).await?;
+    let mut labs_by_enc: HashMap<Uuid, Vec<LabOrderView>> = HashMap::new();
+    for lo in &recent_lab_orders {
+        labs_by_enc
+            .entry(lo.encounter_id)
+            .or_default()
+            .push(lo.clone());
+    }
+
+    let encounters =
+        hydrate_encounters_from_rows(tx, enc_rows, &mut rx_by_enc, &mut labs_by_enc).await?;
+
+    Ok(ChartClinicalBundle {
+        encounters,
+        active_prescriptions,
+        recent_lab_orders,
+    })
+}
+
+/// Hydrates a single encounter with all child clinical collections in constant batched queries.
+/// Complexity: O(N + D + P + I + L + R) time & space (zero N+1 queries).
+pub async fn get_encounter_detail(
+    tx: &mut Transaction<'_, Postgres>,
+    encounter_id: Uuid,
+) -> Result<Option<EncounterDetailView>, DomainError> {
+    let enc_rows = sqlx::query(
+        r#"
+        SELECT id, clinic_id, branch_id, patient_id, doctor_id,
+               appointment_id, async_consultation_id, encounter_number,
+               encounter_type::TEXT AS encounter_type, status::TEXT AS status,
+               started_at, ended_at, follow_up_chat_expires_at, follow_up_message_limit
+        FROM encounters
+        WHERE id = $1
+        "#,
+    )
+    .bind(encounter_id)
+    .fetch_all(&mut **tx)
+    .await
+    .map_err(map_sqlx_error)?;
+
+    if enc_rows.is_empty() {
+        return Ok(None);
+    }
+    let patient_id: Uuid = enc_rows[0].get("patient_id");
+    let mut rx_by_enc: HashMap<Uuid, Vec<PrescriptionView>> = HashMap::new();
+    for rx in fetch_patient_prescriptions(tx, patient_id, Some(encounter_id)).await? {
+        rx_by_enc.entry(rx.encounter_id).or_default().push(rx);
+    }
+    let mut labs_by_enc: HashMap<Uuid, Vec<LabOrderView>> = HashMap::new();
+    for lo in fetch_patient_lab_orders(tx, patient_id, Some(encounter_id)).await? {
+        labs_by_enc.entry(lo.encounter_id).or_default().push(lo);
+    }
+    let mut hydrated =
+        hydrate_encounters_from_rows(tx, enc_rows, &mut rx_by_enc, &mut labs_by_enc).await?;
+    Ok(hydrated.pop())
+}
+
+async fn hydrate_encounters_from_rows(
+    tx: &mut Transaction<'_, Postgres>,
+    enc_rows: Vec<sqlx::postgres::PgRow>,
+    rx_by_enc: &mut HashMap<Uuid, Vec<PrescriptionView>>,
+    labs_by_enc: &mut HashMap<Uuid, Vec<LabOrderView>>,
+) -> Result<Vec<EncounterDetailView>, DomainError> {
+    let encounter_ids: Vec<Uuid> = enc_rows.iter().map(|r| r.get("id")).collect();
     let (mut triage_by_enc, mut notes_by_enc, mut diag_by_enc, mut ref_by_enc, mut plan_by_enc) =
         if encounter_ids.is_empty() {
             (
@@ -74,27 +148,6 @@ pub async fn load_patient_clinical_bundle(
                 fetch_care_plans_by_encounters(tx, &encounter_ids).await?,
             )
         };
-
-    let today = Utc::now().date_naive();
-    let all_prescriptions = fetch_patient_prescriptions(tx, patient_id).await?;
-    let mut rx_by_enc: HashMap<Uuid, Vec<PrescriptionView>> = HashMap::new();
-    let mut active_prescriptions = Vec::new();
-    for rx in all_prescriptions {
-        let is_unexpired = rx.expires_at.map(|d| d >= today).unwrap_or(true);
-        if rx.status == "Signed" && is_unexpired {
-            active_prescriptions.push(rx.clone());
-        }
-        rx_by_enc.entry(rx.encounter_id).or_default().push(rx);
-    }
-
-    let recent_lab_orders = fetch_patient_lab_orders(tx, patient_id).await?;
-    let mut labs_by_enc: HashMap<Uuid, Vec<LabOrderView>> = HashMap::new();
-    for lo in &recent_lab_orders {
-        labs_by_enc
-            .entry(lo.encounter_id)
-            .or_default()
-            .push(lo.clone());
-    }
 
     let mut encounters = Vec::with_capacity(enc_rows.len());
     for r in enc_rows {
@@ -123,12 +176,7 @@ pub async fn load_patient_clinical_bundle(
             care_plan: plan_by_enc.remove(&eid),
         });
     }
-
-    Ok(ChartClinicalBundle {
-        encounters,
-        active_prescriptions,
-        recent_lab_orders,
-    })
+    Ok(encounters)
 }
 
 async fn fetch_triages_by_encounters(
@@ -398,6 +446,7 @@ async fn fetch_care_plans_by_encounters(
 async fn fetch_patient_prescriptions(
     tx: &mut Transaction<'_, Postgres>,
     patient_id: Uuid,
+    encounter_id: Option<Uuid>,
 ) -> Result<Vec<PrescriptionView>, DomainError> {
     let rows = sqlx::query(
         r#"
@@ -406,12 +455,13 @@ async fn fetch_patient_prescriptions(
                signed_at, expires_at, selected_pharmacy_name, dispensed_at,
                revoked_at, revocation_reason, cds_override_logged, cds_override_reason
         FROM prescriptions
-        WHERE patient_id = $1
+        WHERE patient_id = $1 AND ($2::uuid IS NULL OR encounter_id = $2)
         ORDER BY created_at DESC
         LIMIT 50
         "#,
     )
     .bind(patient_id)
+    .bind(encounter_id)
     .fetch_all(&mut **tx)
     .await
     .map_err(map_sqlx_error)?;
@@ -489,6 +539,7 @@ async fn fetch_patient_prescriptions(
 async fn fetch_patient_lab_orders(
     tx: &mut Transaction<'_, Postgres>,
     patient_id: Uuid,
+    encounter_id: Option<Uuid>,
 ) -> Result<Vec<LabOrderView>, DomainError> {
     let rows = sqlx::query(
         r#"
@@ -497,17 +548,15 @@ async fn fetch_patient_lab_orders(
                lo.priority::TEXT AS priority, lo.status::TEXT AS status,
                lo.clinical_indication, lo.fasting_required, lo.external_lab_name,
                lo.sample_collected_at, lo.result_received_at, lo.reviewed_at,
-               EXISTS (
-                   SELECT 1 FROM lab_results lr
-                   WHERE lr.lab_order_id = lo.id AND lr.is_abnormal = TRUE
-               ) AS has_abnormal_results
+               EXISTS (SELECT 1 FROM lab_results lr WHERE lr.lab_order_id = lo.id AND lr.is_abnormal = TRUE) AS has_abnormal_results
         FROM lab_orders lo
-        WHERE lo.patient_id = $1
+        WHERE lo.patient_id = $1 AND ($2::uuid IS NULL OR lo.encounter_id = $2)
         ORDER BY lo.created_at DESC
         LIMIT 50
         "#,
     )
     .bind(patient_id)
+    .bind(encounter_id)
     .fetch_all(&mut **tx)
     .await
     .map_err(map_sqlx_error)?;

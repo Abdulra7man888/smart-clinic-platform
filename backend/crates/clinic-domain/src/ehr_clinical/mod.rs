@@ -4,6 +4,8 @@
 
 pub mod allergies;
 pub mod attachments;
+pub mod care_plans_referrals;
 pub mod catalogs;
 pub mod chart;
+pub mod notes_encounters;
 pub mod triage;
