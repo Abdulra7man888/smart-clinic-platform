@@ -32,7 +32,7 @@ pub(super) async fn handle_zatca_invoice_clearance(
                i.total_amount::FLOAT8 AS total_amount, i.vat_amount::FLOAT8 AS vat_amount,
                COALESCE(i.issued_at, i.created_at) AS issued_at,
                i.pdf_storage_key, c.name AS clinic_name,
-               COALESCE(c.tax_vat_number, '300000000000003') AS vat_number
+               COALESCE(c.tax_registration_number, '300000000000003') AS vat_number
         FROM invoices i
         JOIN clinics c ON c.id = i.clinic_id
         WHERE i.id = $1

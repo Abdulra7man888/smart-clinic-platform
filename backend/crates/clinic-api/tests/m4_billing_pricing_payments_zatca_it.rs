@@ -291,8 +291,10 @@ async fn m4_s1_pricing_subscriptions_invoices_refunds_zatca_and_webhooks_e2e() {
     assert_ne!(raw_ct, b"tok_secret_mada_4821");
 
     // 5. ZATCA Worker drains `billing.invoice.issued` -> populates TLV QR & Reported status
-    clinic_worker::jobs::drain_outbox_batch(&h.worker_pool, &h.state.adapters, &h.state.config)
-        .await;
+    for _ in 0..4 {
+        clinic_worker::jobs::drain_outbox_batch(&h.worker_pool, &h.state.adapters, &h.state.config)
+            .await;
+    }
 
     let inv_after_zatca = h
         .request(
@@ -490,10 +492,10 @@ async fn m4_s1_pricing_subscriptions_invoices_refunds_zatca_and_webhooks_e2e() {
     );
 
     // Drain webhook outbox -> enqueues auto-refund -> drain auto-refund outbox
-    clinic_worker::jobs::drain_outbox_batch(&h.worker_pool, &h.state.adapters, &h.state.config)
-        .await;
-    clinic_worker::jobs::drain_outbox_batch(&h.worker_pool, &h.state.adapters, &h.state.config)
-        .await;
+    for _ in 0..4 {
+        clinic_worker::jobs::drain_outbox_batch(&h.worker_pool, &h.state.adapters, &h.state.config)
+            .await;
+    }
 
     let auto_refund_audits: i64 = sqlx::query_scalar(
         "SELECT COUNT(*) FROM audit_logs WHERE action = 'RefundIssued' AND target_entity_id = $1",
