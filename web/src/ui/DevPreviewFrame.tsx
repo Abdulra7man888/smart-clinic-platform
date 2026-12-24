@@ -15,9 +15,11 @@ const FRAME_WIDTHS: Record<Exclude<ViewportPreviewMode, "responsive">, number> =
 };
 
 /**
- * Development-only viewport preview wrapper.
- * - In production (NODE_ENV !== "development"), renders children transparently.
- * - In development, enables 1440px Desktop / 900px Tablet (Rail) / 412px Mobile
+ * Viewport container & development preview wrapper.
+ * - In production (NODE_ENV !== "development"), renders children inside a
+ *   full-viewport `@container` wrapper so all M3 `@min-[768px]` / `@min-[1024px]`
+ *   responsive breakpoints (Navigation Drawer, Navigation Rail, Bottom Bar) work identically.
+ * - In development, also enables 1440px Desktop / 900px Tablet (Rail) / 412px Mobile
  *   container-query inspection from /preview plus a collapsible Test Cover return pill.
  */
 export function DevPreviewFrame({ children }: { children: React.ReactNode }) {
@@ -28,7 +30,7 @@ export function DevPreviewFrame({ children }: { children: React.ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
 
   if (process.env.NODE_ENV !== "development") {
-    return <>{children}</>;
+    return <div className="@container min-h-dvh">{children}</div>;
   }
 
   const ar = locale === "ar";
